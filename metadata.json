@@ -1,0 +1,6 @@
+{
+  "name": "The Silent Verse — Magical Love",
+  "description": "A luxury digital poetry book platform and independent publishing studio. A universe of feelings, a million ways to express.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

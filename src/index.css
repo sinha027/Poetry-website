@@ -1,0 +1,133 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-verse: 'Lora', Georgia, serif;
+    --font-sans: 'DM Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+    --bg-ivory: #FAF7F2;
+    --bg-paper: #FCF9F4;
+    --bg-parchment: #F2ECE1;
+    --text-ink: #1F1B18;
+    --text-verse: #2F2A25;
+    --text-muted: #7A6F64;
+    --accent-terracotta: #8C3B2B;
+    --accent-gold: #B49A68;
+    --border-hairline: #E5DDD0;
+    --border-frame: #DFD6C7;
+  }
+
+  .dark {
+    --bg-ivory: #161412;
+    --bg-paper: #1B1815;
+    --bg-parchment: #221E1A;
+    --text-ink: #EFEAE2;
+    --text-verse: #E5DED4;
+    --text-muted: #9C9185;
+    --accent-terracotta: #C9735B;
+    --accent-gold: #C9AF7C;
+    --border-hairline: #2B2622;
+    --border-frame: #2E2924;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: var(--bg-ivory);
+    color: var(--text-ink);
+    overflow-x: hidden;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+.font-poetry {
+  font-family: var(--font-display);
+}
+
+.font-editorial {
+  font-family: var(--font-display);
+}
+
+.font-verse {
+  font-family: var(--font-verse);
+}
+
+.font-ui {
+  font-family: var(--font-sans);
+}
+
+/* Exact stanza & line-break preservation with book kerning and ligatures */
+.poem-stanzas {
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  tab-size: 4;
+  font-kerning: normal;
+  font-variant-ligatures: common-ligatures;
+}
+
+/* Subtle archival cotton-paper grain */
+.paper-grain {
+  background-image: radial-gradient(rgba(31, 27, 24, 0.032) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+.dark .paper-grain {
+  background-image: radial-gradient(rgba(239, 234, 226, 0.028) 1px, transparent 0);
+  background-size: 24px 24px;
+}
+
+/* Editorial book spine shadow */
+.book-cover-shadow {
+  box-shadow:
+    inset 10px 0 18px -10px rgba(31, 27, 24, 0.22),
+    0 12px 28px -14px rgba(31, 27, 24, 0.18);
+}
+
+.dark .book-cover-shadow {
+  box-shadow:
+    inset 10px 0 18px -10px rgba(0, 0, 0, 0.55),
+    0 14px 32px -12px rgba(0, 0, 0, 0.65);
+}
+
+/* Vertical immersive poetry snap scroll */
+.verse-snap-container {
+  scroll-snap-type: y mandatory;
+  overscroll-behavior-y: contain;
+}
+
+.verse-snap-page {
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.dark .font-verse,
+.dark .font-poetry {
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}

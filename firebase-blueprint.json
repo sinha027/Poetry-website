@@ -1,0 +1,295 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Private user account record including role, preferences, and reader profile.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileImage": { "type": "string", "maxLength": 1000 },
+        "bio": { "type": "string", "maxLength": 500 },
+        "favoriteGenres": { "type": "array", "description": "Up to 12 genre names" },
+        "isPublic": { "type": "boolean" },
+        "role": { "type": "string", "enum": ["reader", "author", "admin"] },
+        "accountStatus": { "type": "string", "enum": ["active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "username", "role", "accountStatus", "createdAt", "updatedAt"]
+    },
+    "AuthorProfile": {
+      "title": "AuthorProfile",
+      "description": "Public poet profile displayed in the literary library.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "penName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "username": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "profileImage": { "type": "string", "maxLength": 1000 },
+        "biography": { "type": "string", "minLength": 10, "maxLength": 1200 },
+        "country": { "type": "string", "maxLength": 80 },
+        "language": { "type": "string", "maxLength": 40 },
+        "genres": { "type": "array", "description": "Up to 8 poetry genres" },
+        "socialLinks": { "type": "object" },
+        "website": { "type": "string", "maxLength": 300 },
+        "approvalStatus": { "type": "string", "enum": ["pending", "approved", "rejected", "suspended"] },
+        "isFeatured": { "type": "boolean" },
+        "followerCount": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "penName", "username", "biography", "language", "genres", "approvalStatus", "followerCount", "createdAt", "updatedAt"]
+    },
+    "AuthorApplicationPrivate": {
+      "title": "AuthorApplicationPrivate",
+      "description": "Private legal registration details for author applications (PII isolated).",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fullNamePrivate": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "emailPrivate": { "type": "string", "format": "email", "maxLength": 254 },
+        "penName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "agreedToPolicies": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullNamePrivate", "emailPrivate", "penName", "agreedToPolicies", "status", "createdAt", "updatedAt"]
+    },
+    "Poem": {
+      "title": "Poem",
+      "description": "Published or draft poem with preserved line breaks and engagement metrics.",
+      "type": "object",
+      "properties": {
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorPenName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "authorUsername": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "authorAvatar": { "type": "string", "maxLength": 1000 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 25000 },
+        "excerpt": { "type": "string", "maxLength": 500 },
+        "intro": { "type": "string", "maxLength": 800 },
+        "category": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "tags": { "type": "array", "description": "Up to 10 emotion tags" },
+        "language": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "collectionId": { "type": "string", "maxLength": 128 },
+        "collectionTitle": { "type": "string", "maxLength": 160 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 160, "pattern": "^[a-z0-9\\-]+$" },
+        "status": { "type": "string", "enum": ["draft", "published", "unpublished"] },
+        "commentsEnabled": { "type": "boolean" },
+        "copyrightDeclaration": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isDailyVerse": { "type": "boolean" },
+        "publishedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" },
+        "viewCount": { "type": "integer" },
+        "likeCount": { "type": "integer" },
+        "bookmarkCount": { "type": "integer" },
+        "shareCount": { "type": "integer" }
+      },
+      "required": ["poemId", "authorId", "authorPenName", "title", "content", "excerpt", "category", "tags", "language", "slug", "status", "commentsEnabled", "copyrightDeclaration", "createdAt", "updatedAt", "viewCount", "likeCount", "bookmarkCount", "shareCount"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Curated poetry book collection authored by an approved poet.",
+      "type": "object",
+      "properties": {
+        "collectionId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorPenName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "subtitle": { "type": "string", "maxLength": 200 },
+        "description": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "coverImage": { "type": "string", "maxLength": 1000 },
+        "genre": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "language": { "type": "string", "minLength": 2, "maxLength": 40 },
+        "poemIds": { "type": "array", "description": "Up to 100 ordered poem IDs" },
+        "publicationDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["draft", "published"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["collectionId", "authorId", "authorPenName", "title", "description", "genre", "language", "poemIds", "status", "createdAt", "updatedAt"]
+    },
+    "Bookmark": {
+      "title": "Bookmark",
+      "description": "Reader bookmark of a poem (ID: readerId_poemId).",
+      "type": "object",
+      "properties": {
+        "bookmarkId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["bookmarkId", "readerId", "poemId", "createdAt"]
+    },
+    "Like": {
+      "title": "Like",
+      "description": "Reader like of a poem (ID: readerId_poemId) preventing duplicates.",
+      "type": "object",
+      "properties": {
+        "likeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["likeId", "readerId", "poemId", "createdAt"]
+    },
+    "Follow": {
+      "title": "Follow",
+      "description": "Reader follow of an author (ID: readerId_authorId).",
+      "type": "object",
+      "properties": {
+        "followId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["followId", "readerId", "authorId", "createdAt"]
+    },
+    "ReadingHistory": {
+      "title": "ReadingHistory",
+      "description": "Reader reading history entry (ID: readerId_poemId).",
+      "type": "object",
+      "properties": {
+        "historyId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "lastReadAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["historyId", "readerId", "poemId", "lastReadAt"]
+    },
+    "Comment": {
+      "title": "Comment",
+      "description": "Reader comment on a published poem.",
+      "type": "object",
+      "properties": {
+        "commentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "readerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["visible", "hidden"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["commentId", "poemId", "readerId", "readerName", "content", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User notification for follows, likes, comments, approvals, and moderation.",
+      "type": "object",
+      "properties": {
+        "notificationId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "recipientId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["new_poem", "new_follower", "like", "comment", "author_approval", "moderation"] },
+        "message": { "type": "string", "minLength": 1, "maxLength": 400 },
+        "relatedId": { "type": "string", "maxLength": 128 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["notificationId", "recipientId", "type", "message", "isRead", "createdAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User moderation report for spam, plagiarism, or abuse.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "contentType": { "type": "string", "enum": ["poem", "comment", "author"] },
+        "contentId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reason": { "type": "string", "minLength": 3, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "dismissed", "actioned"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterId", "contentType", "contentId", "reason", "status", "createdAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Poetry emotion/theme category.",
+      "type": "object",
+      "properties": {
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "slug": { "type": "string", "minLength": 2, "maxLength": 60, "pattern": "^[a-z0-9\\-]+$" },
+        "description": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "image": { "type": "string", "maxLength": 1000 }
+      },
+      "required": ["categoryId", "name", "slug", "description"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Email subscriber for weekly poetry editions.",
+      "type": "object",
+      "properties": {
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "subscribedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["email", "subscribedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Reader or author inquiry submitted via the Contact page.",
+      "type": "object",
+      "properties": {
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "subject": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 10, "maxLength": 2500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["name", "email", "subject", "message", "createdAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Explicitly authorized platform administrator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "grantedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "grantedAt"]
+    },
+    "SiteSettings": {
+      "title": "SiteSettings",
+      "description": "Editable poetry book metadata including About Me biography, footer Book Note, and LinkedIn URL.",
+      "type": "object",
+      "properties": {
+        "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "authorSubtitle": { "type": "string", "maxLength": 160 },
+        "aboutHeading": { "type": "string", "minLength": 2, "maxLength": 140 },
+        "aboutBio": { "type": "string", "minLength": 20, "maxLength": 4000 },
+        "bookBrief": { "type": "string", "minLength": 10, "maxLength": 1000 },
+        "linkedinUrl": { "type": "string", "minLength": 5, "maxLength": 300 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["authorName", "aboutHeading", "aboutBio", "bookBrief", "linkedinUrl", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "Private user account records (PII restricted to owner and admin)." },
+    "/authorProfiles/{uid}": { "schema": { "$ref": "#/entities/AuthorProfile" }, "description": "Public author pen names, biographies, and approval status." },
+    "/authorApplications/{uid}": { "schema": { "$ref": "#/entities/AuthorApplicationPrivate" }, "description": "Private legal author registration details (PII isolated)." },
+    "/poems/{poemId}": { "schema": { "$ref": "#/entities/Poem" }, "description": "Poetry works with preserved formatting and engagement counters." },
+    "/collections/{collectionId}": { "schema": { "$ref": "#/entities/Collection" }, "description": "Curated multi-poem books." },
+    "/bookmarks/{bookmarkId}": { "schema": { "$ref": "#/entities/Bookmark" }, "description": "Reader poem bookmarks keyed by readerId_poemId." },
+    "/likes/{likeId}": { "schema": { "$ref": "#/entities/Like" }, "description": "Reader poem likes keyed by readerId_poemId." },
+    "/follows/{followId}": { "schema": { "$ref": "#/entities/Follow" }, "description": "Reader author follows keyed by readerId_authorId." },
+    "/readingHistory/{historyId}": { "schema": { "$ref": "#/entities/ReadingHistory" }, "description": "Private reading history keyed by readerId_poemId." },
+    "/comments/{commentId}": { "schema": { "$ref": "#/entities/Comment" }, "description": "Poem comments moderated by authors and admins." },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User-scoped notifications." },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "Content moderation reports." },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Poetry emotion categories." },
+    "/newsletterSubscribers/{subscriberId}": { "schema": { "$ref": "#/entities/NewsletterSubscriber" }, "description": "Newsletter mailing list (admin read only)." },
+    "/contactMessages/{messageId}": { "schema": { "$ref": "#/entities/ContactMessage" }, "description": "Editorial contact messages (admin read only)." },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorized platform administrators." },
+    "/siteSettings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Editable book settings (About Me, Book Note, LinkedIn URL)." }
+  }
+}

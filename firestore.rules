@@ -1,0 +1,594 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Pillar 0: Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // --- Global Hardened Primitives ---
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isVerified() && (
+        ('email' in request.auth.token && request.auth.token.email is string && request.auth.token.email.lower() == 'viveksinha8961@gmail.com') ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSlug(slug) {
+      return slug is string && slug.size() >= 2 && slug.size() <= 160 && slug.matches('^[a-z0-9\\-]+$');
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.size() >= 3 && email.size() <= 254 && email.matches('^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$');
+    }
+
+    function isValidStringList(listVal, maxItems) {
+      return listVal is list && listVal.size() <= maxItems && (listVal.size() == 0 || listVal[0] is string);
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // --- Validation Blueprints (Pillar 2) ---
+
+    function isValidUser(data) {
+      return data.keys().hasAll(['uid', 'email', 'displayName', 'username', 'role', 'accountStatus', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'email', 'displayName', 'username', 'profileImage', 'bio', 'favoriteGenres', 'isPublic', 'role', 'accountStatus', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && isValidEmail(data.email)
+        && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 100
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40 && data.username.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('profileImage' in data) || (data.profileImage is string && data.profileImage.size() <= 1000))
+        && (!('bio' in data) || (data.bio is string && data.bio.size() <= 500))
+        && (!('favoriteGenres' in data) || isValidStringList(data.favoriteGenres, 12))
+        && (!('isPublic' in data) || data.isPublic is bool)
+        && data.role in ['reader', 'author', 'admin']
+        && data.accountStatus in ['active', 'suspended']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuthorProfile(data) {
+      return data.keys().hasAll(['uid', 'penName', 'username', 'biography', 'language', 'genres', 'approvalStatus', 'followerCount', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'penName', 'username', 'profileImage', 'biography', 'country', 'language', 'genres', 'socialLinks', 'website', 'approvalStatus', 'isFeatured', 'followerCount', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.penName is string && data.penName.size() >= 2 && data.penName.size() <= 100
+        && data.username is string && data.username.size() >= 2 && data.username.size() <= 40 && data.username.matches('^[a-zA-Z0-9_\\-]+$')
+        && (!('profileImage' in data) || (data.profileImage is string && data.profileImage.size() <= 1000))
+        && data.biography is string && data.biography.size() >= 10 && data.biography.size() <= 1200
+        && (!('country' in data) || (data.country is string && data.country.size() <= 80))
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 40
+        && isValidStringList(data.genres, 8)
+        && (!('socialLinks' in data) || data.socialLinks is map)
+        && (!('website' in data) || (data.website is string && data.website.size() <= 300))
+        && data.approvalStatus in ['pending', 'approved', 'rejected', 'suspended']
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && data.followerCount is int && data.followerCount >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAuthorApplication(data) {
+      return data.keys().hasAll(['uid', 'fullNamePrivate', 'emailPrivate', 'penName', 'agreedToPolicies', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['uid', 'fullNamePrivate', 'emailPrivate', 'penName', 'agreedToPolicies', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.uid)
+        && data.fullNamePrivate is string && data.fullNamePrivate.size() >= 2 && data.fullNamePrivate.size() <= 120
+        && isValidEmail(data.emailPrivate)
+        && data.penName is string && data.penName.size() >= 2 && data.penName.size() <= 100
+        && data.agreedToPolicies == true
+        && data.status in ['pending', 'approved', 'rejected']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidPoem(data) {
+      return data.keys().hasAll(['poemId', 'authorId', 'authorPenName', 'title', 'content', 'excerpt', 'category', 'tags', 'language', 'slug', 'status', 'commentsEnabled', 'copyrightDeclaration', 'createdAt', 'updatedAt', 'viewCount', 'likeCount', 'bookmarkCount', 'shareCount'])
+        && data.keys().hasOnly(['poemId', 'authorId', 'authorPenName', 'authorUsername', 'authorAvatar', 'title', 'subtitle', 'content', 'excerpt', 'intro', 'category', 'tags', 'language', 'collectionId', 'collectionTitle', 'coverImage', 'slug', 'status', 'commentsEnabled', 'copyrightDeclaration', 'isFeatured', 'isDailyVerse', 'publishedAt', 'createdAt', 'updatedAt', 'viewCount', 'likeCount', 'bookmarkCount', 'shareCount'])
+        && isValidId(data.poemId)
+        && isValidId(data.authorId)
+        && data.authorPenName is string && data.authorPenName.size() >= 1 && data.authorPenName.size() <= 100
+        && (!('authorUsername' in data) || (data.authorUsername is string && data.authorUsername.size() <= 40))
+        && (!('authorAvatar' in data) || (data.authorAvatar is string && data.authorAvatar.size() <= 1000))
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200))
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 25000
+        && data.excerpt is string && data.excerpt.size() <= 500
+        && (!('intro' in data) || (data.intro is string && data.intro.size() <= 800))
+        && data.category is string && data.category.size() >= 1 && data.category.size() <= 60
+        && isValidStringList(data.tags, 10)
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 40
+        && (!('collectionId' in data) || (data.collectionId is string && data.collectionId.size() <= 128))
+        && (!('collectionTitle' in data) || (data.collectionTitle is string && data.collectionTitle.size() <= 160))
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 1000))
+        && isValidSlug(data.slug)
+        && data.status in ['draft', 'published', 'unpublished']
+        && data.commentsEnabled is bool
+        && data.copyrightDeclaration == true
+        && (!('isFeatured' in data) || data.isFeatured is bool)
+        && (!('isDailyVerse' in data) || data.isDailyVerse is bool)
+        && (!('publishedAt' in data) || data.publishedAt is timestamp)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp
+        && data.viewCount is int && data.viewCount >= 0
+        && data.likeCount is int && data.likeCount >= 0
+        && data.bookmarkCount is int && data.bookmarkCount >= 0
+        && data.shareCount is int && data.shareCount >= 0;
+    }
+
+    function isValidCollection(data) {
+      return data.keys().hasAll(['collectionId', 'authorId', 'authorPenName', 'title', 'description', 'genre', 'language', 'poemIds', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['collectionId', 'authorId', 'authorPenName', 'title', 'subtitle', 'description', 'coverImage', 'genre', 'language', 'poemIds', 'publicationDate', 'status', 'createdAt', 'updatedAt'])
+        && isValidId(data.collectionId)
+        && isValidId(data.authorId)
+        && data.authorPenName is string && data.authorPenName.size() >= 1 && data.authorPenName.size() <= 100
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && (!('subtitle' in data) || (data.subtitle is string && data.subtitle.size() <= 200))
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 1500
+        && (!('coverImage' in data) || (data.coverImage is string && data.coverImage.size() <= 1000))
+        && data.genre is string && data.genre.size() >= 1 && data.genre.size() <= 60
+        && data.language is string && data.language.size() >= 2 && data.language.size() <= 40
+        && isValidStringList(data.poemIds, 100)
+        && (!('publicationDate' in data) || (data.publicationDate is string && data.publicationDate.size() <= 40))
+        && data.status in ['draft', 'published']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidBookmark(data, bookmarkId) {
+      return data.keys().hasAll(['bookmarkId', 'readerId', 'poemId', 'createdAt'])
+        && data.keys().hasOnly(['bookmarkId', 'readerId', 'poemId', 'createdAt'])
+        && isValidId(data.bookmarkId)
+        && isValidId(data.readerId)
+        && isValidId(data.poemId)
+        && data.readerId == request.auth.uid
+        && bookmarkId == request.auth.uid + '_' + data.poemId
+        && data.bookmarkId == bookmarkId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidLike(data, likeId) {
+      return data.keys().hasAll(['likeId', 'readerId', 'poemId', 'createdAt'])
+        && data.keys().hasOnly(['likeId', 'readerId', 'poemId', 'createdAt'])
+        && isValidId(data.likeId)
+        && isValidId(data.readerId)
+        && isValidId(data.poemId)
+        && data.readerId == request.auth.uid
+        && likeId == request.auth.uid + '_' + data.poemId
+        && data.likeId == likeId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidFollow(data, followId) {
+      return data.keys().hasAll(['followId', 'readerId', 'authorId', 'createdAt'])
+        && data.keys().hasOnly(['followId', 'readerId', 'authorId', 'createdAt'])
+        && isValidId(data.followId)
+        && isValidId(data.readerId)
+        && isValidId(data.authorId)
+        && data.readerId == request.auth.uid
+        && followId == request.auth.uid + '_' + data.authorId
+        && data.followId == followId
+        && data.createdAt is timestamp;
+    }
+
+    function isValidHistory(data, historyId) {
+      return data.keys().hasAll(['historyId', 'readerId', 'poemId', 'lastReadAt'])
+        && data.keys().hasOnly(['historyId', 'readerId', 'poemId', 'lastReadAt'])
+        && isValidId(data.historyId)
+        && isValidId(data.readerId)
+        && isValidId(data.poemId)
+        && data.readerId == request.auth.uid
+        && historyId == request.auth.uid + '_' + data.poemId
+        && data.historyId == historyId
+        && data.lastReadAt is timestamp;
+    }
+
+    function isValidComment(data, commentId) {
+      return data.keys().hasAll(['commentId', 'poemId', 'readerId', 'readerName', 'content', 'status', 'createdAt'])
+        && data.keys().hasOnly(['commentId', 'poemId', 'readerId', 'readerName', 'content', 'status', 'createdAt'])
+        && data.commentId == commentId
+        && isValidId(data.poemId)
+        && isValidId(data.readerId)
+        && data.readerName is string && data.readerName.size() >= 1 && data.readerName.size() <= 100
+        && data.content is string && data.content.size() >= 1 && data.content.size() <= 1000
+        && data.status in ['visible', 'hidden']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidNotification(data, notificationId) {
+      return data.keys().hasAll(['notificationId', 'recipientId', 'type', 'message', 'isRead', 'createdAt'])
+        && data.keys().hasOnly(['notificationId', 'recipientId', 'type', 'message', 'relatedId', 'isRead', 'createdAt'])
+        && data.notificationId == notificationId
+        && isValidId(data.recipientId)
+        && data.type in ['new_poem', 'new_follower', 'like', 'comment', 'author_approval', 'moderation']
+        && data.message is string && data.message.size() >= 1 && data.message.size() <= 400
+        && (!('relatedId' in data) || (data.relatedId is string && data.relatedId.size() <= 128))
+        && data.isRead is bool
+        && data.createdAt is timestamp;
+    }
+
+    function isValidReport(data, reportId) {
+      return data.keys().hasAll(['reportId', 'reporterId', 'contentType', 'contentId', 'reason', 'status', 'createdAt'])
+        && data.keys().hasOnly(['reportId', 'reporterId', 'contentType', 'contentId', 'reason', 'status', 'createdAt'])
+        && data.reportId == reportId
+        && isValidId(data.reporterId)
+        && data.contentType in ['poem', 'comment', 'author']
+        && isValidId(data.contentId)
+        && data.reason is string && data.reason.size() >= 3 && data.reason.size() <= 600
+        && data.status in ['open', 'reviewed', 'dismissed', 'actioned']
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCategory(data, categoryId) {
+      return data.keys().hasAll(['categoryId', 'name', 'slug', 'description'])
+        && data.keys().hasOnly(['categoryId', 'name', 'slug', 'description', 'image'])
+        && data.categoryId == categoryId
+        && data.name is string && data.name.size() >= 2 && data.name.size() <= 60
+        && isValidSlug(data.slug)
+        && data.description is string && data.description.size() >= 5 && data.description.size() <= 300
+        && (!('image' in data) || (data.image is string && data.image.size() <= 1000));
+    }
+
+    function isValidAdminRecord(data, uid) {
+      return data.keys().hasAll(['uid', 'grantedAt'])
+        && data.keys().hasOnly(['uid', 'grantedAt'])
+        && data.uid == uid
+        && data.grantedAt is timestamp;
+    }
+
+    function isValidSiteSettings(data) {
+      return data.keys().hasAll(['authorName', 'authorSubtitle', 'aboutHeading', 'aboutBio', 'bookBrief', 'linkedinUrl', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'authorSubtitle', 'aboutHeading', 'aboutBio', 'bookBrief', 'linkedinUrl', 'updatedAt'])
+        && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
+        && data.authorSubtitle is string && data.authorSubtitle.size() <= 200
+        && data.aboutHeading is string && data.aboutHeading.size() >= 1 && data.aboutHeading.size() <= 120
+        && data.aboutBio is string && data.aboutBio.size() >= 10 && data.aboutBio.size() <= 3000
+        && data.bookBrief is string && data.bookBrief.size() >= 5 && data.bookBrief.size() <= 800
+        && data.linkedinUrl is string && data.linkedinUrl.size() <= 400
+        && data.updatedAt is timestamp;
+    }
+
+    // --- Collection Rules ---
+
+    // 1. users (PII strictly isolated to owner or admin)
+    match /users/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isSignedIn() && isValidId(uid) && isOwner(uid)
+        && isValidUser(incoming())
+        && incoming().uid == uid
+        && incoming().role == 'reader'
+        && incoming().accountStatus == 'active'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn() && isValidId(uid) && isValidUser(incoming()) && (
+        (isAdmin()
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['role', 'accountStatus', 'updatedAt']))
+        || (isOwner(uid)
+          && incoming().uid == existing().uid
+          && incoming().role == existing().role
+          && incoming().accountStatus == existing().accountStatus
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'username', 'profileImage', 'bio', 'favoriteGenres', 'isPublic', 'updatedAt']))
+      );
+      allow delete: if isValidId(uid) && (isOwner(uid) || isAdmin());
+    }
+
+    // 2. authorProfiles (Public poet metadata; no private legal PII)
+    match /authorProfiles/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin() || (resource != null && existing().approvalStatus == 'approved'));
+      allow list: if existing().approvalStatus == 'approved' || (isSignedIn() && existing().uid == request.auth.uid) || isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isOwner(uid)
+        && isValidAuthorProfile(incoming())
+        && incoming().uid == uid
+        && incoming().followerCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(uid) && isValidAuthorProfile(incoming()) && (
+        (isAdmin()
+          && incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['approvalStatus', 'isFeatured', 'updatedAt']))
+        || (isOwner(uid)
+          && incoming().uid == existing().uid
+          && incoming().approvalStatus == existing().approvalStatus
+          && incoming().followerCount == existing().followerCount
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['penName', 'biography', 'country', 'language', 'genres', 'profileImage', 'socialLinks', 'website', 'updatedAt']))
+        || (incoming().uid == existing().uid
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['followerCount'])
+          && (
+            (incoming().followerCount == existing().followerCount + 1
+              && !exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid))
+              && existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)))
+            || (incoming().followerCount == existing().followerCount - 1
+              && exists(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid))
+              && !existsAfter(/databases/$(database)/documents/follows/$(request.auth.uid + '_' + uid)))
+          ))
+      );
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // 3. authorApplications (Private legal PII isolated strictly to owner and admin)
+    match /authorApplications/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create: if isAdmin() && isValidId(uid) && isOwner(uid)
+        && isValidAuthorApplication(incoming())
+        && incoming().uid == uid
+        && incoming().status == 'pending'
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(uid) && isValidAuthorApplication(incoming())
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']);
+      allow delete: if isValidId(uid) && isAdmin();
+    }
+
+    // 4. poems (Public when published; composing/editing strictly gated to the website maker / admin)
+    match /poems/{poemId} {
+      allow get: if isValidId(poemId) && (isAdmin() || (resource != null && existing().status == 'published'));
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(poemId)
+        && isValidPoem(incoming())
+        && incoming().poemId == poemId
+        && incoming().authorId == request.auth.uid
+        && incoming().viewCount == 0
+        && incoming().likeCount == 0
+        && incoming().bookmarkCount == 0
+        && incoming().shareCount == 0
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified() && isValidId(poemId) && isValidPoem(incoming()) && (
+        (isAdmin()
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['isFeatured', 'isDailyVerse', 'status', 'updatedAt']))
+        || (isAdmin()
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'content', 'excerpt', 'intro', 'category', 'tags', 'language', 'collectionId', 'collectionTitle', 'coverImage', 'slug', 'status', 'commentsEnabled', 'copyrightDeclaration', 'updatedAt']))
+        || (existing().status == 'published'
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['likeCount'])
+          && (
+            (incoming().likeCount == existing().likeCount + 1
+              && !exists(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + poemId))
+              && existsAfter(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + poemId)))
+            || (incoming().likeCount == existing().likeCount - 1
+              && exists(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + poemId))
+              && !existsAfter(/databases/$(database)/documents/likes/$(request.auth.uid + '_' + poemId)))
+          ))
+        || (existing().status == 'published'
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['bookmarkCount'])
+          && (
+            (incoming().bookmarkCount == existing().bookmarkCount + 1
+              && !exists(/databases/$(database)/documents/bookmarks/$(request.auth.uid + '_' + poemId))
+              && existsAfter(/databases/$(database)/documents/bookmarks/$(request.auth.uid + '_' + poemId)))
+            || (incoming().bookmarkCount == existing().bookmarkCount - 1
+              && exists(/databases/$(database)/documents/bookmarks/$(request.auth.uid + '_' + poemId))
+              && !existsAfter(/databases/$(database)/documents/bookmarks/$(request.auth.uid + '_' + poemId)))
+          ))
+        || (existing().status == 'published'
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['viewCount'])
+          && incoming().viewCount == existing().viewCount + 1)
+        || (existing().status == 'published'
+          && incoming().poemId == existing().poemId
+          && incoming().authorId == existing().authorId
+          && incoming().createdAt == existing().createdAt
+          && incoming().diff(existing()).affectedKeys().hasOnly(['shareCount'])
+          && incoming().shareCount == existing().shareCount + 1)
+      );
+      allow delete: if isValidId(poemId) && isAdmin();
+    }
+
+    // 5. collections (Poetry books — public when published; managed exclusively by website maker / admin)
+    match /collections/{collectionId} {
+      allow get: if isValidId(collectionId) && (isAdmin() || (resource != null && existing().status == 'published'));
+      allow list: if existing().status == 'published' || isAdmin();
+      allow create: if isAdmin() && isValidId(collectionId)
+        && isValidCollection(incoming())
+        && incoming().collectionId == collectionId
+        && incoming().authorId == request.auth.uid
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isAdmin() && isValidId(collectionId) && isValidCollection(incoming())
+        && incoming().collectionId == existing().collectionId
+        && incoming().authorId == existing().authorId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'subtitle', 'description', 'coverImage', 'genre', 'language', 'poemIds', 'status', 'updatedAt']);
+      allow delete: if isValidId(collectionId) && isAdmin();
+    }
+
+    // 6. bookmarks (Private per reader; deterministic ID prevents duplicates)
+    match /bookmarks/{bookmarkId} {
+      allow get: if isValidId(bookmarkId) && (isAdmin() || (resource != null && isOwner(existing().readerId)));
+      allow list: if (isSignedIn() && existing().readerId == request.auth.uid) || isAdmin();
+      allow create: if isVerified() && isValidId(bookmarkId)
+        && isValidBookmark(incoming(), bookmarkId)
+        && incoming().createdAt == request.time;
+      allow delete: if isVerified() && isValidId(bookmarkId) && (isOwner(existing().readerId) || isAdmin());
+    }
+
+    // 7. likes (Deterministic ID prevents duplicate likes; public read for authentic real-only counts)
+    match /likes/{likeId} {
+      allow get, list: if true;
+      allow create: if isVerified() && isValidId(likeId)
+        && isValidLike(incoming(), likeId)
+        && incoming().createdAt == request.time;
+      allow delete: if isVerified() && isValidId(likeId) && (isOwner(existing().readerId) || isAdmin());
+    }
+
+    // 8. follows (Deterministic ID prevents duplicate follows)
+    match /follows/{followId} {
+      allow get: if isValidId(followId) && (isAdmin() || (resource != null && isOwner(existing().readerId)));
+      allow list: if (isSignedIn() && existing().readerId == request.auth.uid) || isAdmin();
+      allow create: if isVerified() && isValidId(followId)
+        && isValidFollow(incoming(), followId)
+        && incoming().createdAt == request.time;
+      allow delete: if isVerified() && isValidId(followId) && (isOwner(existing().readerId) || isAdmin());
+    }
+
+    // 9. readingHistory (Strictly private per reader)
+    match /readingHistory/{historyId} {
+      allow get: if isValidId(historyId) && (isAdmin() || (resource != null && isOwner(existing().readerId)));
+      allow list: if (isSignedIn() && existing().readerId == request.auth.uid) || isAdmin();
+      allow create: if isVerified() && isValidId(historyId)
+        && isValidHistory(incoming(), historyId)
+        && incoming().lastReadAt == request.time;
+      allow update: if isVerified() && isValidId(historyId)
+        && isValidHistory(incoming(), historyId)
+        && existing().readerId == request.auth.uid
+        && incoming().lastReadAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['lastReadAt']);
+      allow delete: if isVerified() && isValidId(historyId) && (isOwner(existing().readerId) || isAdmin());
+    }
+
+    // 10. comments
+    match /comments/{commentId} {
+      allow get: if isValidId(commentId) && (isAdmin() || (resource != null && (existing().status == 'visible' || isOwner(existing().readerId))));
+      allow list: if existing().status == 'visible' || (isSignedIn() && existing().readerId == request.auth.uid) || isAdmin();
+      allow create: if isVerified() && isValidId(commentId)
+        && isValidComment(incoming(), commentId)
+        && incoming().readerId == request.auth.uid
+        && incoming().status == 'visible'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(commentId) && isValidComment(incoming(), commentId)
+        && incoming().commentId == existing().commentId
+        && incoming().readerId == existing().readerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(commentId) && (isAdmin() || (isVerified() && existing().readerId == request.auth.uid));
+    }
+
+    // 11. notifications (Private to recipient)
+    match /notifications/{notificationId} {
+      allow get: if isValidId(notificationId) && (isAdmin() || (resource != null && isOwner(existing().recipientId)));
+      allow list: if (isSignedIn() && existing().recipientId == request.auth.uid) || isAdmin();
+      allow create: if isVerified() && isValidId(notificationId)
+        && isValidNotification(incoming(), notificationId)
+        && incoming().isRead == false
+        && incoming().createdAt == request.time
+        && (isAdmin() || incoming().type in ['like', 'comment', 'new_follower', 'new_poem']);
+      allow update: if isVerified() && isValidId(notificationId)
+        && isValidNotification(incoming(), notificationId)
+        && (isAdmin() || (isOwner(existing().recipientId) && incoming().recipientId == existing().recipientId && incoming().createdAt == existing().createdAt && incoming().diff(existing()).affectedKeys().hasOnly(['isRead'])));
+      allow delete: if isValidId(notificationId) && (isOwner(existing().recipientId) || isAdmin());
+    }
+
+    // 12. reports (Terminal state locking once actioned/dismissed unless admin override)
+    match /reports/{reportId} {
+      allow get: if isValidId(reportId) && (isAdmin() || (resource != null && isOwner(existing().reporterId)));
+      allow list: if isAdmin();
+      allow create: if isVerified() && isValidId(reportId)
+        && isValidReport(incoming(), reportId)
+        && incoming().reporterId == request.auth.uid
+        && incoming().status == 'open'
+        && incoming().createdAt == request.time;
+      allow update: if isAdmin() && isValidId(reportId)
+        && isValidReport(incoming(), reportId)
+        && incoming().reporterId == existing().reporterId
+        && incoming().createdAt == existing().createdAt
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status']);
+      allow delete: if isValidId(reportId) && isAdmin();
+    }
+
+    // 13. categories (Publicly readable; admin managed)
+    match /categories/{categoryId} {
+      allow get: if isValidId(categoryId);
+      allow list: if true;
+      allow create: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId);
+      allow update: if isAdmin() && isValidId(categoryId) && isValidCategory(incoming(), categoryId)
+        && incoming().categoryId == existing().categoryId
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'image']);
+      allow delete: if isAdmin() && isValidId(categoryId);
+    }
+
+    // 14. newsletterSubscribers (Public subscribe; strictly admin-only reads for PII)
+    match /newsletterSubscribers/{subscriberId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(subscriberId)
+        && incoming().keys().hasAll(['email', 'subscribedAt'])
+        && incoming().keys().hasOnly(['email', 'subscribedAt'])
+        && isValidEmail(incoming().email)
+        && incoming().subscribedAt == request.time;
+      allow delete: if isAdmin() && isValidId(subscriberId);
+    }
+
+    // 15. contactMessages (Public contact submit; strictly admin-only reads for PII)
+    match /contactMessages/{messageId} {
+      allow get, list: if isAdmin();
+      allow create: if isValidId(messageId)
+        && incoming().keys().hasAll(['name', 'email', 'subject', 'message', 'createdAt'])
+        && incoming().keys().hasOnly(['name', 'email', 'subject', 'message', 'createdAt'])
+        && incoming().name is string && incoming().name.size() >= 2 && incoming().name.size() <= 120
+        && isValidEmail(incoming().email)
+        && incoming().subject is string && incoming().subject.size() >= 2 && incoming().subject.size() <= 160
+        && incoming().message is string && incoming().message.size() >= 10 && incoming().message.size() <= 2500
+        && incoming().createdAt == request.time;
+      allow delete: if isAdmin() && isValidId(messageId);
+    }
+
+    // 16. admins (Explicit admin roster)
+    match /admins/{uid} {
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
+      allow list: if isAdmin();
+      allow create, update: if isAdmin() && isValidId(uid) && isValidAdminRecord(incoming(), uid);
+      allow delete: if isAdmin() && isValidId(uid);
+    }
+
+    // 17. siteSettings (Public book metadata, About the Author, Book Brief, LinkedIn URL; editable exclusively by website maker / admin)
+    match /siteSettings/{settingId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin()
+        && settingId == 'book'
+        && isValidSiteSettings(incoming())
+        && incoming().updatedAt == request.time;
+      allow delete: if isAdmin() && isValidId(settingId);
+    }
+  }
+}
