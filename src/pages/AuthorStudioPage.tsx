@@ -15,7 +15,7 @@ import {
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatUserFirestoreError } from '../lib/firebase';
-import { formatEditorialDate, slugify } from '../lib/utils';
+import { slugify } from '../lib/utils';
 import {
   deletePoemInDb,
   saveCollectionInDb,
@@ -23,6 +23,7 @@ import {
   updateAuthorProfileInDb,
 } from '../services/firestoreService';
 import type { Poem, PoetryCollection } from '../types';
+import { AuthorAnalyticsDashboard } from '../components/AuthorAnalyticsDashboard';
 import { AdminDashboardPage } from './AdminDashboardPage';
 
 type StudioTab = 'overview' | 'compose' | 'poems' | 'collections' | 'book' | 'admin' | 'profile';
@@ -149,26 +150,6 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
     }
     return null;
   }, [authorProfile, bookSettings.aboutBio, bookSettings.authorName, firebaseUser, isAdmin, userProfile]);
-
-  const stats = useMemo(() => {
-    const published = myAuthorPoems.filter((p) => p.status === 'published');
-    const totalViews = myAuthorPoems.reduce((acc, p) => acc + p.viewCount, 0);
-    const totalLikes = myAuthorPoems.reduce((acc, p) => acc + p.likeCount, 0);
-    const totalBookmarks = myAuthorPoems.reduce((acc, p) => acc + p.bookmarkCount, 0);
-    const totalShares = myAuthorPoems.reduce((acc, p) => acc + p.shareCount, 0);
-    const mostPopular = [...myAuthorPoems].sort(
-      (a, b) => b.viewCount + b.likeCount * 3 - (a.viewCount + a.likeCount * 3)
-    )[0];
-    return {
-      publishedCount: published.length,
-      totalViews,
-      totalLikes,
-      totalBookmarks,
-      totalShares,
-      followers: effectiveAuthor?.followerCount || 0,
-      mostPopular,
-    };
-  }, [effectiveAuthor, myAuthorPoems]);
 
   if (!firebaseUser || !isAdmin || !authorMode) {
     return null;
@@ -389,7 +370,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
           <button
             type="button"
             onClick={() => setAuthorMode(false)}
-            className="inline-flex items-center gap-2 px-4 py-2.5 text-sm border border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+            className="btn-luxury inline-flex items-center gap-2 px-5 py-2.5 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
           >
             Exit Author Mode
           </button>
@@ -399,7 +380,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
               resetPoemForm();
               setTab('compose');
             }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+            className="btn-luxury inline-flex items-center gap-2 px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
           >
             <Plus className="w-4 h-4" />
             Write New Poem
@@ -427,10 +408,10 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`flex items-center gap-3 px-4 py-2.5 text-sm whitespace-nowrap shrink-0 text-left border transition-colors cursor-pointer ${
+                className={`flex items-center gap-3 px-4 py-2.5 text-sm rounded-full whitespace-nowrap shrink-0 text-left border transition-all duration-200 cursor-pointer ${
                   tab === item.id
-                    ? 'bg-[#F2ECE1] dark:bg-[#24201C] border-[#8C3B2B] text-[#1F1B18] dark:text-[#EFEAE2] font-medium'
-                    : 'border-transparent text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
+                    ? 'bg-[#F2ECE1] dark:bg-[#24201C] border-[#B49A68] dark:border-[#C9AF7C] text-[#1F1B18] dark:text-[#EFEAE2] font-medium shadow-sm'
+                    : 'border-transparent text-[#7A6F64] dark:text-[#9C9185] hover:bg-[#F2ECE1]/45 dark:hover:bg-[#221E1A]/45 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                 }`}
               >
                 {item.icon}
@@ -442,64 +423,17 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
 
         <section className="lg:col-span-9 min-w-0">
           {tab === 'overview' && (
-            <div className="space-y-10">
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-5">
-                {[
-                  { label: 'Published Poems', value: stats.publishedCount },
-                  { label: 'Total Views', value: stats.totalViews },
-                  { label: 'Total Appreciations', value: stats.totalLikes },
-                  { label: 'Total Bookmarks', value: stats.totalBookmarks },
-                  { label: 'Postcard Shares', value: stats.totalShares },
-                  { label: 'Followers', value: stats.followers },
-                ].map((metric) => (
-                  <div
-                    key={metric.label}
-                    className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-6"
-                  >
-                    <p className="text-xs text-[#7A6F64] dark:text-[#9C9185] mb-2">
-                      {metric.label}
-                    </p>
-                    <p className="font-editorial text-3xl tabular-nums text-[#1F1B18] dark:text-[#EFEAE2]">
-                      {metric.value}
-                    </p>
-                  </div>
-                ))}
-              </div>
-
-              {stats.mostPopular && (
-                <div className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/45 dark:bg-[#1B1815] p-7">
-                  <p className="text-xs tracking-[0.16em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">
-                    Most Popular Poem
-                  </p>
-                  <h2 className="font-poetry text-3xl mb-2">{stats.mostPopular.title}</h2>
-                  <p className="text-xs text-[#7A6F64] dark:text-[#9C9185] tabular-nums">
-                    {stats.mostPopular.viewCount} views · {stats.mostPopular.likeCount} likes ·{' '}
-                    {stats.mostPopular.bookmarkCount} bookmarks
-                  </p>
-                </div>
-              )}
-
-              <div>
-                <h2 className="font-editorial text-2xl mb-4">Recent Reader Engagement</h2>
-                {notifications.length === 0 ? (
-                  <p className="text-sm text-[#7A6F64] dark:text-[#9C9185]">
-                    Real-time reader likes, comments, and new followers will appear here as readers
-                    engage with your published poems.
-                  </p>
-                ) : (
-                  <div className="divide-y divide-[#E5DDD0] dark:divide-[#2B2622] border-t border-b border-[#E5DDD0] dark:border-[#2B2622]">
-                    {notifications.slice(0, 8).map((n) => (
-                      <div key={n.notificationId} className="py-3.5 text-sm flex justify-between gap-4">
-                        <span>{n.message}</span>
-                        <span className="text-xs text-[#7A6F64] shrink-0">
-                          {formatEditorialDate(n.createdAt)}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                )}
-              </div>
-            </div>
+            <AuthorAnalyticsDashboard
+              poems={myAuthorPoems}
+              notifications={notifications}
+              followers={effectiveAuthor?.followerCount || 0}
+              onEditPoem={(p) => loadPoemForEdit(p)}
+              onViewPoem={(poemSlug) => navigate({ name: 'poem', slug: poemSlug })}
+              onComposePoem={() => {
+                resetPoemForm();
+                setTab('compose');
+              }}
+            />
           )}
 
           {tab === 'compose' && (
@@ -511,7 +445,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                 <button
                   type="button"
                   onClick={() => setPreviewMode((p) => !p)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                  className="btn-luxury inline-flex items-center gap-2 px-5 py-2 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   {previewMode ? 'Back to Editor' : 'Preview Book Page'}
@@ -519,7 +453,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
               </div>
 
               {previewMode ? (
-                <div className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-10 book-cover-shadow">
+                <div className="luxe-frame-glow rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#1B1815] p-10 book-cover-shadow">
                   <p className="text-xs text-[#8C3B2B] dark:text-[#C9735B] mb-2">
                     {category} · {language}
                   </p>
@@ -548,7 +482,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                           setTitle(e.target.value);
                           if (!editingPoemId) setSlug(slugify(e.target.value));
                         }}
-                        className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -560,7 +494,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         maxLength={200}
                         value={subtitle}
                         onChange={(e) => setSubtitle(e.target.value)}
-                        className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                   </div>
@@ -577,7 +511,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       value={content}
                       onChange={(e) => setContent(e.target.value)}
                       placeholder="Write your poem here..."
-                      className="w-full px-4 py-3 text-lg font-poetry leading-relaxed bg-[#FAF7F2] dark:bg-[#161412] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                      className="w-full px-4 py-3 text-lg font-poetry leading-relaxed rounded-2xl bg-[#FAF7F2] dark:bg-[#161412] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                     />
                   </div>
 
@@ -589,7 +523,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       <select
                         value={category}
                         onChange={(e) => setCategory(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
                       >
                         {categories.map((c) => (
                           <option key={c.categoryId} value={c.name}>
@@ -607,7 +541,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         maxLength={40}
                         value={language}
                         onChange={(e) => setLanguage(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -617,7 +551,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       <select
                         value={collectionId}
                         onChange={(e) => setCollectionId(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
                       >
                         <option value="">Standalone Poem</option>
                         {myAuthorCollections.map((c) => (
@@ -639,7 +573,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         value={tagsText}
                         onChange={(e) => setTagsText(e.target.value)}
                         placeholder="Longing, Autumn, Devotion"
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -654,7 +588,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                           setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ''))
                         }
                         placeholder="auto-generated-from-title"
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                   </div>
@@ -670,7 +604,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         value={excerpt}
                         onChange={(e) => setExcerpt(e.target.value)}
                         placeholder="Optional 2–4 signature lines..."
-                        className="w-full px-3.5 py-2 text-sm font-poetry bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm font-poetry rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -683,7 +617,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         value={intro}
                         onChange={(e) => setIntro(e.target.value)}
                         placeholder="Optional backstory behind this poem..."
-                        className="w-full px-3.5 py-2 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                   </div>
@@ -699,7 +633,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         value={coverImage}
                         onChange={(e) => setCoverImage(e.target.value)}
                         placeholder="https://..."
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -709,7 +643,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       <select
                         value={status}
                         onChange={(e) => setStatus(e.target.value as Poem['status'])}
-                        className="w-full px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
                       >
                         <option value="published">Published (Live in Public Library)</option>
                         <option value="draft">Draft (Private in Studio)</option>
@@ -743,7 +677,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     <button
                       type="submit"
                       disabled={savingPoem}
-                      className="px-6 py-3 text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] disabled:opacity-50 cursor-pointer"
+                      className="btn-luxury px-7 py-3 text-sm rounded-full font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 cursor-pointer"
                     >
                       {savingPoem
                         ? 'Saving...'
@@ -757,7 +691,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       type="button"
                       disabled={savingPoem}
                       onClick={(e) => handleSavePoem(e, 'draft')}
-                      className="px-5 py-3 text-sm border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                      className="btn-luxury px-6 py-3 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] cursor-pointer"
                     >
                       Save as Draft
                     </button>
@@ -780,24 +714,24 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
             <div>
               <h2 className="font-editorial text-2xl mb-6">Your Manuscripts</h2>
               {myAuthorPoems.length === 0 ? (
-                <div className="border border-[#E5DDD0] dark:border-[#2B2622] p-10 text-center">
+                <div className="luxe-surface rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 text-center">
                   <p className="text-sm text-[#7A6F64] dark:text-[#9C9185] mb-5">
                     Your studio desk is clear. Compose your first poem to publish it to the library.
                   </p>
                   <button
                     type="button"
                     onClick={() => setTab('compose')}
-                    className="px-5 py-2.5 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                    className="btn-luxury px-6 py-2.5 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                   >
                     Compose First Poem
                   </button>
                 </div>
               ) : (
-                <div className="divide-y divide-[#E5DDD0] dark:divide-[#2B2622] border-t border-b border-[#E5DDD0] dark:border-[#2B2622]">
+                <div className="space-y-3">
                   {myAuthorPoems.map((p) => (
                     <div
                       key={p.poemId}
-                      className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                      className="luxe-surface rounded-2xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                     >
                       <div>
                         <div className="text-xs text-[#7A6F64] dark:text-[#9C9185] mb-1">
@@ -819,7 +753,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                           <button
                             type="button"
                             onClick={() => navigate({ name: 'poem', slug: p.slug })}
-                            className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                            className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                           >
                             View Live
                           </button>
@@ -827,7 +761,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         <button
                           type="button"
                           onClick={() => loadPoemForEdit(p)}
-                          className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                          className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                         >
                           Edit
                         </button>
@@ -835,7 +769,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                           <button
                             type="button"
                             onClick={() => handleDeletePoem(p.poemId)}
-                            className="px-3 py-1.5 text-xs bg-red-700 text-white cursor-pointer"
+                            className="btn-luxury px-3.5 py-1.5 text-xs rounded-full bg-red-700 text-white cursor-pointer"
                           >
                             Confirm Delete
                           </button>
@@ -844,7 +778,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                             type="button"
                             aria-label="Delete poem"
                             onClick={() => setDeletingPoemId(p.poemId)}
-                            className="p-1.5 text-[#7A6F64] hover:text-red-700 cursor-pointer"
+                            className="p-2 rounded-full text-[#7A6F64] hover:text-red-700 hover:bg-red-700/10 transition-colors cursor-pointer"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
@@ -861,7 +795,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
             <div className="space-y-12">
               <form
                 onSubmit={handleSaveCollection}
-                className="border border-[#E5DDD0] dark:border-[#2B2622] p-7 space-y-4"
+                className="luxe-surface rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] p-7 space-y-4"
               >
                 <h2 className="font-editorial text-2xl">
                   {editingColId ? 'Edit Poetry Collection' : 'Create a Poetry Book Collection'}
@@ -874,7 +808,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     placeholder="Book Title *"
                     value={colTitle}
                     onChange={(e) => setColTitle(e.target.value)}
-                    className="px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                    className="px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                   />
                   <input
                     type="text"
@@ -882,7 +816,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     placeholder="Book Subtitle"
                     value={colSubtitle}
                     onChange={(e) => setColSubtitle(e.target.value)}
-                    className="px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                    className="px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                   />
                 </div>
                 <textarea
@@ -893,13 +827,13 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   placeholder="Book Description *"
                   value={colDescription}
                   onChange={(e) => setColDescription(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                   <select
                     value={colGenre}
                     onChange={(e) => setColGenre(e.target.value)}
-                    className="px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
+                    className="px-4 py-2.5 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
                   >
                     {categories.map((c) => (
                       <option key={c.categoryId} value={c.name}>
@@ -912,12 +846,12 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     value={colLanguage}
                     onChange={(e) => setColLanguage(e.target.value)}
                     placeholder="Language"
-                    className="px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                    className="px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                   />
                   <select
                     value={colStatus}
                     onChange={(e) => setColStatus(e.target.value as PoetryCollection['status'])}
-                    className="px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
+                    className="px-4 py-2.5 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622]"
                   >
                     <option value="published">Published</option>
                     <option value="draft">Draft</option>
@@ -929,7 +863,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   placeholder="Cover Image URL (Optional — bespoke typographic cover generated if blank)"
                   value={colCover}
                   onChange={(e) => setColCover(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
 
                 {myAuthorPoems.length > 0 && (
@@ -951,10 +885,10 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                                   : [...prev, p.poemId]
                               )
                             }
-                            className={`px-3 py-1.5 text-xs border cursor-pointer ${
+                            className={`btn-luxury px-3.5 py-1.5 text-xs rounded-full border transition-colors cursor-pointer ${
                               included
                                 ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                                : 'border-[#E5DDD0] dark:border-[#2B2622]'
+                                : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68]'
                             }`}
                           >
                             {included ? `${colPoemIds.indexOf(p.poemId) + 1}. ` : ''}
@@ -969,7 +903,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                 <button
                   type="submit"
                   disabled={savingCol}
-                  className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] disabled:opacity-50 cursor-pointer"
+                  className="btn-luxury px-7 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 cursor-pointer"
                 >
                   {savingCol ? 'Saving...' : editingColId ? 'Update Collection' : 'Publish Collection'}
                 </button>
@@ -981,7 +915,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   {myAuthorCollections.map((c) => (
                     <div
                       key={c.collectionId}
-                      className="p-5 border border-[#E5DDD0] dark:border-[#2B2622] flex items-center justify-between gap-4"
+                      className="luxe-surface rounded-2xl p-5 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] flex items-center justify-between gap-4"
                     >
                       <div>
                         <p className="font-editorial text-xl">{c.title}</p>
@@ -1030,7 +964,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     maxLength={100}
                     value={bookAuthorName}
                     onChange={(e) => setBookAuthorName(e.target.value)}
-                    className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                   />
                 </div>
                 <div>
@@ -1043,7 +977,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     value={bookAuthorSubtitle}
                     onChange={(e) => setBookAuthorSubtitle(e.target.value)}
                     placeholder="B.Tech in Computer Science & Engineering · Poet"
-                    className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                    className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                   />
                 </div>
               </div>
@@ -1060,7 +994,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   value={bookAboutHeading}
                   onChange={(e) => setBookAboutHeading(e.target.value)}
                   placeholder="Engineer by Training, Poet by Heart"
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                 />
               </div>
 
@@ -1075,7 +1009,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   maxLength={3000}
                   value={bookAboutBio}
                   onChange={(e) => setBookAboutBio(e.target.value)}
-                  className="w-full px-3.5 py-3 text-sm leading-relaxed bg-[#FAF7F2] dark:bg-[#161412] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                  className="w-full px-4 py-3 text-sm leading-relaxed rounded-2xl bg-[#FAF7F2] dark:bg-[#161412] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                 />
               </div>
 
@@ -1090,7 +1024,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   maxLength={800}
                   value={bookBrief}
                   onChange={(e) => setBookBrief(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm leading-relaxed bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                  className="w-full px-4 py-2.5 text-sm leading-relaxed rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                 />
               </div>
 
@@ -1106,7 +1040,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   value={bookLinkedinUrl}
                   onChange={(e) => setBookLinkedinUrl(e.target.value)}
                   placeholder="https://www.linkedin.com/in/your-handle"
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                 />
                 <p className="text-[11px] text-[#7A6F64] dark:text-[#9C9185] mt-1">
                   Used for the LinkedIn button in the top-right header, About section, and footer.
@@ -1117,7 +1051,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                 <button
                   type="submit"
                   disabled={savingBookSettings}
-                  className="px-6 py-2.5 text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors disabled:opacity-50 cursor-pointer"
+                  className="btn-luxury px-7 py-2.5 text-sm rounded-full font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors disabled:opacity-50 cursor-pointer"
                 >
                   {savingBookSettings ? 'Saving...' : 'Save Book & About Settings'}
                 </button>
@@ -1129,7 +1063,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' });
                     }, 120);
                   }}
-                  className="px-5 py-2.5 text-sm border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                  className="btn-luxury px-6 py-2.5 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] cursor-pointer"
                 >
                   Preview on Front Page
                 </button>
@@ -1155,7 +1089,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       required
                       value={penName}
                       onChange={(e) => setPenName(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                      className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                     />
                   </div>
                   <div>
@@ -1165,7 +1099,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       required
                       value={bio}
                       onChange={(e) => setBio(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                      className="w-full px-4 py-2.5 text-sm rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                     />
                   </div>
                   <div className="grid grid-cols-2 gap-4">
@@ -1175,7 +1109,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         type="text"
                         value={country}
                         onChange={(e) => setCountry(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -1184,7 +1118,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         type="text"
                         value={authorLang}
                         onChange={(e) => setAuthorLang(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                   </div>
@@ -1195,7 +1129,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         type="url"
                         value={authorImg}
                         onChange={(e) => setAuthorImg(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                     <div>
@@ -1204,7 +1138,7 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                         type="text"
                         value={authorInsta}
                         onChange={(e) => setAuthorInsta(e.target.value)}
-                        className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                        className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                       />
                     </div>
                   </div>
@@ -1214,13 +1148,13 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                       type="url"
                       value={authorWebsite}
                       onChange={(e) => setAuthorWebsite(e.target.value)}
-                      className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                      className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                     />
                   </div>
                   <button
                     type="submit"
                     disabled={savingAuthorProfile}
-                    className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                    className="btn-luxury px-7 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                   >
                     {savingAuthorProfile ? 'Saving...' : 'Save Author Profile'}
                   </button>

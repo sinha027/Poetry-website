@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   BookOpen,
   Edit3,
@@ -136,34 +137,43 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#FAF7F2]/92 dark:bg-[#161412]/92 backdrop-blur-sm border-b border-[#E5DDD0] dark:border-[#2B2622] transition-colors duration-200">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-6">
+      <header className="sticky top-0 z-40 bg-[#FAF7F2]/88 dark:bg-[#141210]/88 backdrop-blur-md border-b border-[#DFD6C7]/90 dark:border-[#2B2622] shadow-[0_4px_24px_-20px_rgba(31,27,24,0.35)] transition-colors duration-200">
+        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-6">
           {/* Zone 1: Book Title Wordmark */}
           <button
             type="button"
             onClick={() => jumpToBookSection('cover')}
-            className="font-editorial italic text-[22px] sm:text-[24px] tracking-[-0.01em] text-[#1F1B18] dark:text-[#F4EFE7] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B]"
+            className="inline-flex items-center gap-2.5 font-editorial italic text-[22px] sm:text-[25px] tracking-[-0.01em] text-[#1F1B18] dark:text-[#F4EFE7] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B]"
           >
-            The Collection of Poems
+            <span
+              aria-hidden="true"
+              className="w-1.5 h-1.5 rotate-45 border border-[#B49A68] dark:border-[#C9AF7C] shrink-0"
+            />
+            <span>The Collection of Poems</span>
           </button>
 
           {/* Zone 2: Book Navigation (Cover · Contents · Poems · About) */}
           <nav
             aria-label="Primary navigation"
-            className="hidden md:flex items-center gap-8 text-[13px] tracking-[0.02em] text-[#7A6F64] dark:text-[#9C9185]"
+            className="hidden md:flex items-center gap-8 text-[12px] tracking-[0.12em] uppercase text-[#7A6F64] dark:text-[#9C9185]"
           >
             {navItems.map((item) => (
               <button
                 key={item.label}
                 type="button"
                 onClick={item.action}
-                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-150 cursor-pointer hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B] ${
-                  item.active
-                    ? 'text-[#1F1B18] dark:text-[#EFEAE2] font-medium after:content-[""] after:absolute after:left-0 after:right-0 after:-bottom-0.5 after:h-px after:bg-[#8C3B2B] dark:after:bg-[#C9735B]'
-                    : ''
+                className={`relative py-1 whitespace-nowrap shrink-0 transition-colors duration-200 cursor-pointer hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B] ${
+                  item.active ? 'text-[#1F1B18] dark:text-[#F4EFE7] font-medium' : ''
                 }`}
               >
                 {item.label}
+                {item.active && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    transition={{ type: 'spring', stiffness: 420, damping: 36 }}
+                    className="absolute left-0 right-0 -bottom-0.5 h-px bg-gradient-to-r from-[#8C3B2B] via-[#B49A68] to-[#8C3B2B] dark:from-[#C9735B] dark:via-[#D4B67B] dark:to-[#C9735B]"
+                  />
+                )}
               </button>
             ))}
           </nav>
@@ -175,7 +185,7 @@ export function Navbar() {
               target="_blank"
               rel="noreferrer"
               aria-label="Visit author's LinkedIn profile"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors whitespace-nowrap"
+              className="btn-luxury inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] whitespace-nowrap"
             >
               <Linkedin className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">LinkedIn</span>
@@ -185,7 +195,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'studio', tab: 'compose' })}
-                className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-[12px] font-medium bg-[#8C3B2B] text-[#FAF7F2] dark:bg-[#C9735B] dark:text-[#161412] hover:opacity-90 transition-opacity whitespace-nowrap cursor-pointer"
+                className="btn-luxury hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium bg-[#8C3B2B] text-[#FAF7F2] dark:bg-[#C9735B] dark:text-[#161412] hover:opacity-92 whitespace-nowrap cursor-pointer"
               >
                 <Edit3 className="w-3.5 h-3.5" />
                 <span>Studio</span>
@@ -196,7 +206,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'auth', mode: 'login' })}
-                className="px-3.5 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors duration-150 cursor-pointer"
+                className="btn-luxury px-5 py-1.5 rounded-full text-[11px] tracking-[0.1em] uppercase font-medium whitespace-nowrap shrink-0 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
               >
                 Sign In
               </button>
@@ -207,17 +217,23 @@ export function Navbar() {
                   onClick={() => setMenuOpen((o) => !o)}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
-                  className="px-3 py-1.5 text-[12px] font-medium whitespace-nowrap shrink-0 border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer max-w-[140px] truncate"
+                  className="btn-luxury px-4 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer max-w-[140px] truncate"
                 >
                   {displayName}
                   {unreadCount > 0 ? ` (${unreadCount})` : ''}
                 </button>
 
-                {menuOpen && (
-                  <div
-                    role="menu"
-                    className="absolute right-0 mt-2 w-64 bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924] shadow-lg py-2 z-50"
-                  >
+                <AnimatePresence>
+                  {menuOpen && (
+                    <motion.div
+                      role="menu"
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 6, scale: 0.96 }}
+                      transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                      style={{ transformOrigin: 'top right' }}
+                      className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#FCF9F4]/98 dark:bg-[#1B1815]/98 backdrop-blur-md border border-[#DFD6C7] dark:border-[#2E2924] shadow-[0_20px_50px_-16px_rgba(31,27,24,0.3)] py-2 z-50 overflow-hidden"
+                    >
                     <div className="px-4 py-2.5 border-b border-[#EAE2D6] dark:border-[#28231F]">
                       <p className="text-sm font-medium text-[#1F1B18] dark:text-[#F4EFE7] truncate">
                         {displayName}
@@ -246,7 +262,7 @@ export function Navbar() {
                             Author Mode
                           </span>
                           <span
-                            className={`px-2 py-0.5 text-[10px] uppercase tracking-[0.14em] border ${
+                            className={`px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-[0.14em] border ${
                               authorMode
                                 ? 'bg-[#8C3B2B] text-[#FAF7F2] border-[#8C3B2B] dark:bg-[#C9735B] dark:text-[#161412] dark:border-[#C9735B]'
                                 : 'border-[#DFD6C7] dark:border-[#3A332C] text-[#7A6F64] dark:text-[#9C9185]'
@@ -258,7 +274,7 @@ export function Navbar() {
                       </div>
                     )}
 
-                    <div className="py-1">
+                    <div className="py-1 px-1.5 space-y-0.5">
                       {isAdmin && authorMode && (
                         <>
                           <button
@@ -268,7 +284,7 @@ export function Navbar() {
                               setMenuOpen(false);
                               navigate({ name: 'studio', tab: 'compose' });
                             }}
-                            className="w-full px-4 py-2.5 text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                            className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                           >
                             <Edit3 className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
                             Compose New Poem
@@ -281,7 +297,7 @@ export function Navbar() {
                               setMenuOpen(false);
                               navigate({ name: 'studio', tab: 'overview' });
                             }}
-                            className="w-full px-4 py-2.5 text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                            className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                           >
                             <Feather className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
                             Author &amp; Admin Studio
@@ -294,7 +310,7 @@ export function Navbar() {
                               setMenuOpen(false);
                               navigate({ name: 'studio', tab: 'book' });
                             }}
-                            className="w-full px-4 py-2.5 text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                            className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                           >
                             <Shield className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
                             Edit About &amp; LinkedIn
@@ -309,7 +325,7 @@ export function Navbar() {
                           setMenuOpen(false);
                           navigate({ name: 'reader', tab: 'library' });
                         }}
-                        className="w-full px-4 py-2.5 text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                        className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                       >
                         <Library className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
                         Reader Library
@@ -319,7 +335,7 @@ export function Navbar() {
                         type="button"
                         role="menuitem"
                         onClick={toggleTheme}
-                        className="w-full px-4 py-2.5 text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                        className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                       >
                         {prefs.theme === 'dark' ? (
                           <Sun className="w-4 h-4 text-[#C9735B]" />
@@ -330,7 +346,7 @@ export function Navbar() {
                       </button>
                     </div>
 
-                    <div className="border-t border-[#EAE2D6] dark:border-[#28231F] pt-1">
+                    <div className="border-t border-[#EAE2D6] dark:border-[#28231F] pt-1 px-1.5">
                       <button
                         type="button"
                         role="menuitem"
@@ -338,23 +354,24 @@ export function Navbar() {
                           setMenuOpen(false);
                           signOutUser();
                         }}
-                        className="w-full px-4 py-2.5 text-left text-sm text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 cursor-pointer"
+                        className="w-full px-3 py-2 rounded-xl text-left text-sm text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] flex items-center gap-3 transition-colors cursor-pointer"
                       >
                         <LogOut className="w-4 h-4" />
                         Sign Out
                       </button>
                     </div>
-                  </div>
+                  </motion.div>
                 )}
+                </AnimatePresence>
               </div>
             )}
           </div>
         </div>
 
-        {/* Hairline Reading Progress Bar */}
+        {/* Gilded Hairline Reading Progress Bar */}
         <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
           <div
-            className="h-full w-full bg-[#8C3B2B] dark:bg-[#C9735B] origin-left transition-transform duration-150 ease-out"
+            className="h-full w-full bg-gradient-to-r from-[#8C3B2B] via-[#B49A68] to-[#8C3B2B] dark:from-[#C9735B] dark:via-[#D4B67B] dark:to-[#C9735B] origin-left transition-transform duration-150 ease-out"
             style={{ transform: `scaleX(${scrollProgress})` }}
           />
         </div>
@@ -363,7 +380,7 @@ export function Navbar() {
       {/* Mobile Bottom Book Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#FAF7F2]/95 dark:bg-[#161412]/95 backdrop-blur-sm border-t border-[#E5DDD0] dark:border-[#2B2622] grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#FAF7F2]/92 dark:bg-[#141210]/92 backdrop-blur-md border-t border-[#DFD6C7] dark:border-[#2B2622] grid grid-cols-5"
       >
         <button
           type="button"

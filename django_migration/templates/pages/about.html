@@ -1,0 +1,51 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}{{ book_settings.aboutHeading|default:"About the Author" }} — {{ book_settings.bookTitle|default:"Magical Love" }}{% endblock %}
+
+{% block content %}
+<section class="max-w-3xl mx-auto px-5 sm:px-8 pt-12 pb-20 page-reveal">
+  <div class="luxe-surface p-8 sm:p-14 paper-grain text-center">
+    <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-3">{{ book_settings.bookTitle|default:"Magical Love" }}</p>
+    <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">
+      {{ book_settings.aboutHeading|default:"About the Author" }}
+    </h1>
+    <div class="gilded-rule w-24 mx-auto my-6"></div>
+
+    <p class="font-display text-2xl sm:text-3xl text-[#8C3B2B] dark:text-[#D17B6A]">
+      {{ book_settings.authorName|default:"Vivek Sinha" }}
+    </p>
+    {% if book_settings.authorSubtitle %}
+      <p class="font-serif italic text-base text-[#7A6F64] dark:text-[#A3988C] mt-1 mb-8">{{ book_settings.authorSubtitle }}</p>
+    {% else %}
+      <div class="mb-8"></div>
+    {% endif %}
+
+    <div class="text-left space-y-5 font-serif text-[17px] leading-[1.85] text-[#2F2A25] dark:text-[#D8CFC2] max-w-xl mx-auto">
+      {% for para in book_settings.aboutBio|paragraphs %}
+        <p>{{ para }}</p>
+      {% empty %}
+        <p>Welcome to Magical Love — a quiet poetry book devoted to longing, devotion, solitude, and tender remembrance.</p>
+      {% endfor %}
+    </div>
+
+    <div class="gilded-rule w-20 mx-auto my-10"></div>
+
+    <div class="flex flex-wrap items-center justify-center gap-3">
+      <a href="{% url 'home' %}" class="btn-luxury inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm hover:bg-[#732F22] transition-colors">
+        <i data-lucide="book-open" class="w-4 h-4"></i> Read the Book
+      </a>
+      {% if book_settings.linkedinUrl %}
+        <a href="{{ book_settings.linkedinUrl }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-sm text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#8C3B2B] transition-colors">
+          <i data-lucide="linkedin" class="w-4 h-4"></i> Connect on LinkedIn
+        </a>
+      {% endif %}
+      {% if is_platform_admin %}
+        <a href="{% url 'author-studio' %}?tab=book" class="inline-flex items-center gap-2 px-5 py-3 rounded-full border border-[#B49A68] text-sm text-[#8C6E3B] dark:text-[#D8C190] hover:bg-[#B49A68]/10 transition-colors">
+          <i data-lucide="pen-line" class="w-4 h-4"></i> Edit About Page
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -25,7 +25,11 @@ import {
   truncateString,
 } from '../lib/utils';
 import type {
+  AnalyticsDailyRecord,
+  AnalyticsPoemViewRecord,
+  AnalyticsVisitorRecord,
   AppNotification,
+  AuthorAnalyticsPayload,
   AuthorApplicationPrivate,
   AuthorProfile,
   BookSettings,
@@ -1205,3 +1209,382 @@ export async function adminCreateCategory(params: {
     handleFirestoreError(error, OperationType.CREATE, `categories/${categoryId}`);
   }
 }
+
+// --- PRIVACY-CONSCIOUS AUTHOR ANALYTICS (ADDITIVE, BACKWARD-COMPATIBLE) ---
+
+function isNotFoundError(err: unknown): boolean {
+  if (!err || typeof err !== 'object') return false;
+  const code = (err as { code?: unknown }).code;
+  if (code === 'not-found') return true;
+  const msg = String((err as { message?: unknown }).message ?? '');
+  return msg.toLowerCase().includes('no document to update') || msg.toLowerCase().includes('not-found');
+}
+
+export async function recordAnalyticsSiteVisit(params: {
+  visitorId: string;
+  dayKey: string;
+  isNewSession: boolean;
+  isReturningVisitor: boolean;
+  isAuthenticatedReader: boolean;
+}): Promise<void> {
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(params.visitorId)) return;
+  if (!/^20\d{2}-[0-1]\d-[0-3]\d$/.test(params.dayKey)) return;
+
+  const visitorRef = doc(db, 'analyticsVisitors', params.visitorId);
+  try {
+    await updateDoc(visitorRef, {
+      visitCount: increment(params.isNewSession ? 1 : 0),
+      isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+      lastSeenAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(visitorRef, {
+          visitorId: params.visitorId,
+          visitCount: 1,
+          totalReadSeconds: 0,
+          isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+          firstSeenAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+
+  const dailyRef = doc(db, 'analyticsDaily', params.dayKey);
+  try {
+    await updateDoc(dailyRef, {
+      siteVisits: increment(1),
+      uniqueSessions: increment(params.isNewSession ? 1 : 0),
+      returningVisits: increment(params.isNewSession && params.isReturningVisitor ? 1 : 0),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(dailyRef, {
+          dayKey: params.dayKey,
+          siteVisits: 1,
+          poemViews: 0,
+          readSeconds: 0,
+          shareCount: 0,
+          uniqueSessions: params.isNewSession ? 1 : 0,
+          returningVisits: params.isNewSession && params.isReturningVisitor ? 1 : 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+}
+
+export async function recordAnalyticsPoemView(params: {
+  visitorId: string;
+  poemId: string;
+  dayKey: string;
+  isNewPoemViewThisSession: boolean;
+  isReturningVisitor: boolean;
+  isSharedArrival: boolean;
+  isAuthenticatedReader: boolean;
+}): Promise<void> {
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(params.visitorId)) return;
+  if (!ID_PATTERN.test(params.poemId)) return;
+  if (!/^20\d{2}-[0-1]\d-[0-3]\d$/.test(params.dayKey)) return;
+
+  const viewKey = `${params.visitorId}_${params.poemId}`;
+  const viewRef = doc(db, 'analyticsPoemViews', viewKey);
+  const incView = params.isNewPoemViewThisSession ? 1 : 0;
+  const incReturn = params.isNewPoemViewThisSession && params.isReturningVisitor ? 1 : 0;
+
+  try {
+    await updateDoc(viewRef, {
+      viewCount: increment(incView),
+      isReturningVisitor: Boolean(params.isReturningVisitor),
+      returnVisits: increment(incReturn),
+      isSharedArrival: Boolean(params.isSharedArrival),
+      lastViewedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(viewRef, {
+          viewKey,
+          visitorId: params.visitorId,
+          poemId: params.poemId,
+          viewCount: 1,
+          readSeconds: 0,
+          isReturningVisitor: Boolean(params.isReturningVisitor),
+          returnVisits: params.isReturningVisitor ? 1 : 0,
+          isSharedArrival: Boolean(params.isSharedArrival),
+          lastViewedAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking (e.g. draft poem or race)
+      }
+    }
+  }
+
+  const visitorRef = doc(db, 'analyticsVisitors', params.visitorId);
+  try {
+    await updateDoc(visitorRef, {
+      lastPoemId: truncateString(params.poemId, 128),
+      isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+      lastSeenAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(visitorRef, {
+          visitorId: params.visitorId,
+          visitCount: 1,
+          totalReadSeconds: 0,
+          isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+          lastPoemId: truncateString(params.poemId, 128),
+          firstSeenAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+
+  if (params.isNewPoemViewThisSession) {
+    const dailyRef = doc(db, 'analyticsDaily', params.dayKey);
+    try {
+      await updateDoc(dailyRef, {
+        poemViews: increment(1),
+        updatedAt: serverTimestamp(),
+      });
+    } catch (err) {
+      if (isNotFoundError(err)) {
+        try {
+          await setDoc(dailyRef, {
+            dayKey: params.dayKey,
+            siteVisits: 0,
+            poemViews: 1,
+            readSeconds: 0,
+            shareCount: 0,
+            uniqueSessions: 0,
+            returningVisits: 0,
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
+          });
+        } catch {
+          // Non-blocking
+        }
+      }
+    }
+  }
+}
+
+export async function flushAnalyticsReadTime(params: {
+  visitorId: string;
+  poemId: string;
+  dayKey: string;
+  deltaSeconds: number;
+  isAuthenticatedReader: boolean;
+}): Promise<void> {
+  if (!/^[a-zA-Z0-9_-]{8,64}$/.test(params.visitorId)) return;
+  if (!ID_PATTERN.test(params.poemId)) return;
+  if (!/^20\d{2}-[0-1]\d-[0-3]\d$/.test(params.dayKey)) return;
+
+  const delta = Math.max(1, Math.min(300, Math.floor(params.deltaSeconds)));
+  const viewKey = `${params.visitorId}_${params.poemId}`;
+
+  const viewRef = doc(db, 'analyticsPoemViews', viewKey);
+  try {
+    await updateDoc(viewRef, {
+      readSeconds: increment(delta),
+      lastViewedAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(viewRef, {
+          viewKey,
+          visitorId: params.visitorId,
+          poemId: params.poemId,
+          viewCount: 1,
+          readSeconds: delta,
+          isReturningVisitor: false,
+          returnVisits: 0,
+          isSharedArrival: false,
+          lastViewedAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+
+  const visitorRef = doc(db, 'analyticsVisitors', params.visitorId);
+  try {
+    await updateDoc(visitorRef, {
+      totalReadSeconds: increment(delta),
+      lastPoemId: truncateString(params.poemId, 128),
+      isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+      lastSeenAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(visitorRef, {
+          visitorId: params.visitorId,
+          visitCount: 1,
+          totalReadSeconds: delta,
+          isAuthenticatedReader: Boolean(params.isAuthenticatedReader),
+          lastPoemId: truncateString(params.poemId, 128),
+          firstSeenAt: serverTimestamp(),
+          lastSeenAt: serverTimestamp(),
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+
+  const dailyRef = doc(db, 'analyticsDaily', params.dayKey);
+  try {
+    await updateDoc(dailyRef, {
+      readSeconds: increment(delta),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(dailyRef, {
+          dayKey: params.dayKey,
+          siteVisits: 0,
+          poemViews: 0,
+          readSeconds: delta,
+          shareCount: 0,
+          uniqueSessions: 0,
+          returningVisits: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+}
+
+export async function recordAnalyticsShare(dayKey: string): Promise<void> {
+  if (!/^20\d{2}-[0-1]\d-[0-3]\d$/.test(dayKey)) return;
+  const dailyRef = doc(db, 'analyticsDaily', dayKey);
+  try {
+    await updateDoc(dailyRef, {
+      shareCount: increment(1),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (err) {
+    if (isNotFoundError(err)) {
+      try {
+        await setDoc(dailyRef, {
+          dayKey,
+          siteVisits: 0,
+          poemViews: 0,
+          readSeconds: 0,
+          shareCount: 1,
+          uniqueSessions: 0,
+          returningVisits: 0,
+          createdAt: serverTimestamp(),
+          updatedAt: serverTimestamp(),
+        });
+      } catch {
+        // Non-blocking
+      }
+    }
+  }
+}
+
+export async function fetchAuthorAnalyticsData(): Promise<AuthorAnalyticsPayload> {
+  try {
+    const [visitorsSnap, viewsSnap, dailySnap, poemsSnap] = await Promise.all([
+      getDocs(query(collection(db, 'analyticsVisitors'), limit(500))),
+      getDocs(query(collection(db, 'analyticsPoemViews'), limit(1000))),
+      getDocs(query(collection(db, 'analyticsDaily'), limit(90))),
+      getDocs(query(collection(db, 'poems'), orderBy('createdAt', 'desc'), limit(100))),
+    ]);
+
+    const visitors: AnalyticsVisitorRecord[] = visitorsSnap.docs
+      .map((d) => {
+        const data = d.data();
+        return {
+          visitorId: String(data.visitorId ?? d.id),
+          visitCount: Number(data.visitCount ?? 1),
+          totalReadSeconds: Number(data.totalReadSeconds ?? 0),
+          isAuthenticatedReader: Boolean(data.isAuthenticatedReader ?? false),
+          lastPoemId: data.lastPoemId ? String(data.lastPoemId) : undefined,
+          firstSeenAt: timestampToIso(data.firstSeenAt),
+          lastSeenAt: timestampToIso(data.lastSeenAt),
+          createdAt: timestampToIso(data.createdAt),
+          updatedAt: timestampToIso(data.updatedAt),
+        };
+      })
+      .sort((a, b) => (b.lastSeenAt ?? '').localeCompare(a.lastSeenAt ?? ''));
+
+    const poemViews: AnalyticsPoemViewRecord[] = viewsSnap.docs.map((d) => {
+      const data = d.data();
+      return {
+        viewKey: String(data.viewKey ?? d.id),
+        visitorId: String(data.visitorId ?? ''),
+        poemId: String(data.poemId ?? ''),
+        viewCount: Number(data.viewCount ?? 1),
+        readSeconds: Number(data.readSeconds ?? 0),
+        isReturningVisitor: Boolean(data.isReturningVisitor ?? false),
+        returnVisits: Number(data.returnVisits ?? 0),
+        isSharedArrival: Boolean(data.isSharedArrival ?? false),
+        lastViewedAt: timestampToIso(data.lastViewedAt),
+        createdAt: timestampToIso(data.createdAt),
+        updatedAt: timestampToIso(data.updatedAt),
+      };
+    });
+
+    const daily: AnalyticsDailyRecord[] = dailySnap.docs
+      .map((d) => {
+        const data = d.data();
+        return {
+          dayKey: String(data.dayKey ?? d.id),
+          siteVisits: Number(data.siteVisits ?? 0),
+          poemViews: Number(data.poemViews ?? 0),
+          readSeconds: Number(data.readSeconds ?? 0),
+          shareCount: Number(data.shareCount ?? 0),
+          uniqueSessions: Number(data.uniqueSessions ?? 0),
+          returningVisits: Number(data.returningVisits ?? 0),
+          createdAt: timestampToIso(data.createdAt),
+          updatedAt: timestampToIso(data.updatedAt),
+        };
+      })
+      .sort((a, b) => a.dayKey.localeCompare(b.dayKey));
+
+    const poems: Poem[] = poemsSnap.docs.map((d) => mapPoem(d.id, d.data()));
+
+    return { visitors, poemViews, daily, poems };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, 'authorAnalytics');
+  }
+}
+

@@ -135,7 +135,7 @@ export function ExplorePage({
         <button
           type="button"
           onClick={() => navigate({ name: 'read' })}
-          className="inline-flex items-center gap-2 px-5 py-2.5 text-sm border border-[#E5DDD0] dark:border-[#2B2622] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] self-start md:self-auto cursor-pointer"
+          className="btn-luxury inline-flex items-center gap-2 px-6 py-2.5 rounded-full text-sm border border-[#E5DDD0] dark:border-[#2B2622] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] self-start md:self-auto cursor-pointer"
         >
           <BookOpen className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
           Vertical Reading Room
@@ -159,21 +159,21 @@ export function ExplorePage({
               }}
               placeholder="Search poem titles, lines, poets, collections, emotions..."
               aria-label="Search poetry library"
-              className="w-full pl-11 pr-10 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full pl-11 pr-10 py-3 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             />
             {searchQuery && (
               <button
                 type="button"
                 aria-label="Clear search"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-[#7A6F64] hover:text-[#1F1B18] cursor-pointer"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 p-1 rounded-full text-[#7A6F64] hover:text-[#1F1B18] hover:bg-[#F2ECE1] dark:hover:bg-[#292420] cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             )}
 
             {showSuggestions && suggestions.length > 0 && (
-              <div className="absolute left-0 right-0 top-full mt-1 bg-[#FAF7F2] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] shadow-lg z-30 divide-y divide-[#E5DDD0]/60 dark:divide-[#2B2622]">
+              <div className="absolute left-0 right-0 top-full mt-2 rounded-2xl overflow-hidden bg-[#FCF9F4] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] shadow-[0_18px_40px_-14px_rgba(31,27,24,0.28)] z-30 divide-y divide-[#E5DDD0]/60 dark:divide-[#2B2622]">
                 {suggestions.map((s, idx) => (
                   <button
                     key={`${s.label}-${idx}`}
@@ -182,7 +182,7 @@ export function ExplorePage({
                       e.preventDefault();
                       s.action();
                     }}
-                    className="w-full px-4 py-3 text-left flex items-center justify-between gap-4 hover:bg-[#F2ECE1] dark:hover:bg-[#292420] cursor-pointer"
+                    className="w-full px-4 py-3 text-left flex items-center justify-between gap-4 hover:bg-[#F2ECE1] dark:hover:bg-[#292420] transition-colors cursor-pointer"
                   >
                     <span className="text-sm text-[#1F1B18] dark:text-[#EFEAE2] truncate">
                       {s.label}
@@ -201,7 +201,7 @@ export function ExplorePage({
               aria-label="Sort poems"
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as SortOption)}
-              className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-3 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             >
               <option value="newest">Sort: Newest</option>
               <option value="popular">Sort: Most Popular</option>
@@ -216,7 +216,7 @@ export function ExplorePage({
               aria-label="Filter by language"
               value={selectedLanguage}
               onChange={(e) => setSelectedLanguage(e.target.value)}
-              className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-3 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             >
               {languages.map((lang) => (
                 <option key={lang} value={lang}>
@@ -239,10 +239,10 @@ export function ExplorePage({
                   setSelectedCategory(catName);
                   setVisibleCount(9);
                 }}
-                className={`px-3.5 py-2 text-xs whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
+                className={`btn-luxury px-4 py-2 rounded-full text-xs whitespace-nowrap shrink-0 border cursor-pointer ${
                   active
                     ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412] dark:border-[#EFEAE2]'
-                    : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
+                    : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                 }`}
               >
                 {catName}
@@ -276,7 +276,7 @@ export function ExplorePage({
 
       {/* Results Grid or Useful Empty State */}
       {visiblePoems.length === 0 ? (
-        <div className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/40 dark:bg-[#1B1815] p-14 text-center">
+        <div className="rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/45 dark:bg-[#1B1815] book-cover-shadow p-14 text-center">
           <h2 className="font-editorial text-2xl text-[#1F1B18] dark:text-[#EFEAE2] mb-3">
             No verses matched your search
           </h2>
@@ -293,7 +293,7 @@ export function ExplorePage({
                 setSelectedLanguage('All');
                 setSortBy('newest');
               }}
-              className="px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+              className="btn-luxury px-6 py-2.5 rounded-full text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
             >
               Show All Poems
             </button>
@@ -303,7 +303,7 @@ export function ExplorePage({
                 setSearchQuery('');
                 setSelectedCategory('Love');
               }}
-              className="px-5 py-2.5 text-sm border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+              className="btn-luxury px-6 py-2.5 rounded-full text-sm border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
             >
               Browse Love
             </button>
@@ -313,7 +313,7 @@ export function ExplorePage({
                 setSearchQuery('');
                 setSelectedCategory('Healing');
               }}
-              className="px-5 py-2.5 text-sm border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+              className="btn-luxury px-6 py-2.5 rounded-full text-sm border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
             >
               Browse Healing
             </button>
@@ -332,7 +332,7 @@ export function ExplorePage({
               <button
                 type="button"
                 onClick={() => setVisibleCount((c) => c + 9)}
-                className="px-7 py-3 text-sm border border-[#E5DDD0] dark:border-[#2B2622] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] cursor-pointer"
+                className="btn-luxury px-8 py-3 rounded-full text-sm border border-[#E5DDD0] dark:border-[#2B2622] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] cursor-pointer"
               >
                 Load More Poems
               </button>

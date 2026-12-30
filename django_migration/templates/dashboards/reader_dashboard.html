@@ -1,0 +1,203 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}Reader Library — {{ book_settings.bookTitle|default:"Magical Love" }}{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 page-reveal">
+  <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-2">Reader Sanctuary</p>
+      <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">{{ user.display_name }}</h1>
+      <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">@{{ user.username }} · {{ user.role|title }}</p>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      {% if is_platform_admin %}
+        <a href="{% url 'author-studio' %}" class="px-4 py-2 rounded-full border border-[#B49A68] text-xs uppercase tracking-[0.16em] text-[#8C6E3B] dark:text-[#D8C190] hover:bg-[#B49A68]/10">Author Studio</a>
+        <a href="{% url 'admin-dashboard-page' %}" class="px-4 py-2 rounded-full border border-[#8C3B2B] text-xs uppercase tracking-[0.16em] text-[#8C3B2B] dark:text-[#D17B6A] hover:bg-[#8C3B2B]/10">Admin Panel</a>
+      {% endif %}
+      <form method="post" action="{% url 'logout' %}">
+        {% csrf_token %}
+        <button type="submit" class="px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs uppercase tracking-[0.16em] text-[#7A6F64] hover:text-[#1F1B18] dark:hover:text-[#EAE3D8]">Sign Out</button>
+      </form>
+    </div>
+  </header>
+
+  <!-- Tabs -->
+  <nav class="flex flex-wrap gap-2 mb-10 border-b border-[#E5DDD0] dark:border-[#2C2621] pb-4">
+    <a href="?tab=library" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'library' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Saved &amp; Liked</a>
+    <a href="?tab=following" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'following' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Following ({{ followed_authors|length }})</a>
+    <a href="?tab=history" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'history' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Reading History</a>
+    <a href="?tab=notifications" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'notifications' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Notifications{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}</a>
+    <a href="?tab=profile" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'profile' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Profile</a>
+    <a href="?tab=apply" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] transition-colors {% if tab == 'apply' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Apply as Author</a>
+  </nav>
+
+  {% if tab == 'library' %}
+    <div class="space-y-12">
+      <div>
+        <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-5">Saved Bookmarks ({{ saved_poems|length }})</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {% for poem in saved_poems %}
+            {% include "components/poem_card.html" with poem=poem %}
+          {% empty %}
+            <div class="sm:col-span-2 lg:col-span-3 luxe-surface p-10 text-center font-serif italic text-[#7A6F64]">No saved poems yet. Bookmark verses while reading to keep them here.</div>
+          {% endfor %}
+        </div>
+      </div>
+      <div>
+        <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-5">Liked Poems ({{ liked_poems|length }})</h2>
+        <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {% for poem in liked_poems %}
+            {% include "components/poem_card.html" with poem=poem %}
+          {% empty %}
+            <div class="sm:col-span-2 lg:col-span-3 luxe-surface p-10 text-center font-serif italic text-[#7A6F64]">No liked poems yet.</div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+  {% elif tab == 'following' %}
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for author in followed_authors %}
+        <div class="luxe-surface p-6 flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3">
+            <span class="w-12 h-12 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621] flex items-center justify-center font-display text-lg text-[#8C3B2B]">{{ author.pen_name|initials }}</span>
+            <div>
+              <a href="{% url 'author-profile' username=author.username %}" class="font-display text-xl text-[#1F1B18] dark:text-[#EAE3D8] hover:text-[#8C3B2B]">{{ author.pen_name }}</a>
+              <p class="text-xs text-[#7A6F64]">@{{ author.username }}</p>
+            </div>
+          </div>
+          <a href="{% url 'author-profile' username=author.username %}" class="text-xs text-[#8C3B2B] hover:underline">View</a>
+        </div>
+      {% empty %}
+        <div class="sm:col-span-2 lg:col-span-3 luxe-surface p-10 text-center font-serif italic text-[#7A6F64]">You are not following any authors yet.</div>
+      {% endfor %}
+    </div>
+
+  {% elif tab == 'history' %}
+    <div class="luxe-surface divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+      {% for item in history %}
+        <div class="p-5 flex items-center justify-between gap-4">
+          <div>
+            {% if item.poem_obj %}
+              <a href="{% url 'poem-detail' slug=item.poem_obj.slug %}" class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] hover:text-[#8C3B2B]">{{ item.poem_obj.title }}</a>
+              <p class="text-xs text-[#7A6F64] mt-0.5">{{ item.poem_obj.category }} · {{ item.poem_obj.author_pen_name }}</p>
+            {% else %}
+              <p class="font-display text-xl text-[#7A6F64]">Poem ({{ item.poem_id }})</p>
+            {% endif %}
+          </div>
+          <span class="text-xs text-[#7A6F64] shrink-0">{{ item.last_read_at|date:"M j, Y · H:i" }}</span>
+        </div>
+      {% empty %}
+        <div class="p-10 text-center font-serif italic text-[#7A6F64]">Your reading history is empty.</div>
+      {% endfor %}
+    </div>
+
+  {% elif tab == 'notifications' %}
+    <div class="flex justify-end mb-4">
+      <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="mark_all_read">
+        <button type="submit" class="px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs uppercase tracking-[0.16em] text-[#7A6F64] hover:border-[#8C3B2B] hover:text-[#8C3B2B]">Mark All Read</button>
+      </form>
+    </div>
+    <div class="luxe-surface divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+      {% for note in notifications %}
+        <div class="p-5 flex items-start justify-between gap-4 {% if not note.is_read %}bg-[#B49A68]/5{% endif %}">
+          <div>
+            <p class="text-[11px] uppercase tracking-[0.18em] text-[#B49A68] mb-1">{{ note.type }}</p>
+            <p class="font-serif text-[15px] text-[#1F1B18] dark:text-[#EAE3D8]">{{ note.message }}</p>
+          </div>
+          <span class="text-xs text-[#7A6F64] shrink-0">{{ note.created_at|date:"M j" }}</span>
+        </div>
+      {% empty %}
+        <div class="p-10 text-center font-serif italic text-[#7A6F64]">You are all caught up.</div>
+      {% endfor %}
+    </div>
+
+  {% elif tab == 'profile' %}
+    <form method="post" class="luxe-surface p-7 sm:p-10 max-w-2xl space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="profile">
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-2">Edit Reader Profile</h2>
+      <div class="grid sm:grid-cols-2 gap-5">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Display Name</label>
+          <input name="display_name" type="text" value="{{ user.display_name }}" maxlength="100" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Username</label>
+          <input name="username" type="text" value="{{ user.username }}" maxlength="40" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Profile Image URL</label>
+        <input name="profile_image" type="url" value="{{ user.profile_image }}" maxlength="1000" placeholder="https://..." class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Short Bio</label>
+        <textarea name="bio" rows="3" maxlength="500" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">{{ user.bio }}</textarea>
+      </div>
+      <label class="inline-flex items-center gap-2 text-sm text-[#2F2A25] dark:text-[#D8CFC2]">
+        <input type="checkbox" name="is_public" {% if user.is_public %}checked{% endif %} class="rounded border-[#E5DDD0]">
+        Allow my reader profile to be publicly visible
+      </label>
+      <div>
+        <button type="submit" class="btn-luxury px-6 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Save Profile</button>
+      </div>
+    </form>
+
+  {% elif tab == 'apply' %}
+    <div class="luxe-surface p-7 sm:p-10 max-w-2xl">
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-2">Apply to Contribute as an Author</h2>
+      {% if my_author_profile %}
+        <p class="mb-6 text-sm rounded-2xl px-4 py-3 bg-[#B49A68]/10 text-[#8C6E3B] dark:text-[#D8C190]">
+          Current application status: <strong class="uppercase tracking-wider">{{ my_author_profile.approval_status }}</strong>
+        </p>
+      {% endif %}
+      <form method="post" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="author_apply">
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Pen Name</label>
+            <input name="pen_name" type="text" value="{{ my_author_profile.pen_name|default:'' }}" maxlength="100" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Private Full Name</label>
+            <input name="full_name_private" type="text" maxlength="120" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+        </div>
+        <div class="grid sm:grid-cols-3 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author Username</label>
+            <input name="username" type="text" value="{{ my_author_profile.username|default:user.username }}" maxlength="40" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Country</label>
+            <input name="country" type="text" value="{{ my_author_profile.country|default:'' }}" maxlength="80" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Primary Language</label>
+            <input name="language" type="text" value="{{ my_author_profile.language|default:'English' }}" maxlength="40" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Website / Portfolio</label>
+          <input name="website" type="url" value="{{ my_author_profile.website|default:'' }}" maxlength="300" placeholder="https://..." class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author Biography</label>
+          <textarea name="biography" rows="4" maxlength="1200" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">{{ my_author_profile.biography|default:'' }}</textarea>
+        </div>
+        <label class="flex items-start gap-2.5 text-sm text-[#2F2A25] dark:text-[#D8CFC2]">
+          <input type="checkbox" name="agreed_to_policies" required class="mt-1 rounded border-[#E5DDD0]">
+          <span>I confirm that all submitted verses are my original work and agree to the <a href="{% url 'legal' doc='copyright' %}" class="text-[#8C3B2B] hover:underline">Copyright Policy</a>.</span>
+        </label>
+        <button type="submit" class="btn-luxury px-6 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Submit Application</button>
+      </form>
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

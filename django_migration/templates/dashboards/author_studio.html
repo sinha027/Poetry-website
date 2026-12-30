@@ -1,0 +1,283 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}Author Studio — {{ book_settings.bookTitle|default:"Magical Love" }}{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 pb-20 page-reveal">
+  <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-2">Publishing Desk</p>
+      <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">Author Studio</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'author-analytics' %}" class="px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs uppercase tracking-[0.16em] text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#B49A68]">Analytics</a>
+      <a href="{% url 'admin-dashboard-page' %}" class="px-4 py-2 rounded-full border border-[#8C3B2B] text-xs uppercase tracking-[0.16em] text-[#8C3B2B] dark:text-[#D17B6A] hover:bg-[#8C3B2B]/10">Admin Panel</a>
+      <a href="?tab=compose" class="btn-luxury px-5 py-2 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.16em]">+ New Poem</a>
+    </div>
+  </header>
+
+  <nav class="flex flex-wrap gap-2 mb-10 border-b border-[#E5DDD0] dark:border-[#2C2621] pb-4">
+    <a href="?tab=overview" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] {% if tab == 'overview' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Overview</a>
+    <a href="?tab=compose" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] {% if tab == 'compose' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">{% if editing_poem %}Edit Poem{% else %}Compose{% endif %}</a>
+    <a href="?tab=poems" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] {% if tab == 'poems' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Poems ({{ poems|length }})</a>
+    <a href="?tab=collections" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] {% if tab == 'collections' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Collections ({{ collections|length }})</a>
+    <a href="?tab=book" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.16em] {% if tab == 'book' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Book &amp; About</a>
+  </nav>
+
+  {% if tab == 'overview' %}
+    <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-4 mb-10">
+      <div class="luxe-surface p-6">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#7A6F64]">Total Poems</p>
+        <p class="font-display text-4xl text-[#1F1B18] dark:text-[#EAE3D8] mt-2">{{ stats.total_poems }}</p>
+      </div>
+      <div class="luxe-surface p-6">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#7A6F64]">Total Reads</p>
+        <p class="font-display text-4xl text-[#1F1B18] dark:text-[#EAE3D8] mt-2">{{ stats.total_views }}</p>
+      </div>
+      <div class="luxe-surface p-6">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#7A6F64]">Total Likes</p>
+        <p class="font-display text-4xl text-[#8C3B2B] dark:text-[#D17B6A] mt-2">{{ stats.total_likes }}</p>
+      </div>
+      <div class="luxe-surface p-6">
+        <p class="text-[11px] uppercase tracking-[0.2em] text-[#7A6F64]">Postcard Shares</p>
+        <p class="font-display text-4xl text-[#B49A68] mt-2">{{ stats.total_shares }}</p>
+      </div>
+    </div>
+    <div class="luxe-surface p-8 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+      <div>
+        <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8]">Ready for the next verse?</h2>
+        <p class="font-serif italic text-[#7A6F64] mt-1">Line breaks, stanzas, and blank spacing are preserved exactly as written.</p>
+      </div>
+      <a href="?tab=compose" class="btn-luxury px-6 py-3 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Open Composer</a>
+    </div>
+
+  {% elif tab == 'compose' %}
+    <form method="post" action="{% url 'author-studio' %}?tab=compose" class="luxe-surface p-7 sm:p-10 space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="save_poem">
+      <input type="hidden" name="existing_poem_id" value="{{ editing_poem.poem_id|default:'' }}">
+
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8]">
+        {% if editing_poem %}Edit “{{ editing_poem.title }}”{% else %}Compose a New Poem{% endif %}
+      </h2>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Title</label>
+          <input name="title" type="text" maxlength="160" required value="{{ editing_poem.title|default:'' }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Subtitle (optional)</label>
+          <input name="subtitle" type="text" maxlength="200" value="{{ editing_poem.subtitle|default:'' }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Slug (optional)</label>
+          <input name="slug" type="text" maxlength="160" value="{{ editing_poem.slug|default:'' }}" placeholder="auto-from-title" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Category</label>
+          <select name="category" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+            {% for cat in categories %}
+              <option value="{{ cat.name }}" {% if editing_poem.category == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+            {% empty %}
+              <option value="Love">Love</option>
+              <option value="Longing">Longing</option>
+              <option value="Hope">Hope</option>
+              <option value="Solitude">Solitude</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Language</label>
+          <input name="language" type="text" maxlength="40" value="{{ editing_poem.language|default:'English' }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author Pen Name</label>
+          <input name="author_pen_name" type="text" maxlength="100" value="{{ editing_poem.author_pen_name|default:user.display_name }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Tags (comma separated)</label>
+          <input name="tags" type="text" value="{% if editing_poem.tags %}{{ editing_poem.tags|join:', ' }}{% endif %}" placeholder="love, moon, quiet" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author's Intro Note (optional)</label>
+        <input name="intro" type="text" maxlength="800" value="{{ editing_poem.intro|default:'' }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+      </div>
+
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Poem Stanzas</label>
+        <textarea name="content" rows="12" maxlength="25000" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-5 py-4 font-serif text-lg leading-relaxed focus:outline-none focus:border-[#8C3B2B]">{{ editing_poem.content|default:'' }}</textarea>
+      </div>
+
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Excerpt Override (optional)</label>
+        <textarea name="excerpt" rows="2" maxlength="500" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">{{ editing_poem.excerpt|default:'' }}</textarea>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4 items-center">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Publication Status</label>
+          <select name="status" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+            <option value="published" {% if not editing_poem or editing_poem.status == 'published' %}selected{% endif %}>Published</option>
+            <option value="draft" {% if editing_poem.status == 'draft' %}selected{% endif %}>Draft</option>
+            <option value="archived" {% if editing_poem.status == 'archived' %}selected{% endif %}>Archived</option>
+          </select>
+        </div>
+        <div class="space-y-2 pt-5">
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="comments_enabled" {% if not editing_poem or editing_poem.comments_enabled %}checked{% endif %}>
+            Enable reader notes on this poem
+          </label>
+          <label class="flex items-center gap-2 text-sm">
+            <input type="checkbox" name="copyright_declaration" required {% if editing_poem.copyright_declaration %}checked{% endif %}>
+            I confirm this poem is original work I have rights to publish
+          </label>
+        </div>
+      </div>
+
+      <div class="pt-3 flex flex-wrap gap-3">
+        <button type="submit" class="btn-luxury px-7 py-3 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">{% if editing_poem %}Update Poem{% else %}Save &amp; Publish{% endif %}</button>
+        <a href="?tab=poems" class="px-6 py-3 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-sm text-[#7A6F64]">Cancel</a>
+      </div>
+    </form>
+
+  {% elif tab == 'poems' %}
+    <div class="luxe-surface overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#E5DDD0] dark:border-[#2C2621] text-[11px] uppercase tracking-[0.18em] text-[#7A6F64]">
+          <tr>
+            <th class="px-5 py-4">Title</th>
+            <th class="px-5 py-4">Category</th>
+            <th class="px-5 py-4">Status</th>
+            <th class="px-5 py-4">Reads / Likes</th>
+            <th class="px-5 py-4 text-right">Actions</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+          {% for p in poems %}
+            <tr>
+              <td class="px-5 py-4">
+                <a href="{% url 'poem-detail' slug=p.slug %}" class="font-display text-xl text-[#1F1B18] dark:text-[#EAE3D8] hover:text-[#8C3B2B]">{{ p.title }}</a>
+                <p class="text-xs text-[#7A6F64]">/{{ p.slug }}</p>
+              </td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ p.category }}</td>
+              <td class="px-5 py-4"><span class="text-xs uppercase tracking-wider px-2.5 py-1 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621]">{{ p.status }}</span></td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ p.view_count }} / {{ p.like_count }}</td>
+              <td class="px-5 py-4 text-right whitespace-nowrap">
+                <a href="?tab=compose&edit={{ p.poem_id }}" class="inline-block px-3 py-1.5 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs hover:border-[#8C3B2B] mr-1">Edit</a>
+                <form method="post" class="inline" onsubmit="return confirm('Delete this poem permanently?');">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="delete_poem">
+                  <input type="hidden" name="poem_id" value="{{ p.poem_id }}">
+                  <button type="submit" class="px-3 py-1.5 rounded-full border border-[#8C3B2B]/40 text-xs text-[#8C3B2B] hover:bg-[#8C3B2B] hover:text-[#FAF7F2]">Delete</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No poems in your studio yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif tab == 'collections' %}
+    <div class="grid lg:grid-cols-2 gap-8">
+      <form method="post" class="luxe-surface p-7 space-y-4 h-fit">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="save_collection">
+        <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8]">Create Collection</h2>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Title</label>
+          <input name="title" type="text" maxlength="160" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Subtitle</label>
+          <input name="subtitle" type="text" maxlength="200" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Genre</label>
+            <input name="genre" type="text" value="Love" maxlength="60" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+          <div>
+            <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Language</label>
+            <input name="language" type="text" value="English" maxlength="40" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Description</label>
+          <textarea name="description" rows="3" minlength="5" maxlength="1500" required class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Include Poems</label>
+          <div class="max-h-48 overflow-y-auto rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] p-3 space-y-1.5">
+            {% for p in poems %}
+              <label class="flex items-center gap-2 text-sm">
+                <input type="checkbox" name="poem_ids" value="{{ p.poem_id }}">
+                <span>{{ p.title }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </div>
+        <button type="submit" class="btn-luxury px-6 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Create Collection</button>
+      </form>
+
+      <div class="space-y-4">
+        {% for col in collections %}
+          <div class="luxe-surface p-6">
+            <p class="text-[11px] uppercase tracking-[0.2em] text-[#B49A68]">{{ col.genre }} · {{ col.status }}</p>
+            <h3 class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] mt-1">{{ col.title }}</h3>
+            <p class="font-serif text-sm text-[#7A6F64] mt-1">{{ col.description }}</p>
+            <p class="text-xs text-[#7A6F64] mt-3">{{ col.poem_ids|length }} poem{{ col.poem_ids|length|pluralize }}</p>
+          </div>
+        {% empty %}
+          <div class="luxe-surface p-10 text-center font-serif italic text-[#7A6F64]">No collections created yet.</div>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% elif tab == 'book' %}
+    <form method="post" class="luxe-surface p-7 sm:p-10 max-w-2xl space-y-5">
+      {% csrf_token %}
+      <input type="hidden" name="form_type" value="save_book">
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8]">Book &amp; About Settings</h2>
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author Name</label>
+          <input name="author_name" type="text" maxlength="120" value="{{ book.author_name|default:book_settings.authorName }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+        <div>
+          <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Author Subtitle</label>
+          <input name="author_subtitle" type="text" maxlength="200" value="{{ book.author_subtitle|default:book_settings.authorSubtitle }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        </div>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">About Heading</label>
+        <input name="about_heading" type="text" maxlength="140" value="{{ book.about_heading|default:book_settings.aboutHeading }}" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Book Brief (Cover Intro)</label>
+        <textarea name="book_brief" rows="3" maxlength="1000" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">{{ book.book_brief|default:book_settings.bookBrief }}</textarea>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">About Biography</label>
+        <textarea name="about_bio" rows="6" maxlength="4000" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">{{ book.about_bio|default:book_settings.aboutBio }}</textarea>
+      </div>
+      <div>
+        <label class="block text-xs uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">LinkedIn URL</label>
+        <input name="linkedin_url" type="url" maxlength="400" value="{{ book.linkedin_url|default:book_settings.linkedinUrl }}" placeholder="https://linkedin.com/in/..." class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+      </div>
+      <button type="submit" class="btn-luxury px-7 py-3 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Save Book Settings</button>
+    </form>
+  {% endif %}
+</section>
+{% endblock %}

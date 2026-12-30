@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -19,6 +20,7 @@ import {
   formatEditorialDate,
   getPermanentPoemUrl,
 } from '../lib/utils';
+import { startPoemReadingTracker } from '../lib/analytics';
 import { addCommentInDb, fetchCommentsForPoem } from '../services/firestoreService';
 import type { Poem, PoemComment } from '../types';
 
@@ -50,6 +52,7 @@ export function VerticalReaderPage({
     toggleLike,
     openPostcard,
     recordRead,
+    trackShare,
     bookSettings,
     incrementCommentCount,
     showToast,
@@ -95,18 +98,16 @@ export function VerticalReaderPage({
   }, [initialSlug, feedPoems]);
 
   useEffect(() => {
-    const root = containerRef.current;
-    if (!root) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.6) {
+          if (entry.isIntersecting) {
             const idx = Number(entry.target.getAttribute('data-index') ?? 0);
             setActiveIndex(idx);
           }
         });
       },
-      { root, threshold: 0.6 }
+      { root: null, rootMargin: '-25% 0px -45% 0px', threshold: 0.05 }
     );
 
     pageRefs.current.forEach((el) => {
@@ -121,8 +122,19 @@ export function VerticalReaderPage({
     const timer = window.setTimeout(() => {
       recordRead(current);
     }, 1500);
-    return () => window.clearTimeout(timer);
-  }, [activeIndex, feedPoems, recordRead]);
+    const stopTracking = authorMode
+      ? () => {}
+      : startPoemReadingTracker({
+          poemId: current.poemId,
+          isAuthenticatedReader: Boolean(firebaseUser),
+          isDemo: current.isDemo,
+          status: current.status,
+        });
+    return () => {
+      window.clearTimeout(timer);
+      stopTracking();
+    };
+  }, [activeIndex, authorMode, feedPoems, firebaseUser, recordRead]);
 
   const scrollToIndex = (nextIdx: number) => {
     const bounded = Math.max(0, Math.min(feedPoems.length - 1, nextIdx));
@@ -216,10 +228,13 @@ export function VerticalReaderPage({
         ? 'leading-[2.2]'
         : 'leading-[2.02]';
 
-  const copyLink = async (slug: string) => {
+  const copyLink = async (poem: Poem) => {
     try {
-      await navigator.clipboard.writeText(getPermanentPoemUrl(slug));
-      showToast('Poem link copied — readers can open and read without signing in.');
+      const base = getPermanentPoemUrl(poem.slug);
+      const shareUrl = `${base}${base.includes('?') ? '&' : '?'}source=share`;
+      await navigator.clipboard.writeText(shareUrl);
+      trackShare(poem);
+      showToast('Read-only poem link copied — readers can open without signing in.');
     } catch {
       showToast('Unable to copy link automatically.', 'error');
     }
@@ -236,7 +251,7 @@ export function VerticalReaderPage({
   const linkedinHref = bookSettings.linkedinUrl?.trim() || 'https://www.linkedin.com/';
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#FAF7F2] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2]">
+    <div className="min-h-screen w-full relative z-50 bg-[#FAF7F2] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2]">
       {/* Minimal Book Navigation Top Bar */}
       <div className="fixed top-0 inset-x-0 z-30 h-14 px-4 sm:px-6 flex items-center justify-between bg-[#FAF7F2]/92 dark:bg-[#161412]/92 backdrop-blur-sm border-b border-[#E5DDD0]/75 dark:border-[#2B2622]/75">
         <button
@@ -282,7 +297,7 @@ export function VerticalReaderPage({
             target="_blank"
             rel="noreferrer"
             aria-label="Author LinkedIn"
-            className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors"
+            className="btn-luxury p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]"
           >
             <Linkedin className="w-3.5 h-3.5" />
           </a>
@@ -290,7 +305,7 @@ export function VerticalReaderPage({
             type="button"
             onClick={toggleTheme}
             aria-label="Toggle Daylight or Evening mode"
-            className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+            className="btn-luxury p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer"
           >
             {prefs.theme === 'dark' ? (
               <Sun className="w-3.5 h-3.5 text-[#C9735B]" />
@@ -299,36 +314,50 @@ export function VerticalReaderPage({
             )}
           </button>
         </div>
+
+        {/* Hairline Vertical Reading Progress Bar */}
+        {feedPoems.length > 0 && (
+          <div className="fixed top-14 inset-x-0 z-30 h-[2px] bg-[#E5DDD0]/40 dark:bg-[#2B2622]/40 pointer-events-none" aria-hidden="true">
+            <motion.div
+              className="h-full bg-gradient-to-r from-[#8C3B2B] via-[#B49A68] to-[#8C3B2B] dark:from-[#C9735B] dark:via-[#D4B67B] dark:to-[#C9735B] origin-left"
+              initial={false}
+              animate={{ scaleX: (activeIndex + 1) / Math.max(1, feedPoems.length) }}
+              transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            />
+          </div>
+        )}
       </div>
 
       {/* Desktop Prev/Next Page Controls */}
       {feedPoems.length > 0 && (
         <div className="hidden md:flex fixed right-6 top-1/2 -translate-y-1/2 z-30 flex-col gap-2">
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => scrollToIndex(activeIndex - 1)}
             disabled={activeIndex === 0}
             aria-label="Previous poem page"
-            className="p-2.5 border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4]/90 dark:bg-[#1B1815]/90 disabled:opacity-30 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+            className="btn-luxury p-3 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4]/92 dark:bg-[#1B1815]/92 backdrop-blur-sm disabled:opacity-30 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer"
           >
             <ChevronUp className="w-4 h-4" />
-          </button>
-          <button
+          </motion.button>
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.9 }}
             onClick={() => scrollToIndex(activeIndex + 1)}
             disabled={activeIndex === feedPoems.length - 1}
             aria-label="Next poem page"
-            className="p-2.5 border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4]/90 dark:bg-[#1B1815]/90 disabled:opacity-30 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+            className="btn-luxury p-3 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4]/92 dark:bg-[#1B1815]/92 backdrop-blur-sm disabled:opacity-30 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer"
           >
             <ChevronDown className="w-4 h-4" />
-          </button>
+          </motion.button>
         </div>
       )}
 
       {/* Full-Screen Reels Vertical Snap Scroll Pages */}
       {feedPoems.length === 0 ? (
         <div className="h-dvh w-full flex items-center justify-center px-6 pt-14">
-          <div className="max-w-lg w-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 sm:p-14 text-center book-cover-shadow">
+          <div className="max-w-lg w-full rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 sm:p-14 text-center book-cover-shadow luxe-frame-glow">
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#8C3B2B] dark:text-[#C9735B] mb-3">
               Magical Love
             </p>
@@ -342,7 +371,7 @@ export function VerticalReaderPage({
               <button
                 type="button"
                 onClick={() => goHomeSection('cover')}
-                className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                className="btn-luxury px-7 py-2.5 rounded-full text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
               >
                 Return to Cover
               </button>
@@ -350,7 +379,7 @@ export function VerticalReaderPage({
                 <button
                   type="button"
                   onClick={() => navigate({ name: 'studio', tab: 'compose' })}
-                  className="px-5 py-2.5 text-sm border border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] cursor-pointer"
+                  className="btn-luxury px-6 py-2.5 rounded-full text-sm border border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] cursor-pointer"
                 >
                   Compose First Poem
                 </button>
@@ -361,7 +390,7 @@ export function VerticalReaderPage({
       ) : (
         <div
           ref={containerRef}
-          className="h-dvh w-full overflow-y-scroll verse-snap-container no-scrollbar"
+          className="w-full pt-16 pb-16 paper-grain"
         >
           {feedPoems.map((poem, index) => {
           const isLiked = likedIds.has(poem.poemId);
@@ -374,25 +403,31 @@ export function VerticalReaderPage({
               ref={(el) => {
                 pageRefs.current[index] = el;
               }}
-              className={`min-h-dvh h-dvh w-full verse-snap-page paper-grain ${bgVariant} flex flex-col justify-between pt-18 pb-5 px-4 sm:px-8`}
+              className={`scroll-mt-16 w-full ${bgVariant} py-10 sm:py-14 px-4 sm:px-8`}
             >
               {/* Framed Book Page */}
-              <div className="relative max-w-[780px] w-full mx-auto flex-1 min-h-0 flex flex-col justify-between border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4]/92 dark:bg-[#1B1815]/92 px-6 sm:px-14 py-7 sm:py-10 book-cover-shadow">
+              <motion.div
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.08 }}
+                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+                className="relative max-w-[780px] w-full mx-auto flex flex-col justify-between rounded-[28px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/28 bg-[#FCF9F4]/95 dark:bg-[#191613]/95 px-6 sm:px-14 py-9 sm:py-12 book-cover-shadow luxe-frame-glow overflow-hidden"
+              >
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+                  className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+                  className="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+                  className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
                 />
                 <span
                   aria-hidden="true"
-                  className="pointer-events-none absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+                  className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
                 />
 
                 {/* Page Header */}
@@ -418,7 +453,7 @@ export function VerticalReaderPage({
                 </header>
 
                 {/* Complete Uncropped Poem Stanzas */}
-                <div className="flex-1 min-h-0 overflow-y-auto py-7 px-2">
+                <div className="py-8 sm:py-10 px-2">
                   <div className="w-fit max-w-full mx-auto">
                     <div
                       className={`${fontFamilyClass} poem-stanzas ${fontSizeClass} ${lineSpacingClass} text-[#2F2A25] dark:text-[#E5DED4]`}
@@ -434,24 +469,33 @@ export function VerticalReaderPage({
                 {/* Clean Authentic Like, Note, Share Bar */}
                 <footer className="shrink-0 pt-4 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-wrap items-center justify-between gap-3">
                   <div className="flex items-center gap-2">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => toggleLike(poem)}
-                      className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] border transition-colors cursor-pointer ${
+                      className={`btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border cursor-pointer ${
                         isLiked
-                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B]'
-                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B]'
+                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
+                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                      <motion.span
+                        key={isLiked ? 'liked' : 'unliked'}
+                        initial={{ scale: isLiked ? 0.65 : 1 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 20 }}
+                        className="inline-flex"
+                      >
+                        <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                      </motion.span>
                       <span>Like</span>
                       <span className="tabular-nums">({poem.likeCount})</span>
-                    </button>
+                    </motion.button>
 
                     <button
                       type="button"
                       onClick={() => openNotesDrawer(poem)}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+                      className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
                     >
                       <MessageSquare className="w-4 h-4" />
                       <span>Note</span>
@@ -463,7 +507,7 @@ export function VerticalReaderPage({
                     <button
                       type="button"
                       onClick={() => openPostcard(poem)}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                      className="btn-luxury inline-flex items-center gap-1.5 px-5 py-2 rounded-full text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                     >
                       <Share2 className="w-3.5 h-3.5" />
                       <span>Share Postcard</span>
@@ -471,22 +515,22 @@ export function VerticalReaderPage({
 
                     <button
                       type="button"
-                      onClick={() => copyLink(poem.slug)}
+                      onClick={() => copyLink(poem)}
                       aria-label="Copy permanent poem link"
-                      className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                      className="btn-luxury p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer"
                     >
                       <Link2 className="w-4 h-4" />
                     </button>
                   </div>
                 </footer>
-              </div>
+              </motion.div>
 
               {/* Quiet Scroll Hint */}
-              <div className="shrink-0 pt-2 text-center text-[11px] tracking-[0.14em] uppercase text-[#8A7E72] dark:text-[#968A7E]">
-                {index < feedPoems.length - 1
-                  ? 'Scroll or swipe up for next page'
-                  : 'End of Magical Love'}
-              </div>
+              {index === feedPoems.length - 1 && (
+                <div className="pt-8 text-center text-[11px] tracking-[0.14em] uppercase text-[#8A7E72] dark:text-[#968A7E]">
+                  End of Magical Love
+                </div>
+              )}
             </section>
           );
         })}
@@ -494,14 +538,26 @@ export function VerticalReaderPage({
       )}
 
       {/* Authentic Reader Notes Slide-Up Drawer */}
-      {notesPoem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Reader Notes"
-          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-6"
-        >
-          <div className="w-full sm:max-w-lg bg-[#FCF9F4] dark:bg-[#1B1815] border-t sm:border border-[#DFD6C7] dark:border-[#2E2924] max-h-[80vh] flex flex-col">
+      <AnimatePresence>
+        {notesPoem && (
+          <motion.div
+            key={notesPoem.poemId}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Reader Notes"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22 }}
+            className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-6"
+          >
+            <motion.div
+              initial={{ opacity: 0, y: 28 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={{ opacity: 0, y: 20 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+              className="w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl bg-[#FCF9F4] dark:bg-[#1B1815] border-t sm:border border-[#B49A68]/40 dark:border-[#C9AF7C]/30 shadow-[0_30px_80px_-24px_rgba(0,0,0,0.45)] max-h-[80vh] flex flex-col overflow-hidden"
+            >
             <div className="px-6 py-4 border-b border-[#E5DDD0] dark:border-[#2B2622] flex items-center justify-between">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.16em] text-[#8C3B2B] dark:text-[#C9735B]">
@@ -515,7 +571,7 @@ export function VerticalReaderPage({
                 type="button"
                 onClick={() => setNotesPoem(null)}
                 aria-label="Close notes"
-                className="p-1.5 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
+                className="p-2 rounded-full text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -532,7 +588,7 @@ export function VerticalReaderPage({
                 notesList.map((n) => (
                   <div
                     key={n.commentId}
-                    className="p-4 border border-[#EAE2D6] dark:border-[#26211D] bg-[#FAF7F2] dark:bg-[#161412]"
+                    className="p-4 rounded-2xl border border-[#EAE2D6] dark:border-[#26211D] bg-[#FAF7F2] dark:bg-[#161412]"
                   >
                     <div className="flex items-center justify-between text-[11px] text-[#8A7E72] dark:text-[#968A7E] mb-1.5">
                       <span className="font-medium text-[#1F1B18] dark:text-[#F4EFE7]">
@@ -562,20 +618,21 @@ export function VerticalReaderPage({
                     ? 'Leave a note on this poem...'
                     : 'Sign in with Gmail to leave a note...'
                 }
-                className="flex-1 px-3.5 py-2.5 text-sm bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#8C3B2B] dark:focus:border-[#C9735B]"
+                className="flex-1 px-4 py-2.5 rounded-full text-sm bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68] dark:focus:border-[#C9AF7C]"
               />
               <button
                 type="submit"
                 disabled={postingNote}
-                className="px-4 py-2.5 text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 disabled:opacity-50 transition-colors cursor-pointer"
+                className="btn-luxury px-5 py-2.5 rounded-full text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 <Send className="w-3.5 h-3.5" />
                 Post
               </button>
             </form>
-          </div>
-        </div>
-      )}
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

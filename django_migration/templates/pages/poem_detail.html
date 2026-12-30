@@ -1,0 +1,177 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}{{ poem.title }} — {{ book_settings.authorName }}{% endblock %}
+{% block meta_description %}{{ poem.excerpt|default:poem.content|first_lines:3 }}{% endblock %}
+
+{% block content %}
+<article class="max-w-3xl mx-auto px-5 sm:px-8 pt-10 pb-20 page-reveal" data-track-poem-id="{{ poem.poem_id }}" data-track-poem-slug="{{ poem.slug }}">
+  <!-- Back & meta -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-10">
+    <a href="{% url 'explore' %}" class="inline-flex items-center gap-2 text-xs uppercase tracking-[0.2em] text-[#7A6F64] dark:text-[#A3988C] hover:text-[#8C3B2B] transition-colors">
+      <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Poems
+    </a>
+    <div class="flex items-center gap-3 text-xs text-[#7A6F64] dark:text-[#A3988C]">
+      <a href="{% url 'explore' %}?category={{ poem.category|urlencode }}" class="uppercase tracking-[0.18em] text-[#8C3B2B] dark:text-[#D17B6A] hover:underline">{{ poem.category }}</a>
+      <span>·</span>
+      <span>{{ poem.content|reading_time }}</span>
+      <span>·</span>
+      <span>{{ poem.language }}</span>
+    </div>
+  </div>
+
+  <!-- Title header -->
+  <header class="text-center mb-12">
+    {% if poem.is_daily_verse %}
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-3 inline-flex items-center gap-2">
+        <i data-lucide="sparkles" class="w-3.5 h-3.5"></i> Verse of the Day
+      </p>
+    {% elif poem.is_featured %}
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-3">Featured Selection</p>
+    {% endif %}
+    <h1 class="font-display text-4xl sm:text-5xl md:text-6xl font-normal leading-[1.08] tracking-tight text-[#1F1B18] dark:text-[#EAE3D8]">
+      {{ poem.title }}
+    </h1>
+    {% if poem.subtitle %}
+      <p class="font-serif italic text-lg sm:text-xl text-[#7A6F64] dark:text-[#A3988C] mt-3">{{ poem.subtitle }}</p>
+    {% endif %}
+    <div class="gilded-rule w-24 mx-auto my-6"></div>
+    <p class="text-xs uppercase tracking-[0.22em] text-[#7A6F64] dark:text-[#A3988C]">
+      By
+      {% if poem.author_username %}
+        <a href="{% url 'author-profile' username=poem.author_username %}" class="text-[#1F1B18] dark:text-[#EAE3D8] hover:text-[#8C3B2B] transition-colors">{{ poem.author_pen_name }}</a>
+      {% else %}
+        <span class="text-[#1F1B18] dark:text-[#EAE3D8]">{{ poem.author_pen_name }}</span>
+      {% endif %}
+      {% if poem.published_at %} · {{ poem.published_at|date:"F j, Y" }}{% endif %}
+    </p>
+  </header>
+
+  <!-- Cover image if attached -->
+  {% if poem.cover_image %}
+    <div class="mb-12 rounded-3xl overflow-hidden border border-[#E5DDD0] dark:border-[#2C2621] book-cover-shadow">
+      <img src="{{ poem.cover_image }}" alt="{{ poem.title }}" class="w-full max-h-[420px] object-cover">
+    </div>
+  {% endif %}
+
+  <!-- Optional author introduction -->
+  {% if poem.intro %}
+    <aside class="mb-10 rounded-3xl bg-[#F2ECE1]/70 dark:bg-[#1E1A17] border border-[#E5DDD0] dark:border-[#2C2621] px-6 sm:px-8 py-6">
+      <p class="text-[11px] uppercase tracking-[0.22em] text-[#B49A68] mb-2">Author's Note</p>
+      <p class="font-serif italic text-[15px] leading-relaxed text-[#2F2A25] dark:text-[#D8CFC2]">{{ poem.intro }}</p>
+    </aside>
+  {% endif %}
+
+  <!-- Full poem body (preserves line breaks & stanzas) -->
+  <div class="luxe-surface px-7 sm:px-12 py-12 sm:py-16 paper-grain mb-10">
+    <div class="poem-stanzas font-serif text-[19px] sm:text-[21px] text-[#1F1B18] dark:text-[#EAE3D8] max-w-xl mx-auto">
+      {{ poem.content }}
+    </div>
+    <div class="gilded-rule w-20 mx-auto mt-12 mb-6"></div>
+    <p class="text-center font-display italic text-lg text-[#B49A68] fleuron-breathe">❦</p>
+  </div>
+
+  <!-- Tags -->
+  {% if poem.tags %}
+    <div class="flex flex-wrap items-center justify-center gap-2 mb-10">
+      {% for tag in poem.tags %}
+        <a href="{% url 'explore' %}?q={{ tag|urlencode }}" class="text-xs px-3.5 py-1.5 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-[#7A6F64] dark:text-[#A3988C] hover:border-[#8C3B2B] hover:text-[#8C3B2B] transition-colors">
+          #{{ tag }}
+        </a>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- Engagement bar -->
+  <div class="luxe-surface px-5 py-4 flex flex-wrap items-center justify-between gap-3 mb-14">
+    <div class="flex items-center gap-2 sm:gap-3">
+      <button type="button" data-action="like" data-poem-id="{{ poem.poem_id }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm transition-all {% if poem.poem_id in liked_ids %}border-[#8C3B2B] bg-[#8C3B2B]/10 text-[#8C3B2B] dark:text-[#D17B6A]{% else %}border-[#E5DDD0] dark:border-[#2C2621] text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#8C3B2B]{% endif %}">
+        <i data-lucide="heart" class="w-4 h-4"></i>
+        <span data-count>{{ poem.like_count }}</span>
+      </button>
+      <button type="button" data-action="bookmark" data-poem-id="{{ poem.poem_id }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm transition-all {% if poem.poem_id in bookmarked_ids %}border-[#B49A68] bg-[#B49A68]/15 text-[#8C6E3B] dark:text-[#D8C190]{% else %}border-[#E5DDD0] dark:border-[#2C2621] text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#B49A68]{% endif %}">
+        <i data-lucide="bookmark" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">{% if poem.poem_id in bookmarked_ids %}Saved{% else %}Save{% endif %}</span>
+      </button>
+      <a href="{% url 'vertical-reader-slug' slug=poem.slug %}" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-sm text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#8C3B2B] transition-colors">
+        <i data-lucide="book-open" class="w-4 h-4"></i>
+        <span class="hidden sm:inline">Reel Mode</span>
+      </a>
+    </div>
+    <div class="flex items-center gap-2">
+      <button type="button" data-action="postcard" data-poem-json="{{ poem.postcard_json }}" class="btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm hover:bg-[#732F22] transition-colors">
+        <i data-lucide="image" class="w-4 h-4"></i> Postcard
+      </button>
+      <button type="button" data-action="copy-link" data-url="{{ request.build_absolute_uri }}" title="Copy link" class="p-2.5 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-[#7A6F64] hover:text-[#1F1B18] dark:hover:text-[#EAE3D8] transition-colors">
+        <i data-lucide="link" class="w-4 h-4"></i>
+      </button>
+      <button type="button" data-action="report" data-target-type="poem" data-target-id="{{ poem.poem_id }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" title="Report poem" class="p-2.5 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-[#7A6F64] hover:text-[#8C3B2B] transition-colors">
+        <i data-lucide="flag" class="w-4 h-4"></i>
+      </button>
+    </div>
+  </div>
+
+  <!-- Reader notes / comments -->
+  <section id="notes" class="mb-16">
+    <div class="flex items-center justify-between mb-6">
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8]">Reader Notes</h2>
+      <span class="text-xs uppercase tracking-[0.18em] text-[#7A6F64] dark:text-[#A3988C]">{{ comments|length }} note{{ comments|length|pluralize }}</span>
+    </div>
+
+    {% if poem.comments_enabled %}
+      {% if user.is_authenticated %}
+        <form method="post" action="{% url 'poem-detail' slug=poem.slug %}" class="luxe-surface p-5 sm:p-6 mb-8">
+          {% csrf_token %}
+          <label for="comment-content" class="block text-xs uppercase tracking-[0.2em] text-[#7A6F64] dark:text-[#A3988C] mb-2">Leave a quiet reflection</label>
+          <textarea id="comment-content" name="content" rows="3" maxlength="1000" required placeholder="Share a line that stayed with you..." class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm text-[#1F1B18] dark:text-[#EAE3D8] focus:outline-none focus:border-[#8C3B2B]"></textarea>
+          <div class="mt-3 flex justify-end">
+            <button type="submit" class="btn-luxury px-5 py-2 rounded-full bg-[#1F1B18] dark:bg-[#EAE3D8] text-[#FAF7F2] dark:text-[#161412] text-sm">Post Note</button>
+          </div>
+        </form>
+      {% else %}
+        <div class="luxe-surface p-6 text-center mb-8">
+          <p class="font-serif italic text-[#7A6F64] dark:text-[#A3988C] mb-3">Sign in to share your reflection with fellow readers.</p>
+          <a href="{% url 'auth' %}?next={{ request.path|urlencode }}" class="inline-flex items-center gap-2 px-5 py-2 rounded-full border border-[#8C3B2B] text-[#8C3B2B] dark:text-[#D17B6A] text-sm hover:bg-[#8C3B2B] hover:text-[#FAF7F2] transition-colors">Sign In to Comment</a>
+        </div>
+      {% endif %}
+    {% else %}
+      <p class="text-sm italic text-[#7A6F64] dark:text-[#A3988C] mb-6">Reader notes are closed for this piece.</p>
+    {% endif %}
+
+    <div class="space-y-4">
+      {% for comment in comments %}
+        <div class="luxe-surface p-5">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <div class="flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621] flex items-center justify-center text-xs font-medium text-[#8C3B2B]">{{ comment.reader_name|initials }}</span>
+              <span class="text-sm font-medium text-[#1F1B18] dark:text-[#EAE3D8]">{{ comment.reader_name }}</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs text-[#7A6F64] dark:text-[#A3988C]">{{ comment.created_at|date:"M j, Y" }}</span>
+              <button type="button" data-action="report" data-target-type="comment" data-target-id="{{ comment.comment_id }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" title="Report note" class="text-[#7A6F64] hover:text-[#8C3B2B]">
+                <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+          <p class="font-serif text-[15px] leading-relaxed text-[#2F2A25] dark:text-[#D8CFC2]">{{ comment.content }}</p>
+        </div>
+      {% empty %}
+        <p class="text-center font-serif italic text-[#7A6F64] dark:text-[#A3988C] py-6">No reader notes yet. Be the first to leave one.</p>
+      {% endfor %}
+    </div>
+  </section>
+
+  <!-- Related poems -->
+  {% if related_poems %}
+    <section>
+      <div class="gilded-rule mb-10"></div>
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] text-center mb-8">More in {{ poem.category }}</h2>
+      <div class="grid gap-6 sm:grid-cols-3">
+        {% for rp in related_poems %}
+          {% include "components/poem_card.html" with poem=rp %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</article>
+{% endblock %}

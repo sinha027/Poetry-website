@@ -1,0 +1,56 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}Authors — {{ book_settings.bookTitle|default:"Magical Love" }}{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-20 page-reveal">
+  <header class="text-center max-w-2xl mx-auto mb-14">
+    <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-3">Voices in the Library</p>
+    <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">Authors</h1>
+    <div class="gilded-rule w-24 mx-auto my-5"></div>
+    <p class="font-serif italic text-[#7A6F64] dark:text-[#A3988C]">Meet the approved poets whose quiet lines shape this collection.</p>
+  </header>
+
+  <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+    {% for author in authors %}
+      <article class="luxe-surface poem-card-hover p-7 flex flex-col justify-between">
+        <div>
+          <div class="flex items-center gap-4 mb-5">
+            {% if author.profile_image %}
+              <img src="{{ author.profile_image }}" alt="{{ author.pen_name }}" class="w-16 h-16 rounded-full object-cover border border-[#E5DDD0] dark:border-[#2C2621]">
+            {% else %}
+              <div class="w-16 h-16 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621] border border-[#E5DDD0] dark:border-[#2C2621] flex items-center justify-center font-display text-xl text-[#8C3B2B]">
+                {{ author.pen_name|initials }}
+              </div>
+            {% endif %}
+            <div>
+              <h2 class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] leading-tight">
+                <a href="{% url 'author-profile' username=author.username %}" class="hover:text-[#8C3B2B] transition-colors">{{ author.pen_name }}</a>
+              </h2>
+              <p class="text-xs text-[#7A6F64] dark:text-[#A3988C]">@{{ author.username }}{% if author.country %} · {{ author.country }}{% endif %}</p>
+            </div>
+          </div>
+          {% if author.biography %}
+            <p class="font-serif text-sm leading-relaxed text-[#2F2A25] dark:text-[#D8CFC2] line-clamp-3 mb-6">{{ author.biography }}</p>
+          {% endif %}
+        </div>
+        <div class="flex items-center justify-between pt-4 border-t border-[#E5DDD0] dark:border-[#2C2621]">
+          <span class="text-xs uppercase tracking-[0.18em] text-[#7A6F64] dark:text-[#A3988C]">{{ author.follower_count }} follower{{ author.follower_count|pluralize }}</span>
+          <div class="flex items-center gap-2">
+            <button type="button" data-action="follow" data-author-id="{{ author.uid }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" class="px-3.5 py-1.5 rounded-full border text-xs transition-colors {% if author.uid in followed_ids %}border-[#8C3B2B] bg-[#8C3B2B] text-[#FAF7F2]{% else %}border-[#E5DDD0] dark:border-[#2C2621] text-[#2F2A25] dark:text-[#D8CFC2] hover:border-[#8C3B2B]{% endif %}">
+              {% if author.uid in followed_ids %}Following{% else %}Follow{% endif %}
+            </button>
+            <a href="{% url 'author-profile' username=author.username %}" class="px-3.5 py-1.5 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs text-[#7A6F64] hover:text-[#1F1B18] dark:hover:text-[#EAE3D8]">Profile</a>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="sm:col-span-2 lg:col-span-3 luxe-surface p-12 text-center">
+        <p class="font-serif italic text-[#7A6F64] dark:text-[#A3988C] mb-4">No approved author profiles have been published yet.</p>
+        <a href="{% url 'about' %}" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#8C3B2B] text-[#8C3B2B] text-sm hover:bg-[#8C3B2B] hover:text-[#FAF7F2] transition-colors">Read About the Book Author</a>
+      </div>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}

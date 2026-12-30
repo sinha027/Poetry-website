@@ -1,4 +1,5 @@
 import React from 'react';
+import { motion } from 'motion/react';
 import { ArrowLeft, ExternalLink, Flag } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { AuthorAvatar, BookCoverVisual } from '../components/EditorialMedia';
@@ -21,13 +22,15 @@ export function AuthorsPage() {
             Discover poets publishing original verse and bound collections on Magical Love.
           </p>
         </div>
-        <button
+        <motion.button
           type="button"
+          whileHover={{ y: -1.5, scale: 1.02 }}
+          whileTap={{ scale: 0.97 }}
           onClick={() => navigate({ name: 'read' })}
-          className="px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] self-start md:self-auto cursor-pointer"
+          className="btn-luxury px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] self-start md:self-auto cursor-pointer"
         >
           Read the Poetry Book
-        </button>
+        </motion.button>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
@@ -35,9 +38,13 @@ export function AuthorsPage() {
           const authorPoems = poems.filter((p) => p.authorId === author.uid);
           const isFollowed = followedAuthorIds.has(author.uid);
           return (
-            <div
+            <motion.div
               key={author.uid}
-              className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-7 flex flex-col justify-between"
+              initial={{ opacity: 0, y: 16 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.15 }}
+              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              className="luxe-surface rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-7 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-start justify-between gap-4 mb-5">
@@ -62,10 +69,10 @@ export function AuthorsPage() {
                   <button
                     type="button"
                     onClick={() => toggleFollow(author)}
-                    className={`px-4 py-1.5 text-xs shrink-0 border transition-colors cursor-pointer ${
+                    className={`btn-luxury px-4 py-1.5 text-xs rounded-full shrink-0 border transition-colors cursor-pointer ${
                       isFollowed
                         ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                        : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B]'
+                        : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                     }`}
                   >
                     {isFollowed ? 'Following' : 'Follow'}
@@ -98,7 +105,7 @@ export function AuthorsPage() {
                   Open Author Folio →
                 </button>
               </div>
-            </div>
+            </motion.div>
           );
         })}
       </div>
@@ -129,7 +136,7 @@ export function AuthorProfilePage({ username }: { username: string }) {
         <button
           type="button"
           onClick={() => navigate({ name: 'authors' })}
-          className="px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+          className="btn-luxury px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
         >
           View All Authors
         </button>
@@ -147,7 +154,7 @@ export function AuthorProfilePage({ username }: { username: string }) {
       <button
         type="button"
         onClick={() => navigate({ name: 'authors' })}
-        className="inline-flex items-center gap-2 text-xs tracking-[0.14em] uppercase text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] mb-10 cursor-pointer"
+        className="btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2B2622] text-xs tracking-[0.14em] uppercase text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:border-[#B49A68] mb-10 cursor-pointer"
       >
         <ArrowLeft className="w-3.5 h-3.5" />
         All Authors
@@ -171,7 +178,7 @@ export function AuthorProfilePage({ username }: { username: string }) {
               <button
                 type="button"
                 onClick={() => toggleFollow(author)}
-                className={`px-6 py-2.5 text-sm font-medium border transition-colors cursor-pointer ${
+                className={`btn-luxury px-6 py-2.5 text-sm rounded-full font-medium border transition-colors cursor-pointer ${
                   isFollowed
                     ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
                     : 'border-[#1F1B18] dark:border-[#EFEAE2] text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#1F1B18] hover:text-[#FAF7F2] dark:hover:bg-[#EFEAE2] dark:hover:text-[#161412]'
@@ -189,7 +196,7 @@ export function AuthorProfilePage({ username }: { username: string }) {
                   })
                 }
                 aria-label="Report author profile"
-                className="p-2.5 border border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] hover:text-[#1F1B18] cursor-pointer"
+                className="btn-luxury p-2.5 rounded-full border border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] hover:text-[#1F1B18] hover:border-[#B49A68] cursor-pointer"
               >
                 <Flag className="w-4 h-4" />
               </button>
@@ -249,7 +256,7 @@ export function AuthorProfilePage({ username }: { username: string }) {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'poem', slug: featuredPoem.slug })}
-                className="px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                className="btn-luxury px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
               >
                 Read Full Poem
               </button>

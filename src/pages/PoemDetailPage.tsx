@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   ArrowLeft,
   ArrowRight,
@@ -7,6 +8,7 @@ import {
   Flag,
   Heart,
   Link2,
+  Lock,
   MessageSquare,
   Share2,
 } from 'lucide-react';
@@ -18,6 +20,7 @@ import {
   formatEditorialDate,
   getPermanentPoemUrl,
 } from '../lib/utils';
+import { startPoemReadingTracker } from '../lib/analytics';
 import { addCommentInDb, fetchCommentsForPoem } from '../services/firestoreService';
 import type { PoemComment } from '../types';
 
@@ -27,6 +30,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
     authors,
     firebaseUser,
     userProfile,
+    authorMode,
     bookmarkedIds,
     likedIds,
     followedAuthorIds,
@@ -34,6 +38,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
     toggleLike,
     toggleFollow,
     recordRead,
+    trackShare,
     openPostcard,
     openReport,
     navigate,
@@ -57,7 +62,15 @@ export function PoemDetailPage({ slug }: { slug: string }) {
     if (!poem) return;
     recordRead(poem);
     fetchCommentsForPoem(poem.poemId).then(setComments);
-  }, [poem, recordRead]);
+    if (authorMode) return;
+    const stopTracking = startPoemReadingTracker({
+      poemId: poem.poemId,
+      isAuthenticatedReader: Boolean(firebaseUser),
+      isDemo: poem.isDemo,
+      status: poem.status,
+    });
+    return () => stopTracking();
+  }, [authorMode, firebaseUser, poem, recordRead]);
 
   if (!poem) {
     return (
@@ -71,7 +84,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
         <button
           type="button"
           onClick={() => navigate({ name: 'explore' })}
-          className="px-6 py-2.5 text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+          className="btn-luxury px-7 py-2.5 rounded-full text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
         >
           Return to Library
         </button>
@@ -112,8 +125,11 @@ export function PoemDetailPage({ slug }: { slug: string }) {
 
   const handleCopyUrl = async () => {
     try {
-      await navigator.clipboard.writeText(getPermanentPoemUrl(poem.slug));
-      showToast('Permanent poem URL copied.');
+      const base = getPermanentPoemUrl(poem.slug);
+      const shareUrl = `${base}${base.includes('?') ? '&' : '?'}source=share`;
+      await navigator.clipboard.writeText(shareUrl);
+      trackShare(poem);
+      showToast('Read-only share link copied.');
     } catch {
       showToast('Could not copy URL.', 'error');
     }
@@ -175,23 +191,28 @@ export function PoemDetailPage({ slug }: { slug: string }) {
         </div>
 
         {/* Kaavi Double-Framed 3-Column Book-Folio Spread */}
-        <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-2.5 sm:p-4 book-cover-shadow">
-          <article className="relative border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-10 py-12 sm:py-16">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
+          className="rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3 sm:p-4 book-cover-shadow luxe-frame-glow"
+        >
+          <article className="relative rounded-[20px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/26 px-6 sm:px-10 py-12 sm:py-16 overflow-hidden">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+              className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+              className="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+              className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#8C3B2B]/40 dark:border-[#C9735B]/40"
+              className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
             />
 
             <div className="grid grid-cols-1 lg:grid-cols-[190px_minmax(0,660px)_190px] gap-10 lg:gap-8 items-start justify-center">
@@ -237,6 +258,11 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     {poem.tags.join(' · ')}
                   </p>
                 )}
+
+                <p className="hidden lg:flex items-center gap-1.5 text-[11px] text-[#8A7E72] dark:text-[#968A7E] pt-3 border-t border-[#EAE2D6] dark:border-[#26211D] mt-2">
+                  <Lock className="w-3 h-3 shrink-0" />
+                  <span>Read-only edition</span>
+                </p>
               </aside>
 
               {/* Center Printed Verse Column */}
@@ -255,17 +281,26 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                       {poem.intro}
                     </p>
                   )}
-                  <div className="w-10 h-px bg-[#DFD6C7] dark:bg-[#2E2924] mx-auto mt-7" />
+                  <div className="flex items-center justify-center gap-3 mt-7" aria-hidden="true">
+                    <span className="w-10 h-px bg-gradient-to-l from-[#B49A68]/75 to-transparent dark:from-[#C9AF7C]/65" />
+                    <span className="w-1.5 h-1.5 rotate-45 border border-[#8C3B2B]/70 dark:border-[#C9AF7C]/70" />
+                    <span className="w-10 h-px bg-gradient-to-r from-[#B49A68]/75 to-transparent dark:from-[#C9AF7C]/65" />
+                  </div>
                 </header>
 
                 {/* Complete Poem — Preserves All Line Breaks & Stanzas */}
-                <div className="w-fit max-w-full mx-auto py-2">
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
+                  className="w-fit max-w-full mx-auto py-2"
+                >
                   <div
                     className={`${fontFamilyClass} poem-stanzas ${fontSizeClass} ${lineSpacingClass} text-[#2F2A25] dark:text-[#E5DED4]`}
                   >
                     {poem.content}
                   </div>
-                </div>
+                </motion.div>
 
                 {poem.tags.length > 0 && (
                   <p className="lg:hidden text-center text-[11px] text-[#8A7E72] dark:text-[#968A7E] mt-8">
@@ -299,10 +334,10 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => toggleFollow(author)}
-                      className={`px-4 py-2 text-[12px] border transition-colors cursor-pointer ${
+                      className={`btn-luxury px-5 py-2 rounded-full text-[12px] border cursor-pointer ${
                         isFollowed
                           ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412] dark:border-[#EFEAE2]'
-                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B]'
+                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                       }`}
                     >
                       {isFollowed ? 'Following' : 'Follow Author'}
@@ -313,26 +348,35 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                 {/* Engagement Bar */}
                 <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
                   <div className="flex flex-wrap items-center gap-2.5">
-                    <button
+                    <motion.button
                       type="button"
+                      whileTap={{ scale: 0.92 }}
                       onClick={() => toggleLike(poem)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 text-[13px] border transition-colors cursor-pointer ${
+                      className={`btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
                         isLiked
-                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B]'
-                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B]'
+                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
+                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                       }`}
                     >
-                      <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                      <motion.span
+                        key={isLiked ? 'liked' : 'unliked'}
+                        initial={{ scale: isLiked ? 0.65 : 1 }}
+                        animate={{ scale: 1 }}
+                        transition={{ type: 'spring', stiffness: 520, damping: 20 }}
+                        className="inline-flex"
+                      >
+                        <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                      </motion.span>
                       <span className="tabular-nums">{poem.likeCount}</span>
-                    </button>
+                    </motion.button>
 
                     <button
                       type="button"
                       onClick={() => toggleBookmark(poem)}
-                      className={`inline-flex items-center gap-2 px-4 py-2 text-[13px] border transition-colors cursor-pointer ${
+                      className={`btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
                         isBookmarked
-                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B]'
-                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B]'
+                          ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
+                          : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                       }`}
                     >
                       <Bookmark className={`w-4 h-4 ${isBookmarked ? 'fill-current' : ''}`} />
@@ -342,7 +386,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => openPostcard(poem)}
-                      className="inline-flex items-center gap-2 px-5 py-2 text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                      className="btn-luxury inline-flex items-center gap-2 px-6 py-2 rounded-full text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
                     >
                       <Share2 className="w-4 h-4" />
                       Share Postcard
@@ -353,7 +397,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={handleCopyUrl}
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+                      className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                       Copy Link
@@ -367,7 +411,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                           label: poem.title,
                         })
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+                      className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
                     >
                       <Flag className="w-3.5 h-3.5" />
                       Report
@@ -380,7 +424,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
               <div className="hidden lg:block" aria-hidden="true" />
             </div>
           </article>
-        </div>
+        </motion.div>
 
         {/* Previous / Next Folio Navigation */}
         {(prevPoem || nextPoem) && (
@@ -430,12 +474,12 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     ? 'Leave a thoughtful reflection on this poem...'
                     : 'Sign in to leave a reflection on this poem...'
                 }
-                className="w-full px-4 py-3 text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] focus:outline-none focus:border-[#8C3B2B] dark:focus:border-[#C9735B] mb-3"
+                className="w-full px-4 py-3 rounded-2xl text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] focus:outline-none focus:border-[#B49A68] dark:focus:border-[#C9AF7C] mb-3"
               />
               <button
                 type="submit"
                 disabled={posting}
-                className="px-5 py-2.5 text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 transition-colors cursor-pointer"
+                className="btn-luxury px-6 py-2.5 rounded-full text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 cursor-pointer"
               >
                 {posting ? 'Posting...' : 'Post Reflection'}
               </button>
@@ -447,10 +491,13 @@ export function PoemDetailPage({ slug }: { slug: string }) {
               </p>
             ) : (
               <div className="space-y-4">
-                {comments.map((c) => (
-                  <div
+                {comments.map((c, idx) => (
+                  <motion.div
                     key={c.commentId}
-                    className="p-5 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815]"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.35, delay: Math.min(idx * 0.04, 0.24), ease: [0.22, 1, 0.36, 1] }}
+                    className="luxe-surface p-5 rounded-2xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815]"
                   >
                     <div className="flex items-center justify-between text-[12px] text-[#8A7E72] dark:text-[#968A7E] mb-2">
                       <span className="font-medium text-[#1F1B18] dark:text-[#F4EFE7]">
@@ -461,7 +508,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <p className="text-sm text-[#2F2A25] dark:text-[#E5DED4] leading-relaxed whitespace-pre-wrap">
                       {c.content}
                     </p>
-                  </div>
+                  </motion.div>
                 ))}
               </div>
             )}

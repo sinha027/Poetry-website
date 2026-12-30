@@ -1,0 +1,25 @@
+{% extends "base/base.html" %}
+{% block title %}Poetry Categories — Magical Love{% endblock %}
+{% block content %}
+<main class="max-w-[1200px] mx-auto px-6 py-14 animate-page-reveal">
+  <div class="pb-10 border-b border-[#E5DDD0] dark:border-[#2B2622] mb-12">
+    <p class="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">Index of Emotions</p>
+    <h1 class="font-editorial text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EFEAE2] mb-3">Poetry Categories</h1>
+    <p class="text-sm text-[#7A6F64] dark:text-[#9C9185] max-w-xl leading-relaxed">Navigate our digital press by mood and human experience—from first love and quiet gratitude to solitude and renewal.</p>
+  </div>
+  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7">
+    {% for cat in categories %}
+      <a href="{% url 'explore' %}?category={{ cat.name|urlencode }}" class="luxe-surface rounded-3xl block border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] p-7">
+        <div class="flex items-center justify-between text-xs text-[#7A6F64] mb-3 tabular-nums">
+          <span>{{ forloop.counter|stringformat:"02d" }}</span>
+          <span>{{ cat.poem_count }} {% if cat.poem_count == 1 %}poem{% else %}poems{% endif %}</span>
+        </div>
+        <h2 class="font-poetry text-3xl text-[#1F1B18] dark:text-[#EFEAE2] mb-2">{{ cat.name }}</h2>
+        <p class="text-sm text-[#7A6F64] dark:text-[#9C9185] leading-relaxed">{{ cat.description }}</p>
+      </a>
+    {% empty %}
+      <p class="text-sm text-[#7A6F64]">No categories added yet.</p>
+    {% endfor %}
+  </div>
+</main>
+{% endblock %}

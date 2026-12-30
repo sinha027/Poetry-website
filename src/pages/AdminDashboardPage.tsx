@@ -93,7 +93,7 @@ export function AdminDashboardPage({
         <button
           type="button"
           onClick={() => navigate({ name: 'home' })}
-          className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+          className="btn-luxury px-7 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
         >
           Return Home
         </button>
@@ -151,7 +151,7 @@ export function AdminDashboardPage({
         <button
           type="button"
           onClick={loadData}
-          className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] self-start md:self-auto cursor-pointer"
+          className="btn-luxury inline-flex items-center gap-2 px-5 py-2 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] self-start md:self-auto cursor-pointer"
         >
           <RefreshCw className="w-3.5 h-3.5" />
           Refresh Records
@@ -186,10 +186,10 @@ export function AdminDashboardPage({
             key={item.id}
             type="button"
             onClick={() => setTab(item.id)}
-            className={`inline-flex items-center gap-2 px-4 py-2 text-xs whitespace-nowrap shrink-0 border cursor-pointer ${
+            className={`btn-luxury inline-flex items-center gap-2 px-4 py-2 text-xs rounded-full whitespace-nowrap shrink-0 border transition-colors cursor-pointer ${
               tab === item.id
                 ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] dark:text-[#9C9185]'
+                : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68]'
             }`}
           >
             {item.icon}
@@ -222,7 +222,7 @@ export function AdminDashboardPage({
               ].map((stat) => (
                 <div
                   key={stat.label}
-                  className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-6"
+                  className="luxe-surface rounded-2xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-6"
                 >
                   <p className="text-xs text-[#7A6F64] dark:text-[#9C9185] mb-2">{stat.label}</p>
                   <p className="font-editorial text-4xl tabular-nums">{stat.value}</p>
@@ -241,7 +241,7 @@ export function AdminDashboardPage({
                   return (
                     <div
                       key={a.uid}
-                      className="p-6 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] flex flex-col md:flex-row md:items-center justify-between gap-4"
+                      className="luxe-surface rounded-2xl p-6 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] flex flex-col md:flex-row md:items-center justify-between gap-4"
                     >
                       <div>
                         <p className="text-xs uppercase tracking-[0.14em] text-[#8C3B2B] dark:text-[#C9735B] mb-1">
@@ -262,7 +262,7 @@ export function AdminDashboardPage({
                           <button
                             type="button"
                             onClick={() => handleReviewAuthor(a.uid, 'approved')}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                            className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
                           >
                             <Check className="w-3.5 h-3.5" />
                             Approve
@@ -272,7 +272,7 @@ export function AdminDashboardPage({
                           <button
                             type="button"
                             onClick={() => handleReviewAuthor(a.uid, 'rejected')}
-                            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                            className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                           >
                             <X className="w-3.5 h-3.5" />
                             Reject
@@ -288,7 +288,7 @@ export function AdminDashboardPage({
                               );
                               await Promise.all([loadData(), refreshLibrary()]);
                             }}
-                            className="px-3 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                            className="btn-luxury px-4 py-2 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                           >
                             {a.isFeatured ? 'Unfeature' : 'Feature Author'}
                           </button>
@@ -329,7 +329,7 @@ export function AdminDashboardPage({
                           showToast('Updated featured status.');
                           await Promise.all([loadData(), refreshLibrary()]);
                         }}
-                        className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                        className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                       >
                         {p.isFeatured ? 'Unfeature' : 'Feature'}
                       </button>
@@ -340,7 +340,7 @@ export function AdminDashboardPage({
                           showToast('Updated Daily Verse selection.');
                           await Promise.all([loadData(), refreshLibrary()]);
                         }}
-                        className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                        className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                       >
                         {p.isDailyVerse ? 'Unset Daily' : 'Set Daily Verse'}
                       </button>
@@ -353,7 +353,7 @@ export function AdminDashboardPage({
                           showToast('Poem visibility updated.');
                           await Promise.all([loadData(), refreshLibrary()]);
                         }}
-                        className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                        className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                       >
                         {p.status === 'published' ? 'Unpublish' : 'Publish'}
                       </button>
@@ -364,7 +364,7 @@ export function AdminDashboardPage({
                           showToast('Poem removed.');
                           await Promise.all([loadData(), refreshLibrary()]);
                         }}
-                        className="px-3 py-1.5 text-xs border border-red-700/50 text-red-700 dark:text-red-400 cursor-pointer"
+                        className="btn-luxury px-3.5 py-1.5 text-xs rounded-full border border-red-700/50 text-red-700 dark:text-red-400 hover:bg-red-700/10 cursor-pointer"
                       >
                         Remove
                       </button>
@@ -399,7 +399,7 @@ export function AdminDashboardPage({
                         showToast(`Account marked ${next}.`);
                         await loadData();
                       }}
-                      className="px-3.5 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] cursor-pointer"
+                      className="btn-luxury px-4 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                     >
                       {u.accountStatus === 'suspended' ? 'Reinstate Account' : 'Suspend Account'}
                     </button>
@@ -417,7 +417,7 @@ export function AdminDashboardPage({
                 reports.map((r) => (
                   <div
                     key={r.reportId}
-                    className="p-5 border border-[#E5DDD0] dark:border-[#2B2622] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                    className="luxe-surface rounded-2xl p-5 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] flex flex-col sm:flex-row sm:items-center justify-between gap-4"
                   >
                     <div>
                       <p className="text-xs uppercase tracking-[0.14em] text-[#8C3B2B] dark:text-[#C9735B]">
@@ -433,7 +433,7 @@ export function AdminDashboardPage({
                           showToast('Report marked actioned.');
                           await loadData();
                         }}
-                        className="px-3 py-1.5 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                        className="btn-luxury px-4 py-1.5 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
                       >
                         Mark Actioned
                       </button>
@@ -444,7 +444,7 @@ export function AdminDashboardPage({
                           showToast('Report dismissed.');
                           await loadData();
                         }}
-                        className="px-3 py-1.5 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                        className="btn-luxury px-4 py-1.5 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] cursor-pointer"
                       >
                         Dismiss
                       </button>
@@ -459,7 +459,7 @@ export function AdminDashboardPage({
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
               <form
                 onSubmit={handleAddCategory}
-                className="lg:col-span-5 border border-[#E5DDD0] dark:border-[#2B2622] p-6 space-y-4 self-start"
+                className="lg:col-span-5 luxe-surface rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-6 space-y-4 self-start"
               >
                 <h2 className="font-editorial text-xl">Add Emotion Category</h2>
                 <input
@@ -470,7 +470,7 @@ export function AdminDashboardPage({
                   placeholder="Category Name (e.g. Wonder)"
                   value={newCatName}
                   onChange={(e) => setNewCatName(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
                 <textarea
                   required
@@ -480,11 +480,11 @@ export function AdminDashboardPage({
                   placeholder="Editorial description..."
                   value={newCatDesc}
                   onChange={(e) => setNewCatDesc(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
                 <button
                   type="submit"
-                  className="px-5 py-2.5 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                  className="btn-luxury px-6 py-2.5 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                 >
                   Save Category
                 </button>
@@ -502,7 +502,7 @@ export function AdminDashboardPage({
                   categories.map((c) => (
                     <div
                       key={c.categoryId}
-                      className="p-4 border border-[#E5DDD0] dark:border-[#2B2622]"
+                      className="luxe-surface rounded-2xl p-4 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815]"
                     >
                       <p className="font-poetry text-xl">{c.name}</p>
                       <p className="text-xs text-[#7A6F64] dark:text-[#9C9185]">{c.description}</p>

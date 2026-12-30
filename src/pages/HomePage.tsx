@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowRight,
   ChevronDown,
@@ -20,19 +21,30 @@ import {
   formatEditorialDate,
   getPermanentPoemUrl,
 } from '../lib/utils';
+import { startPoemReadingTracker } from '../lib/analytics';
 import { addCommentInDb, fetchCommentsForPoem } from '../services/firestoreService';
 import type { Poem, PoemComment } from '../types';
 
+const BOOK_EASE = [0.22, 1, 0.36, 1] as const;
+
 function DiamondFleuron() {
   return (
-    <div className="flex items-center justify-center gap-4 my-6" aria-hidden="true">
-      <span className="w-12 sm:w-16 h-px bg-[#DFD6C7] dark:bg-[#2E2924]" />
-      <svg
-        width="26"
-        height="14"
+    <div className="flex items-center justify-center gap-4 my-7" aria-hidden="true">
+      <motion.span
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={{ scaleX: 1, opacity: 1 }}
+        transition={{ duration: 0.75, delay: 0.25, ease: BOOK_EASE }}
+        className="w-14 sm:w-24 h-px bg-gradient-to-l from-[#B49A68] to-transparent dark:from-[#C9AF7C] origin-right"
+      />
+      <motion.svg
+        width="30"
+        height="16"
         viewBox="0 0 26 14"
         fill="none"
-        className="text-[#8C3B2B]/75 dark:text-[#C9735B]/75 shrink-0"
+        initial={{ opacity: 0, scale: 0.75 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.6, delay: 0.2, ease: BOOK_EASE }}
+        className="text-[#8C3B2B]/80 dark:text-[#D4B67B]/85 shrink-0 fleuron-breathe"
       >
         <path
           d="M13 1L17.5 7L13 13L8.5 7L13 1Z"
@@ -41,8 +53,13 @@ function DiamondFleuron() {
         />
         <circle cx="13" cy="7" r="1.4" fill="currentColor" />
         <path d="M1 7H6.5M19.5 7H25" stroke="currentColor" strokeWidth="0.8" />
-      </svg>
-      <span className="w-12 sm:w-16 h-px bg-[#DFD6C7] dark:bg-[#2E2924]" />
+      </motion.svg>
+      <motion.span
+        initial={{ scaleX: 0, opacity: 0 }}
+        animate={{ scaleX: 1, opacity: 1 }}
+        transition={{ duration: 0.75, delay: 0.25, ease: BOOK_EASE }}
+        className="w-14 sm:w-24 h-px bg-gradient-to-r from-[#B49A68] to-transparent dark:from-[#C9AF7C] origin-left"
+      />
     </div>
   );
 }
@@ -52,19 +69,19 @@ function CornerBrackets() {
     <>
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+        className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65 transition-all duration-300"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+        className="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65 transition-all duration-300"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+        className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65 transition-all duration-300"
       />
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+        className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65 transition-all duration-300"
       />
     </>
   );
@@ -81,6 +98,8 @@ export function HomePage() {
     likedIds,
     toggleLike,
     openPostcard,
+    recordRead,
+    trackShare,
     prefs,
     updatePrefs,
     bookSettings,
@@ -96,6 +115,9 @@ export function HomePage() {
   const [noteDraft, setNoteDraft] = useState('');
   const [postingNote, setPostingNote] = useState(false);
 
+  const [isPoemsSectionVisible, setIsPoemsSectionVisible] = useState(false);
+
+  const poemsSectionRef = useRef<HTMLElement>(null);
   const reelContainerRef = useRef<HTMLDivElement>(null);
   const reelPageRefs = useRef<(HTMLElement | null)[]>([]);
 
@@ -105,26 +127,59 @@ export function HomePage() {
     return [featured, ...poems.filter((p) => p.poemId !== featured.poemId)];
   }, [poems]);
 
-  // Track active poem inside the embedded Reels-style scroll container
+  // Track active poem as the reader scrolls naturally down the page
   useEffect(() => {
-    const root = reelContainerRef.current;
-    if (!root) return;
     const observer = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          if (entry.isIntersecting && entry.intersectionRatio >= 0.55) {
+          if (entry.isIntersecting) {
             const idx = Number(entry.target.getAttribute('data-reel-index') ?? 0);
             setActiveReelIndex(idx);
           }
         });
       },
-      { root, threshold: 0.55 }
+      { root: null, rootMargin: '-25% 0px -45% 0px', threshold: 0.05 }
     );
     reelPageRefs.current.forEach((el) => {
       if (el) observer.observe(el);
     });
     return () => observer.disconnect();
   }, [orderedBookPoems]);
+
+  // Only count embedded poem views & reading time when the reader actually scrolls to #poems
+  useEffect(() => {
+    const section = poemsSectionRef.current;
+    if (!section) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          setIsPoemsSectionVisible(entry.isIntersecting);
+        });
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(section);
+    return () => observer.disconnect();
+  }, [orderedBookPoems.length]);
+
+  useEffect(() => {
+    if (!isPoemsSectionVisible || authorMode) return;
+    const current = orderedBookPoems[activeReelIndex];
+    if (!current) return;
+    const timer = window.setTimeout(() => {
+      recordRead(current);
+    }, 1500);
+    const stopTracking = startPoemReadingTracker({
+      poemId: current.poemId,
+      isAuthenticatedReader: Boolean(firebaseUser),
+      isDemo: current.isDemo,
+      status: current.status,
+    });
+    return () => {
+      window.clearTimeout(timer);
+      stopTracking();
+    };
+  }, [activeReelIndex, authorMode, firebaseUser, isPoemsSectionVisible, orderedBookPoems, recordRead]);
 
   const scrollToSection = (id: string) => {
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -195,8 +250,11 @@ export function HomePage() {
 
   const handleCopyPoemUrl = async (poem: Poem) => {
     try {
-      await navigator.clipboard.writeText(getPermanentPoemUrl(poem.slug));
-      showToast('Poem link copied — anyone can read without signing in.');
+      const base = getPermanentPoemUrl(poem.slug);
+      const shareUrl = `${base}${base.includes('?') ? '&' : '?'}source=share`;
+      await navigator.clipboard.writeText(shareUrl);
+      trackShare(poem);
+      showToast('Read-only poem link copied — anyone can read without signing in.');
     } catch {
       showToast('Could not copy URL.', 'error');
     }
@@ -216,69 +274,101 @@ export function HomePage() {
   return (
     <main className="paper-grain">
       {/* PAGE 1: FRONT COVER (BOOKPLATE) */}
-      <section id="cover" className="max-w-[980px] mx-auto px-5 sm:px-6 pt-8 pb-16 sm:pt-12 sm:pb-20">
-        <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-5 book-cover-shadow">
-          <div className="relative border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16 min-h-[min(76svh,640px)] flex flex-col justify-between">
+      <section id="cover" className="relative max-w-[1000px] mx-auto px-5 sm:px-6 pt-10 pb-18 sm:pt-14 sm:pb-24">
+        <motion.div
+          initial={{ opacity: 0, y: 20, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          whileHover={{ y: -2 }}
+          transition={{ duration: 0.72, ease: BOOK_EASE }}
+          className="relative rounded-[32px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3.5 sm:p-5 book-cover-shadow luxe-frame-glow"
+        >
+          <div className="relative rounded-[20px] border border-[#B49A68]/40 dark:border-[#C9AF7C]/28 px-6 sm:px-14 py-12 sm:py-16 min-h-[min(78svh,660px)] flex flex-col justify-between overflow-hidden">
+            {/* Soft radial gallery highlight inside the cover plate */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0"
+              style={{
+                background:
+                  'radial-gradient(ellipse 68% 58% at 50% 42%, rgba(180,154,104,0.085) 0%, transparent 72%)',
+              }}
+            />
             <CornerBrackets />
 
             {/* Clean Book Top Breathing Space */}
             <div className="h-4" aria-hidden="true" />
 
             {/* Center Title & Epigraph */}
-            <div className="py-12 sm:py-16 text-center max-w-2xl mx-auto">
-              <h1 className="font-editorial italic font-normal text-[clamp(3.4rem,9.5vw,6.8rem)] leading-[0.94] tracking-[-0.025em] text-[#1F1B18] dark:text-[#F4EFE7]">
+            <div className="relative z-10 py-10 sm:py-14 text-center max-w-2xl mx-auto">
+              <motion.h1
+                initial={{ opacity: 0, y: 14, letterSpacing: '0.01em' }}
+                animate={{ opacity: 1, y: 0, letterSpacing: '-0.025em' }}
+                transition={{ duration: 0.85, delay: 0.1, ease: BOOK_EASE }}
+                className="font-editorial italic font-normal text-[clamp(3.6rem,10vw,7.2rem)] leading-[0.92] tracking-[-0.025em] text-[#1F1B18] dark:text-[#F4EFE7]"
+              >
                 Magical Love
-              </h1>
+              </motion.h1>
 
               <DiamondFleuron />
 
-              <p className="font-verse italic text-[clamp(1.0625rem,2.2vw,1.3125rem)] leading-relaxed text-[#4F473F] dark:text-[#C9BFB3] max-w-lg mx-auto">
+              <motion.p
+                initial={{ opacity: 0, y: 10 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.75, delay: 0.38, ease: BOOK_EASE }}
+                className="font-verse italic text-[clamp(1.0625rem,2.2vw,1.35rem)] leading-[1.7] text-[#4F473F] dark:text-[#CFC4B6] max-w-lg mx-auto"
+              >
                 “A universe of feelings, a million ways to express.”
-              </p>
+              </motion.p>
             </div>
 
             {/* Bottom Cover Bar */}
-            <div className="pt-7 border-t border-[#EAE2D6] dark:border-[#26211D] grid grid-cols-1 sm:grid-cols-3 items-center gap-5">
+            <motion.div
+              initial={{ opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.65, delay: 0.52, ease: BOOK_EASE }}
+              className="relative z-10 pt-7 border-t border-[#EAE2D6] dark:border-[#26211D] grid grid-cols-1 sm:grid-cols-3 items-center gap-5"
+            >
               <div className="flex items-center justify-center sm:justify-start gap-2.5 text-[12px] text-[#7A6F64] dark:text-[#9C9185] tabular-nums">
                 <span>
                   {orderedBookPoems.length === 0
                     ? 'First Edition'
                     : `${orderedBookPoems.length} ${orderedBookPoems.length === 1 ? 'Poem' : 'Poems'}`}
                 </span>
-                <span aria-hidden="true">·</span>
+                <span aria-hidden="true" className="text-[#B49A68]/60">·</span>
                 <button
                   type="button"
                   onClick={() => scrollToSection('contents')}
-                  className="text-[#1F1B18] dark:text-[#EFEAE2] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] underline underline-offset-4 decoration-[#DFD6C7] dark:decoration-[#3A332C] transition-colors cursor-pointer"
+                  className="text-[#1F1B18] dark:text-[#EFEAE2] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] underline underline-offset-4 decoration-[#B49A68]/60 dark:decoration-[#C9AF7C]/50 transition-colors cursor-pointer"
                 >
                   View Contents
                 </button>
               </div>
 
               <div className="flex justify-center">
-                <button
+                <motion.button
                   type="button"
+                  whileHover={{ scale: 1.03 }}
+                  whileTap={{ scale: 0.97 }}
                   onClick={() => scrollToSection('poems')}
-                  className="px-7 py-3 text-[13px] tracking-[0.04em] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors inline-flex items-center gap-2 cursor-pointer"
+                  className="btn-luxury px-9 py-3.5 rounded-full text-[12px] uppercase tracking-[0.14em] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] inline-flex items-center gap-2.5 cursor-pointer"
                 >
                   Begin Reading
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </motion.button>
               </div>
 
               <div className="flex justify-center sm:justify-end">
                 <div
                   role="group"
                   aria-label="Reading light mode"
-                  className="inline-flex items-center p-0.5 bg-[#F2ECE1] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] text-[12px]"
+                  className="inline-flex items-center p-1 rounded-full bg-[#F2ECE1] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] text-[12px]"
                 >
                   <button
                     type="button"
                     onClick={() => updatePrefs({ theme: 'light' })}
                     aria-pressed={prefs.theme === 'light'}
-                    className={`px-3 py-1 inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                       prefs.theme === 'light'
-                        ? 'bg-[#FCF9F4] text-[#1F1B18] shadow-[0_1px_2px_rgba(31,27,24,0.06)]'
+                        ? 'bg-[#FCF9F4] text-[#1F1B18] shadow-[0_2px_6px_rgba(31,27,24,0.08)]'
                         : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                     }`}
                   >
@@ -289,9 +379,9 @@ export function HomePage() {
                     type="button"
                     onClick={() => updatePrefs({ theme: 'dark' })}
                     aria-pressed={prefs.theme === 'dark'}
-                    className={`px-3 py-1 inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                    className={`px-3.5 py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
                       prefs.theme === 'dark'
-                        ? 'bg-[#161412] text-[#EFEAE2] shadow-[0_1px_2px_rgba(0,0,0,0.3)]'
+                        ? 'bg-[#161412] text-[#EFEAE2] shadow-[0_2px_8px_rgba(0,0,0,0.35)]'
                         : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                     }`}
                   >
@@ -300,28 +390,29 @@ export function HomePage() {
                   </button>
                 </div>
               </div>
-            </div>
+            </motion.div>
           </div>
-        </div>
+        </motion.div>
       </section>
 
       {/* PAGE 2: ABOUT THE AUTHOR (RIGHT AFTER FRONT PAGE) */}
-      <section
+      <motion.section
         id="about"
+        initial={{ opacity: 0, y: 24 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.2 }}
+        transition={{ duration: 0.65, ease: BOOK_EASE }}
         className="max-w-[920px] mx-auto px-5 sm:px-6 py-16 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
       >
-        <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4">
-          <div className="relative border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
+        <div className="rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3 sm:p-4 book-cover-shadow luxe-frame-glow">
+          <div className="relative rounded-[20px] border border-[#B49A68]/35 dark:border-[#C9AF7C]/25 px-6 sm:px-14 py-12 sm:py-16 overflow-hidden">
             <CornerBrackets />
 
             <div className="max-w-2xl mx-auto text-center">
-              <p className="text-[11px] uppercase tracking-[0.22em] text-[#8C3B2B] dark:text-[#C9735B] mb-3">
-                Author’s Foreword
-              </p>
-              <h2 className="font-editorial text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#F4EFE7]">
+              <h2 className="font-editorial text-3xl sm:text-[42px] leading-tight text-[#1F1B18] dark:text-[#F4EFE7]">
                 {bookSettings.aboutHeading}
               </h2>
-              <p className="mt-2 font-editorial italic text-xl text-[#4F473F] dark:text-[#C9BFB3]">
+              <p className="mt-2 font-editorial italic text-xl sm:text-2xl text-[#4F473F] dark:text-[#CFC4B6]">
                 {bookSettings.authorName}
               </p>
               {bookSettings.authorSubtitle && (
@@ -330,7 +421,7 @@ export function HomePage() {
                 </p>
               )}
 
-              <div className="w-10 h-px bg-[#DFD6C7] dark:bg-[#2E2924] mx-auto my-7" />
+              <div className="gilded-rule w-32 mx-auto my-8" aria-hidden="true" />
 
               <div className="space-y-5 font-verse text-[16px] sm:text-[17px] leading-[1.95] text-[#2F2A25] dark:text-[#E5DED4] text-left sm:text-center">
                 {aboutParagraphs.map((para, i) => (
@@ -343,7 +434,7 @@ export function HomePage() {
                   href={linkedinHref}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-2 px-4 py-2 border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors"
+                  className="btn-luxury inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B]"
                 >
                   <Linkedin className="w-3.5 h-3.5" />
                   Connect on LinkedIn
@@ -353,7 +444,7 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => navigate({ name: 'studio', tab: 'book' })}
-                    className="inline-flex items-center gap-1.5 px-4 py-2 text-[#8C3B2B] dark:text-[#C9735B] border border-[#8C3B2B]/40 dark:border-[#C9735B]/40 hover:bg-[#8C3B2B] hover:text-[#FAF7F2] dark:hover:bg-[#C9735B] dark:hover:text-[#161412] transition-colors cursor-pointer"
+                    className="btn-luxury inline-flex items-center gap-1.5 px-5 py-2.5 rounded-full text-[#8C3B2B] dark:text-[#C9735B] border border-[#8C3B2B]/40 dark:border-[#C9735B]/40 hover:bg-[#8C3B2B] hover:text-[#FAF7F2] dark:hover:bg-[#C9735B] dark:hover:text-[#161412] cursor-pointer"
                   >
                     <Edit3 className="w-3.5 h-3.5" />
                     Edit About
@@ -363,11 +454,15 @@ export function HomePage() {
             </div>
           </div>
         </div>
-      </section>
+      </motion.section>
 
       {/* PAGE 3: CONTENTS (INDEX OF PAGES) */}
-      <section
+      <motion.section
         id="contents"
+        initial={{ opacity: 0, y: 22 }}
+        whileInView={{ opacity: 1, y: 0 }}
+        viewport={{ once: true, amount: 0.15 }}
+        transition={{ duration: 0.6, ease: BOOK_EASE }}
         className="max-w-[920px] mx-auto px-5 sm:px-6 py-16 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
@@ -392,7 +487,7 @@ export function HomePage() {
         </div>
 
         {orderedBookPoems.length === 0 ? (
-          <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 sm:p-14 text-center">
+          <div className="rounded-3xl border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] book-cover-shadow p-10 sm:p-14 text-center">
             <p className="font-editorial italic text-2xl sm:text-3xl text-[#1F1B18] dark:text-[#F4EFE7] mb-3">
               The pages await their first poem
             </p>
@@ -404,7 +499,7 @@ export function HomePage() {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'studio', tab: 'compose' })}
-                className="mt-7 inline-flex items-center gap-2 px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                className="btn-luxury mt-7 inline-flex items-center gap-2 px-7 py-2.5 rounded-full text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
               >
                 <Edit3 className="w-4 h-4" />
                 Compose First Poem
@@ -421,14 +516,20 @@ export function HomePage() {
                   .find((l) => l.length > 0) || poem.excerpt;
               const isSelected = idx === activeReelIndex;
               return (
-                <li key={poem.poemId}>
+                <motion.li
+                  key={poem.poemId}
+                  initial={{ opacity: 0, y: 12 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.25 }}
+                  transition={{ duration: 0.4, delay: Math.min(idx * 0.045, 0.3), ease: BOOK_EASE }}
+                >
                   <button
                     type="button"
                     onClick={() => handleSelectContentPage(idx)}
-                    className={`w-full text-left py-5 px-2 sm:px-3 flex items-baseline justify-between gap-4 sm:gap-6 group transition-colors cursor-pointer ${
+                    className={`w-full text-left py-5 px-4 sm:px-5 rounded-2xl my-1 flex items-baseline justify-between gap-4 sm:gap-6 group transition-all duration-250 cursor-pointer hover:translate-x-1 ${
                       isSelected
-                        ? 'bg-[#F2ECE1]/65 dark:bg-[#221E1A]/75'
-                        : 'hover:bg-[#F2ECE1]/45 dark:hover:bg-[#1B1815]/70'
+                        ? 'bg-[#F2ECE1]/75 dark:bg-[#221E1A]/80 shadow-[0_6px_18px_-14px_rgba(31,27,24,0.2)]'
+                        : 'hover:bg-[#F2ECE1]/50 dark:hover:bg-[#1B1815]/75'
                     }`}
                   >
                     <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
@@ -447,11 +548,11 @@ export function HomePage() {
                         </p>
                       </div>
                     </div>
-                    <span className="text-[12px] text-[#8A7E72] dark:text-[#968A7E] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] tabular-nums shrink-0">
+                    <span className="text-[12px] text-[#8A7E72] dark:text-[#968A7E] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] tabular-nums shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
                       Page {idx + 1}
                     </span>
                   </button>
-                </li>
+                </motion.li>
               );
             })}
           </ol>
@@ -470,7 +571,7 @@ export function HomePage() {
             </button>
           </div>
         )}
-      </section>
+      </motion.section>
 
       {/* PAGE 4+: BOOK PAGES — REELS-STYLE VERTICAL SNAP-SCROLLING POETRY */}
       {orderedBookPoems.length === 0 ? (
@@ -479,8 +580,8 @@ export function HomePage() {
           className="border-t border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/45 dark:bg-[#13110F] py-16 sm:py-20"
         >
           <div className="max-w-[920px] mx-auto px-5 sm:px-6">
-            <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow">
-              <div className="relative border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-16 text-center">
+            <div className="rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow luxe-frame-glow">
+              <div className="relative rounded-[20px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-16 text-center overflow-hidden">
                 <CornerBrackets />
                 <p className="text-[11px] uppercase tracking-[0.22em] text-[#8C3B2B] dark:text-[#C9735B] mb-3">
                   Pages of Magical Love
@@ -499,14 +600,15 @@ export function HomePage() {
       ) : (
         <section
           id="poems"
+          ref={poemsSectionRef}
           className="border-t border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/45 dark:bg-[#13110F] py-14 sm:py-20"
         >
           <div className="max-w-[1160px] mx-auto px-5 sm:px-6">
             {/* Book Pages Header Controls */}
             <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
               <div>
-                <p className="text-[11px] uppercase tracking-[0.2em] text-[#8C3B2B] dark:text-[#C9735B] mb-1.5">
-                  Poems · Scroll Page by Page
+                <p className="text-[11px] uppercase tracking-[0.2em] text-[#8C3B2B] dark:text-[#C9AF7C] mb-1.5">
+                  Poems
                 </p>
                 <h2 className="font-editorial text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#F4EFE7]">
                   Pages of Magical Love
@@ -517,24 +619,26 @@ export function HomePage() {
                 <span className="text-[#7A6F64] dark:text-[#9C9185] tabular-nums mr-1">
                   Page {activeReelIndex + 1} of {orderedBookPoems.length}
                 </span>
-                <button
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.92 }}
                   disabled={activeReelIndex === 0}
                   onClick={() => scrollReelTo(activeReelIndex - 1)}
                   aria-label="Previous poem page"
-                  className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                  className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
                 >
                   <ChevronUp className="w-4 h-4" />
-                </button>
-                <button
+                </motion.button>
+                <motion.button
                   type="button"
+                  whileTap={{ scale: 0.92 }}
                   disabled={activeReelIndex >= orderedBookPoems.length - 1}
                   onClick={() => scrollReelTo(activeReelIndex + 1)}
                   aria-label="Next poem page"
-                  className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                  className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
                 >
                   <ChevronDown className="w-4 h-4" />
-                </button>
+                </motion.button>
                 <button
                   type="button"
                   onClick={() =>
@@ -543,7 +647,7 @@ export function HomePage() {
                       slug: orderedBookPoems[activeReelIndex]?.slug,
                     })
                   }
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                  className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
                   <span>Full Screen</span>
@@ -551,10 +655,10 @@ export function HomePage() {
               </div>
             </div>
 
-            {/* Reels-Like Vertical Snap-Scroll Book Pages Container */}
+            {/* Continuous Whole-Page Poetry Stream */}
             <div
               ref={reelContainerRef}
-              className="h-[min(82svh,760px)] overflow-y-scroll verse-snap-container no-scrollbar border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] book-cover-shadow"
+              className="space-y-10 sm:space-y-14"
             >
               {orderedBookPoems.map((poem, idx) => {
                 const isLiked = likedIds.has(poem.poemId);
@@ -563,13 +667,17 @@ export function HomePage() {
                 const displayNoteCount = Math.max(poem.commentCount ?? 0, notesList.length);
 
                 return (
-                  <article
+                  <motion.article
                     key={poem.poemId}
                     data-reel-index={idx}
                     ref={(el) => {
                       reelPageRefs.current[idx] = el;
                     }}
-                    className="min-h-full h-full verse-snap-page relative flex flex-col justify-between p-5 sm:p-10 border-b border-[#EAE2D6] dark:border-[#26211D]"
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{ duration: 0.55, ease: BOOK_EASE }}
+                    className="scroll-mt-24 relative flex flex-col justify-between p-6 sm:p-12 rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] book-cover-shadow luxe-frame-glow overflow-hidden"
                   >
                     <CornerBrackets />
 
@@ -593,8 +701,8 @@ export function HomePage() {
                       </button>
                     </div>
 
-                    {/* Center Scrollable Poem Canvas (Never Clips Long Verses) */}
-                    <div className="flex-1 min-h-0 overflow-y-auto py-7 px-2">
+                    {/* Full Unclipped Poem Canvas Flowing With the Page */}
+                    <div className="py-8 sm:py-10 px-2">
                       <header className="text-center mb-8">
                         <h3 className="font-editorial text-[clamp(1.9rem,4.2vw,2.9rem)] leading-[1.12] text-[#1F1B18] dark:text-[#F4EFE7]">
                           <button
@@ -610,22 +718,34 @@ export function HomePage() {
                             {poem.subtitle}
                           </p>
                         )}
-                        <div className="w-10 h-px bg-[#DFD6C7] dark:bg-[#2E2924] mx-auto mt-5" />
+                        <div className="gilded-rule w-28 mx-auto mt-5" aria-hidden="true" />
                       </header>
 
                       <div className="w-fit max-w-full mx-auto">
-                        <div className="font-verse poem-stanzas text-[clamp(1.03rem,2vw,1.2rem)] leading-[2] text-[#2F2A25] dark:text-[#E5DED4]">
+                        <div className="font-verse poem-stanzas text-[clamp(1.03rem,2vw,1.2rem)] leading-[2.05] text-[#2F2A25] dark:text-[#E5DED4]">
                           {poem.content}
                         </div>
 
-                        <p className="mt-8 text-right font-verse italic text-[14px] text-[#7A6F64] dark:text-[#9C9185]">
-                          — {poem.isDemo ? bookSettings.authorName : poem.authorPenName}
-                        </p>
+                        <div className="mt-9 flex items-center justify-end gap-3">
+                          <span className="w-6 h-px bg-[#B49A68]/60 dark:bg-[#C9AF7C]/50" aria-hidden="true" />
+                          <p className="font-editorial italic text-[17px] text-[#6D6152] dark:text-[#B8AB9C]">
+                            {poem.isDemo ? bookSettings.authorName : poem.authorPenName}
+                          </p>
+                        </div>
                       </div>
 
                       {/* Expandable Authentic Reader Notes Drawer */}
-                      {isNotesOpen && (
-                        <div className="max-w-lg mx-auto mt-8 pt-6 border-t border-[#EAE2D6] dark:border-[#26211D]">
+                      <AnimatePresence initial={false}>
+                        {isNotesOpen && (
+                          <motion.div
+                            key={`notes-${poem.poemId}`}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.28, ease: BOOK_EASE }}
+                            className="overflow-hidden"
+                          >
+                            <div className="max-w-lg mx-auto mt-8 pt-6 border-t border-[#EAE2D6] dark:border-[#26211D]">
                           <p className="text-[11px] uppercase tracking-[0.16em] text-[#8C3B2B] dark:text-[#C9735B] mb-3">
                             Reader Notes ({displayNoteCount})
                           </p>
@@ -644,12 +764,12 @@ export function HomePage() {
                                   ? 'Write a thoughtful note on this page...'
                                   : 'Sign in with Gmail to leave a note...'
                               }
-                              className="flex-1 px-3.5 py-2 text-[13px] bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#8C3B2B] dark:focus:border-[#C9735B]"
+                              className="flex-1 px-4 py-2 rounded-full text-[13px] bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68] dark:focus:border-[#C9AF7C]"
                             />
                             <button
                               type="submit"
                               disabled={postingNote}
-                              className="px-4 py-2 text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 transition-colors disabled:opacity-50 cursor-pointer"
+                              className="btn-luxury px-5 py-2 rounded-full text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
                             >
                               <Send className="w-3.5 h-3.5" />
                               Post
@@ -669,7 +789,7 @@ export function HomePage() {
                               {notesList.map((n) => (
                                 <div
                                   key={n.commentId}
-                                  className="p-3 bg-[#FAF7F2] dark:bg-[#161412] border border-[#EAE2D6] dark:border-[#26211D]"
+                                  className="p-3.5 rounded-2xl bg-[#FAF7F2] dark:bg-[#161412] border border-[#EAE2D6] dark:border-[#26211D]"
                                 >
                                   <div className="flex items-center justify-between text-[11px] text-[#8A7E72] dark:text-[#968A7E] mb-1">
                                     <span className="font-medium text-[#1F1B18] dark:text-[#EFEAE2]">
@@ -684,68 +804,81 @@ export function HomePage() {
                               ))}
                             </div>
                           )}
-                        </div>
-                      )}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
 
                     {/* Bottom Authentic Like, Note, and Share Bar */}
                     <footer className="shrink-0 pt-4 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-wrap items-center justify-between gap-3 text-[12px]">
                       <div className="flex items-center gap-2 sm:gap-3">
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.92 }}
                           onClick={() => toggleLike(poem)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 border transition-colors cursor-pointer ${
+                          className={`btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full border cursor-pointer ${
                             isLiked
-                              ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B]'
-                              : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
+                              ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
+                              : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                           }`}
                         >
-                          <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                          <motion.span
+                            key={isLiked ? 'liked' : 'unliked'}
+                            initial={{ scale: isLiked ? 0.7 : 1 }}
+                            animate={{ scale: 1 }}
+                            transition={{ type: 'spring', stiffness: 520, damping: 20 }}
+                            className="inline-flex"
+                          >
+                            <Heart className={`w-4 h-4 ${isLiked ? 'fill-current' : ''}`} />
+                          </motion.span>
                           <span>Like</span>
                           <span className="tabular-nums">({poem.likeCount})</span>
-                        </button>
+                        </motion.button>
 
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.94 }}
                           onClick={() => handleToggleNotes(poem)}
-                          className={`inline-flex items-center gap-1.5 px-3.5 py-2 border transition-colors cursor-pointer ${
+                          className={`btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full border cursor-pointer ${
                             isNotesOpen
-                              ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B]'
-                              : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
+                              ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
+                              : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                           }`}
                         >
                           <MessageSquare className="w-4 h-4" />
                           <span>Note</span>
                           <span className="tabular-nums">({displayNoteCount})</span>
-                        </button>
+                        </motion.button>
                       </div>
 
                       <div className="flex items-center gap-2">
                         <button
                           type="button"
                           onClick={() => openPostcard(poem)}
-                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+                          className="btn-luxury inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                           <span>Share Postcard</span>
                         </button>
-                        <button
+                        <motion.button
                           type="button"
+                          whileTap={{ scale: 0.9 }}
                           onClick={() => handleCopyPoemUrl(poem)}
                           aria-label="Copy poem link"
-                          className="p-2 border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+                          className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
                         >
                           <Link2 className="w-4 h-4" />
-                        </button>
+                        </motion.button>
                       </div>
                     </footer>
-                  </article>
+                  </motion.article>
                 );
               })}
             </div>
 
-            <p className="mt-4 text-center text-[11px] uppercase tracking-[0.16em] text-[#8A7E72] dark:text-[#968A7E]">
-              Scroll vertically inside the book to turn pages · No sign-in needed to read · Gmail sign-in to like or leave a note
+            <p className="mt-8 text-center text-[11px] uppercase tracking-[0.16em] text-[#8A7E72] dark:text-[#968A7E]">
+              Scroll down naturally to read every poem · No sign-in needed to read · Gmail sign-in to like or leave a note
             </p>
           </div>
         </section>

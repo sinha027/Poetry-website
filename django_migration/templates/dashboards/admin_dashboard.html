@@ -1,0 +1,221 @@
+{% extends "base/base.html" %}
+
+{% block title %}Admin Dashboard — {{ book_settings.bookTitle|default:"Magical Love" }}{% endblock %}
+
+{% block content %}
+<section class="max-w-7xl mx-auto px-5 sm:px-8 pt-10 pb-20 page-reveal">
+  <header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
+    <div>
+      <p class="text-[11px] uppercase tracking-[0.28em] text-[#B49A68] mb-2">Platform Governance</p>
+      <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">Admin Dashboard</h1>
+    </div>
+    <div class="flex flex-wrap items-center gap-2">
+      <a href="{% url 'author-studio' %}" class="px-4 py-2 rounded-full border border-[#B49A68] text-xs uppercase tracking-[0.16em] text-[#8C6E3B] dark:text-[#D8C190]">Author Studio</a>
+      <a href="{% url 'author-analytics' %}" class="px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs uppercase tracking-[0.16em] text-[#7A6F64]">Analytics</a>
+      <a href="/django-admin/" class="px-4 py-2 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs uppercase tracking-[0.16em] text-[#7A6F64]">Django Admin</a>
+    </div>
+  </header>
+
+  <nav class="flex flex-wrap gap-2 mb-8 border-b border-[#E5DDD0] dark:border-[#2C2621] pb-4">
+    <a href="?tab=applications" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'applications' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Applications ({{ applications|length }})</a>
+    <a href="?tab=users" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'users' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Users ({{ users|length }})</a>
+    <a href="?tab=poems" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'poems' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Poems ({{ poems|length }})</a>
+    <a href="?tab=reports" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'reports' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Reports ({{ reports|length }})</a>
+    <a href="?tab=categories" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'categories' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Categories ({{ categories|length }})</a>
+    <a href="?tab=contacts" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'contacts' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Inbox ({{ contacts|length }})</a>
+    <a href="?tab=subscribers" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.15em] {% if tab == 'subscribers' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#1E1A17]{% endif %}">Subscribers ({{ subscribers|length }})</a>
+  </nav>
+
+  {% if tab == 'applications' %}
+    <div class="luxe-surface overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#E5DDD0] dark:border-[#2C2621] text-[11px] uppercase tracking-[0.18em] text-[#7A6F64]">
+          <tr><th class="px-5 py-4">Pen Name</th><th class="px-5 py-4">Private Name</th><th class="px-5 py-4">Email</th><th class="px-5 py-4">Status</th><th class="px-5 py-4 text-right">Decision</th></tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+          {% for app in applications %}
+            <tr>
+              <td class="px-5 py-4 font-display text-xl">{{ app.pen_name }}</td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ app.full_name_private }}</td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ app.email_private }}</td>
+              <td class="px-5 py-4"><span class="text-xs uppercase px-2.5 py-1 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621]">{{ app.status }}</span></td>
+              <td class="px-5 py-4 text-right whitespace-nowrap">
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="review_author">
+                  <input type="hidden" name="uid" value="{{ app.uid }}">
+                  <input type="hidden" name="decision" value="approved">
+                  <button type="submit" class="px-3 py-1 rounded-full bg-[#2E5B42] text-white text-xs mr-1">Approve</button>
+                </form>
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="review_author">
+                  <input type="hidden" name="uid" value="{{ app.uid }}">
+                  <input type="hidden" name="decision" value="rejected">
+                  <button type="submit" class="px-3 py-1 rounded-full border border-[#8C3B2B] text-[#8C3B2B] text-xs">Reject</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No author applications yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif tab == 'users' %}
+    <div class="luxe-surface overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#E5DDD0] dark:border-[#2C2621] text-[11px] uppercase tracking-[0.18em] text-[#7A6F64]">
+          <tr><th class="px-5 py-4">Name</th><th class="px-5 py-4">Email</th><th class="px-5 py-4">Role</th><th class="px-5 py-4">Status</th><th class="px-5 py-4 text-right">Action</th></tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+          {% for u in users %}
+            <tr>
+              <td class="px-5 py-4 font-medium">{{ u.display_name }}<div class="text-xs text-[#7A6F64]">@{{ u.username }}</div></td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ u.email }}</td>
+              <td class="px-5 py-4 uppercase text-xs">{{ u.role }}</td>
+              <td class="px-5 py-4 uppercase text-xs">{{ u.account_status }}</td>
+              <td class="px-5 py-4 text-right">
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="toggle_user">
+                  <input type="hidden" name="uid" value="{{ u.uid }}">
+                  <input type="hidden" name="account_status" value="{% if u.account_status == 'active' %}suspended{% else %}active{% endif %}">
+                  <button type="submit" class="px-3 py-1 rounded-full border border-[#E5DDD0] dark:border-[#2C2621] text-xs hover:border-[#8C3B2B]">
+                    {% if u.account_status == 'active' %}Suspend{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif tab == 'poems' %}
+    <div class="luxe-surface overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#E5DDD0] dark:border-[#2C2621] text-[11px] uppercase tracking-[0.18em] text-[#7A6F64]">
+          <tr><th class="px-5 py-4">Title</th><th class="px-5 py-4">Author</th><th class="px-5 py-4">Category</th><th class="px-5 py-4 text-right">Highlights</th></tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+          {% for p in poems %}
+            <tr>
+              <td class="px-5 py-4"><a href="{% url 'poem-detail' slug=p.slug %}" class="font-display text-xl hover:text-[#8C3B2B]">{{ p.title }}</a></td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ p.author_pen_name }}</td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ p.category }}</td>
+              <td class="px-5 py-4 text-right whitespace-nowrap space-x-1">
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="toggle_poem_flag">
+                  <input type="hidden" name="poem_id" value="{{ p.poem_id }}">
+                  <input type="hidden" name="field" value="is_featured">
+                  <button type="submit" class="px-3 py-1 rounded-full border text-xs {% if p.is_featured %}border-[#B49A68] bg-[#B49A68]/20 text-[#8C6E3B]{% else %}border-[#E5DDD0] text-[#7A6F64]{% endif %}">
+                    {% if p.is_featured %}Featured ✓{% else %}Feature{% endif %}
+                  </button>
+                </form>
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="toggle_poem_flag">
+                  <input type="hidden" name="poem_id" value="{{ p.poem_id }}">
+                  <input type="hidden" name="field" value="is_daily_verse">
+                  <button type="submit" class="px-3 py-1 rounded-full border text-xs {% if p.is_daily_verse %}border-[#8C3B2B] bg-[#8C3B2B]/15 text-[#8C3B2B]{% else %}border-[#E5DDD0] text-[#7A6F64]{% endif %}">
+                    {% if p.is_daily_verse %}Daily ✓{% else %}Set Daily{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif tab == 'reports' %}
+    <div class="luxe-surface overflow-x-auto">
+      <table class="w-full text-left text-sm">
+        <thead class="border-b border-[#E5DDD0] dark:border-[#2C2621] text-[11px] uppercase tracking-[0.18em] text-[#7A6F64]">
+          <tr><th class="px-5 py-4">Target</th><th class="px-5 py-4">Reason</th><th class="px-5 py-4">Status</th><th class="px-5 py-4 text-right">Action</th></tr>
+        </thead>
+        <tbody class="divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+          {% for r in reports %}
+            <tr>
+              <td class="px-5 py-4">{{ r.target_type }} · <span class="font-mono text-xs">{{ r.target_id }}</span></td>
+              <td class="px-5 py-4 text-[#7A6F64]">{{ r.reason }}</td>
+              <td class="px-5 py-4 uppercase text-xs">{{ r.status }}</td>
+              <td class="px-5 py-4 text-right whitespace-nowrap space-x-1">
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="resolve_report">
+                  <input type="hidden" name="report_id" value="{{ r.report_id }}">
+                  <input type="hidden" name="status" value="resolved">
+                  <button type="submit" class="px-3 py-1 rounded-full bg-[#2E5B42] text-white text-xs">Resolve</button>
+                </form>
+                <form method="post" class="inline">
+                  {% csrf_token %}
+                  <input type="hidden" name="form_type" value="resolve_report">
+                  <input type="hidden" name="report_id" value="{{ r.report_id }}">
+                  <input type="hidden" name="status" value="dismissed">
+                  <button type="submit" class="px-3 py-1 rounded-full border border-[#E5DDD0] text-xs">Dismiss</button>
+                </form>
+              </td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="4" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No reports submitted.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+  {% elif tab == 'categories' %}
+    <div class="grid md:grid-cols-2 gap-8">
+      <form method="post" class="luxe-surface p-7 space-y-4 h-fit">
+        {% csrf_token %}
+        <input type="hidden" name="form_type" value="create_category">
+        <h2 class="font-display text-3xl">Add or Update Category</h2>
+        <input name="name" type="text" maxlength="60" required placeholder="Category name (e.g., Monsoon)" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm">
+        <textarea name="description" rows="3" maxlength="300" placeholder="Short editorial description" class="w-full rounded-2xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-4 py-3 text-sm"></textarea>
+        <button type="submit" class="btn-luxury px-6 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-sm">Save Category</button>
+      </form>
+      <div class="luxe-surface divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+        {% for c in categories %}
+          <div class="p-5">
+            <h3 class="font-display text-2xl">{{ c.name }}</h3>
+            <p class="text-xs text-[#7A6F64]">{{ c.description|default:"Editorial theme" }}</p>
+          </div>
+        {% empty %}
+          <p class="p-8 text-center font-serif italic text-[#7A6F64]">No categories yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+
+  {% elif tab == 'contacts' %}
+    <div class="space-y-4">
+      {% for msg in contacts %}
+        <div class="luxe-surface p-6">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <h3 class="font-display text-2xl">{{ msg.subject }}</h3>
+            <span class="text-xs text-[#7A6F64]">{{ msg.created_at|date:"M j, Y · H:i" }}</span>
+          </div>
+          <p class="text-xs uppercase tracking-[0.16em] text-[#B49A68] mb-3">{{ msg.name }} · {{ msg.email }}</p>
+          <p class="font-serif text-[15px] text-[#2F2A25] dark:text-[#D8CFC2]">{{ msg.message }}</p>
+        </div>
+      {% empty %}
+        <div class="luxe-surface p-10 text-center font-serif italic text-[#7A6F64]">Inbox is empty.</div>
+      {% endfor %}
+    </div>
+
+  {% elif tab == 'subscribers' %}
+    <div class="luxe-surface divide-y divide-[#E5DDD0] dark:divide-[#2C2621]">
+      {% for sub in subscribers %}
+        <div class="px-6 py-4 flex items-center justify-between text-sm">
+          <span>{{ sub.email }}</span>
+          <span class="text-xs text-[#7A6F64]">{{ sub.subscribed_at|date:"M j, Y" }}</span>
+        </div>
+      {% empty %}
+        <p class="p-10 text-center font-serif italic text-[#7A6F64]">No newsletter subscribers yet.</p>
+      {% endfor %}
+    </div>
+  {% endif %}
+</section>
+{% endblock %}

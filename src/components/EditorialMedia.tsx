@@ -17,13 +17,13 @@ export function EditorialImage({
   if (!src || failed) {
     return (
       <div
-        className={`bg-[#F2ECE1] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] flex flex-col items-center justify-center p-6 text-center ${className}`}
+        className={`rounded-2xl bg-[#F2ECE1] dark:bg-[#221E1A] border border-[#E5DDD0] dark:border-[#2B2622] flex flex-col items-center justify-center p-6 text-center ${className}`}
       >
-        <div className="w-10 h-px bg-[#8C3B2B] dark:bg-[#C9735B] mb-3" />
+        <div className="w-10 h-px rounded-full bg-[#8C3B2B] dark:bg-[#C9735B] mb-3" />
         <span className="font-verse italic text-base text-[#7A6F64] dark:text-[#9C9185]">
           {fallbackTitle || alt}
         </span>
-        <div className="w-10 h-px bg-[#8C3B2B] dark:bg-[#C9735B] mt-3" />
+        <div className="w-10 h-px rounded-full bg-[#8C3B2B] dark:bg-[#C9735B] mt-3" />
       </div>
     );
   }
@@ -99,7 +99,7 @@ export function BookCoverVisual({
   const [failed, setFailed] = useState(false);
 
   return (
-    <div className="relative aspect-[3/4] w-full overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] book-cover-shadow bg-[#1F1B18] text-[#FAF7F2] group">
+    <div className="relative aspect-[3/4] w-full rounded-3xl overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] book-cover-shadow luxe-surface bg-[#1F1B18] text-[#FAF7F2] group">
       {coverImage && !failed ? (
         <>
           <img
@@ -108,18 +108,18 @@ export function BookCoverVisual({
             loading="lazy"
             referrerPolicy="no-referrer"
             onError={() => setFailed(true)}
-            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[#161412]/90 via-[#161412]/35 to-[#161412]/15" />
         </>
       ) : (
-        <div className="absolute inset-0 bg-[#221E1A] p-6 flex flex-col justify-between">
-          <div className="border border-[#C9735B]/45 w-full h-full p-5 flex flex-col items-center justify-center text-center">
-            <div className="w-8 h-px bg-[#C9735B] mb-4" />
+        <div className="absolute inset-0 bg-[#221E1A] p-5 flex flex-col justify-between">
+          <div className="rounded-2xl border border-[#C9735B]/45 w-full h-full p-5 flex flex-col items-center justify-center text-center">
+            <div className="w-8 h-px rounded-full bg-[#C9735B] mb-4" />
             <span className="text-[10px] tracking-[0.24em] uppercase text-[#C9735B]">
               Magical Love
             </span>
-            <div className="w-8 h-px bg-[#C9735B] mt-4" />
+            <div className="w-8 h-px rounded-full bg-[#C9735B] mt-4" />
           </div>
         </div>
       )}

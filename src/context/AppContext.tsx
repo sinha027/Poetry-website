@@ -14,6 +14,11 @@ import { deleteDoc, doc } from 'firebase/firestore';
 import { auth, db, googleProvider } from '../lib/firebase';
 import { BOOTSTRAP_ADMIN_EMAIL, updateDocumentMeta } from '../lib/utils';
 import {
+  recordSiteVisitOncePerSession,
+  trackPoemViewEvent,
+  trackShareEvent,
+} from '../lib/analytics';
+import {
   DEFAULT_BOOK_SETTINGS,
   DEMO_CATEGORIES,
 } from '../data/demoCatalog';
@@ -439,6 +444,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const isApprovedAuthor = isAdmin;
   const authorMode = isAdmin && authorModePref;
 
+  // Record anonymous, privacy-conscious reader site visit once per session
+  // (Skips studio/admin routes and active author mode so editing does not skew reader analytics)
+  useEffect(() => {
+    if (!authReady) return;
+    if (authorMode) return;
+    if (route.name === 'studio' || route.name === 'admin') return;
+    recordSiteVisitOncePerSession({
+      isAuthenticatedReader: Boolean(firebaseUser),
+    });
+  }, [authReady, authorMode, firebaseUser, route.name]);
+
   const setAuthorMode = useCallback(
     (next: boolean) => {
       if (!isAdmin) return;
@@ -704,6 +720,15 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const recordRead = useCallback(
     (poem: Poem) => {
+      // Track additive analytics for both guest and signed-in readers (excluding active author studio mode)
+      if (!authorMode) {
+        trackPoemViewEvent({
+          poemId: poem.poemId,
+          isDemo: poem.isDemo,
+          status: poem.status,
+          isAuthenticatedReader: Boolean(firebaseUser),
+        });
+      }
       if (!firebaseUser || !firebaseUser.emailVerified) return;
       recordReadingHistoryInDb(firebaseUser.uid, poem);
       setReadingHistory((prev) => {
@@ -719,12 +744,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ].slice(0, 50);
       });
     },
-    [firebaseUser]
+    [authorMode, firebaseUser]
   );
 
-  const trackShare = useCallback((poem: Poem) => {
-    incrementShareCountInDb(poem);
-  }, []);
+  const trackShare = useCallback(
+    (poem: Poem) => {
+      if (!authorMode) {
+        trackShareEvent();
+      }
+      incrementShareCountInDb(poem);
+    },
+    [authorMode]
+  );
 
   const markNotificationRead = useCallback(async (notificationId: string) => {
     setNotifications((prev) =>

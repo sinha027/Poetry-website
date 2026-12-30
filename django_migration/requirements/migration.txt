@@ -1,0 +1,2 @@
+# One-time read-only Firestore export dependencies (NOT required at runtime)
+firebase-admin>=6.6,<7.0

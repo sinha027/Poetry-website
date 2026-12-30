@@ -1,0 +1,83 @@
+<header class="sticky top-0 z-40 bg-[#FAF7F2]/90 dark:bg-[#141210]/90 backdrop-blur-md border-b border-[#DFD6C7]/90 dark:border-[#2B2622] shadow-[0_4px_24px_-20px_rgba(31,27,24,0.35)]">
+  <div class="max-w-[1200px] mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-6">
+    <a href="{% url 'home' %}" class="inline-flex items-center gap-2.5 font-editorial italic text-[22px] sm:text-[25px] tracking-[-0.01em] text-[#1F1B18] dark:text-[#F4EFE7] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] transition-colors whitespace-nowrap shrink-0">
+      <span aria-hidden="true" class="w-1.5 h-1.5 rotate-45 border border-[#B49A68] dark:border-[#C9AF7C] shrink-0"></span>
+      <span>The Collection of Poems</span>
+    </a>
+
+    <nav aria-label="Primary navigation" class="hidden md:flex items-center gap-7 text-[12px] tracking-[0.12em] uppercase text-[#7A6F64] dark:text-[#9C9185]">
+      <a href="{% url 'home' %}" class="py-1 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] {% if active_nav == 'cover' %}text-[#1F1B18] dark:text-[#F4EFE7] font-medium border-b border-[#8C3B2B]{% endif %}">Cover</a>
+      <a href="{% url 'collections' %}" class="py-1 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] {% if active_nav == 'contents' %}text-[#1F1B18] dark:text-[#F4EFE7] font-medium border-b border-[#8C3B2B]{% endif %}">Contents</a>
+      <a href="{% url 'vertical-reader' %}" class="py-1 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] {% if active_nav == 'poems' %}text-[#1F1B18] dark:text-[#F4EFE7] font-medium border-b border-[#8C3B2B]{% endif %}">Poems</a>
+      <a href="{% url 'explore' %}" class="py-1 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]">Explore</a>
+      <a href="{% url 'about' %}" class="py-1 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] {% if active_nav == 'about' %}text-[#1F1B18] dark:text-[#F4EFE7] font-medium border-b border-[#8C3B2B]{% endif %}">About</a>
+    </nav>
+
+    <div class="flex items-center gap-3 shrink-0">
+      <a href="{{ book_settings.linkedinUrl }}" target="_blank" rel="noreferrer" class="btn-luxury inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] hover:text-[#8C3B2B]">
+        <i data-lucide="linkedin" class="w-3.5 h-3.5"></i>
+        <span class="hidden sm:inline">LinkedIn</span>
+      </a>
+
+      {% if is_platform_admin and author_mode %}
+        <a href="{% url 'author-studio' %}?tab=compose" class="btn-luxury hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium bg-[#8C3B2B] text-[#FAF7F2] dark:bg-[#C9735B] dark:text-[#161412]">
+          <i data-lucide="edit-3" class="w-3.5 h-3.5"></i>
+          <span>Studio</span>
+        </a>
+      {% endif %}
+
+      {% if not user.is_authenticated %}
+        <a href="{% url 'auth' %}" class="btn-luxury px-5 py-1.5 rounded-full text-[11px] tracking-[0.1em] uppercase font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B]">Sign In</a>
+      {% else %}
+        <div class="relative">
+          <button id="sv-account-btn" type="button" aria-expanded="false" class="btn-luxury px-4 py-1.5 rounded-full text-[12px] font-medium border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] max-w-[160px] truncate cursor-pointer">
+            {{ user.display_name }}{% if unread_notifications_count %} ({{ unread_notifications_count }}){% endif %}
+          </button>
+          <div id="sv-account-menu" class="hidden absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#FCF9F4]/98 dark:bg-[#1B1815]/98 backdrop-blur-md border border-[#DFD6C7] dark:border-[#2E2924] shadow-[0_20px_50px_-16px_rgba(31,27,24,0.3)] py-2 z-50">
+            <div class="px-4 py-2.5 border-b border-[#EAE2D6] dark:border-[#28231F]">
+              <p class="text-sm font-medium truncate">{{ user.display_name }}</p>
+              <p class="text-xs text-[#7A6F64] dark:text-[#9C9185] truncate">{% if is_platform_admin %}{% if author_mode %}Author Mode · Active{% else %}Reader View{% endif %}{% else %}Reader Account{% endif %}</p>
+            </div>
+            {% if is_platform_admin %}
+              <form method="post" action="{% url 'toggle-author-mode' %}" class="px-4 py-2 border-b border-[#EAE2D6] dark:border-[#28231F]">
+                {% csrf_token %}
+                <button type="submit" class="w-full flex items-center justify-between text-sm cursor-pointer">
+                  <span class="inline-flex items-center gap-2 font-medium"><i data-lucide="feather" class="w-4 h-4 text-[#8C3B2B]"></i> Author Mode</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] uppercase tracking-[0.14em] border {% if author_mode %}bg-[#8C3B2B] text-[#FAF7F2] border-[#8C3B2B]{% else %}border-[#DFD6C7] text-[#7A6F64]{% endif %}">{% if author_mode %}On{% else %}Off{% endif %}</span>
+                </button>
+              </form>
+            {% endif %}
+            <div class="py-1 px-1.5 space-y-0.5 text-sm">
+              {% if is_platform_admin and author_mode %}
+                <a href="{% url 'author-studio' %}?tab=compose" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]"><i data-lucide="edit-3" class="w-4 h-4 text-[#8C3B2B]"></i> Compose New Poem</a>
+                <a href="{% url 'author-studio' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]"><i data-lucide="feather" class="w-4 h-4 text-[#8C3B2B]"></i> Author Studio</a>
+                <a href="{% url 'author-analytics' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]"><i data-lucide="bar-chart-2" class="w-4 h-4 text-[#8C3B2B]"></i> Analytics</a>
+                <a href="{% url 'admin-dashboard-page' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]"><i data-lucide="shield" class="w-4 h-4 text-[#8C3B2B]"></i> Admin Dashboard</a>
+              {% endif %}
+              <a href="{% url 'reader-dashboard' %}" class="flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]"><i data-lucide="library" class="w-4 h-4 text-[#8C3B2B]"></i> Reader Library</a>
+              <button type="button" data-action="toggle-theme" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] text-left cursor-pointer">
+                <i data-lucide="moon" class="w-4 h-4 text-[#8C3B2B]"></i>
+                <span data-theme-label>{% if ui_theme == 'dark' %}Daylight{% else %}Evening{% endif %}</span>
+              </button>
+            </div>
+            <form method="post" action="{% url 'logout' %}" class="border-t border-[#EAE2D6] dark:border-[#28231F] pt-1 px-1.5">
+              {% csrf_token %}
+              <button type="submit" class="w-full flex items-center gap-3 px-3 py-2 rounded-xl text-sm text-[#7A6F64] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] cursor-pointer"><i data-lucide="log-out" class="w-4 h-4"></i> Sign Out</button>
+            </form>
+          </div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
+    <div id="sv-reading-progress" class="h-full w-full bg-gradient-to-r from-[#8C3B2B] via-[#B49A68] to-[#8C3B2B] origin-left" style="transform: scaleX(0)"></div>
+  </div>
+</header>
+
+<nav aria-label="Mobile navigation" class="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#FAF7F2]/94 dark:bg-[#141210]/94 backdrop-blur-md border-t border-[#DFD6C7] dark:border-[#2B2622] grid grid-cols-5 text-[11px] text-[#7A6F64] dark:text-[#9C9185]">
+  <a href="{% url 'home' %}" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="home" class="w-4 h-4"></i><span>Cover</span></a>
+  <a href="{% url 'collections' %}" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="list-ordered" class="w-4 h-4"></i><span>Contents</span></a>
+  <a href="{% url 'vertical-reader' %}" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="book-open" class="w-4 h-4"></i><span>Poems</span></a>
+  <a href="{% url 'about' %}" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="feather" class="w-4 h-4"></i><span>About</span></a>
+  <a href="{% if user.is_authenticated %}{% url 'reader-dashboard' %}{% else %}{% url 'auth' %}{% endif %}" class="flex flex-col items-center justify-center gap-0.5"><i data-lucide="user" class="w-4 h-4"></i><span>{% if user.is_authenticated %}Account{% else %}Sign In{% endif %}</span></a>
+</nav>

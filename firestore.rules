@@ -270,6 +270,66 @@ service cloud.firestore {
         && data.updatedAt is timestamp;
     }
 
+    function isValidVisitorId(id) {
+      return id is string && id.size() >= 8 && id.size() <= 64 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidViewKey(id) {
+      return id is string && id.size() >= 10 && id.size() <= 196 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidDayKey(dayKey) {
+      return dayKey is string && dayKey.size() == 10 && dayKey.matches('^20[0-9]{2}-[0-1][0-9]-[0-3][0-9]$');
+    }
+
+    function isValidAnalyticsVisitor(data, visitorId) {
+      return data.keys().hasAll(['visitorId', 'visitCount', 'totalReadSeconds', 'isAuthenticatedReader', 'firstSeenAt', 'lastSeenAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['visitorId', 'visitCount', 'totalReadSeconds', 'isAuthenticatedReader', 'lastPoemId', 'firstSeenAt', 'lastSeenAt', 'createdAt', 'updatedAt'])
+        && isValidVisitorId(visitorId)
+        && data.visitorId == visitorId
+        && data.visitCount is int && data.visitCount >= 1
+        && data.totalReadSeconds is int && data.totalReadSeconds >= 0
+        && data.isAuthenticatedReader is bool
+        && (!('lastPoemId' in data) || (data.lastPoemId is string && data.lastPoemId.size() <= 128))
+        && data.firstSeenAt is timestamp
+        && data.lastSeenAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsPoemView(data, viewKey) {
+      return data.keys().hasAll(['viewKey', 'visitorId', 'poemId', 'viewCount', 'readSeconds', 'isReturningVisitor', 'returnVisits', 'isSharedArrival', 'lastViewedAt', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['viewKey', 'visitorId', 'poemId', 'viewCount', 'readSeconds', 'isReturningVisitor', 'returnVisits', 'isSharedArrival', 'lastViewedAt', 'createdAt', 'updatedAt'])
+        && isValidViewKey(viewKey)
+        && isValidVisitorId(data.visitorId)
+        && isValidId(data.poemId)
+        && viewKey == data.visitorId + '_' + data.poemId
+        && data.viewKey == viewKey
+        && data.viewCount is int && data.viewCount >= 1
+        && data.readSeconds is int && data.readSeconds >= 0
+        && data.isReturningVisitor is bool
+        && data.returnVisits is int && data.returnVisits >= 0
+        && data.isSharedArrival is bool
+        && data.lastViewedAt is timestamp
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnalyticsDaily(data, dayKey) {
+      return data.keys().hasAll(['dayKey', 'siteVisits', 'poemViews', 'readSeconds', 'shareCount', 'uniqueSessions', 'returningVisits', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['dayKey', 'siteVisits', 'poemViews', 'readSeconds', 'shareCount', 'uniqueSessions', 'returningVisits', 'createdAt', 'updatedAt'])
+        && isValidDayKey(dayKey)
+        && data.dayKey == dayKey
+        && data.siteVisits is int && data.siteVisits >= 0
+        && data.poemViews is int && data.poemViews >= 0
+        && data.readSeconds is int && data.readSeconds >= 0
+        && data.shareCount is int && data.shareCount >= 0
+        && data.uniqueSessions is int && data.uniqueSessions >= 0
+        && data.returningVisits is int && data.returningVisits >= 0
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
     // --- Collection Rules ---
 
     // 1. users (PII strictly isolated to owner or admin)
@@ -589,6 +649,94 @@ service cloud.firestore {
         && isValidSiteSettings(incoming())
         && incoming().updatedAt == request.time;
       allow delete: if isAdmin() && isValidId(settingId);
+    }
+
+    // 18. analyticsVisitors (Privacy-conscious anonymous visitor aggregates; strictly admin-only reads & deletes)
+    match /analyticsVisitors/{visitorId} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidVisitorId(visitorId)
+        && isValidAnalyticsVisitor(incoming(), visitorId)
+        && incoming().visitCount == 1
+        && incoming().totalReadSeconds <= 300
+        && incoming().firstSeenAt == request.time
+        && incoming().lastSeenAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidVisitorId(visitorId)
+        && isValidAnalyticsVisitor(incoming(), visitorId)
+        && incoming().visitorId == existing().visitorId
+        && incoming().firstSeenAt == existing().firstSeenAt
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastSeenAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().visitCount >= existing().visitCount
+        && incoming().visitCount <= existing().visitCount + 1
+        && incoming().totalReadSeconds >= existing().totalReadSeconds
+        && incoming().totalReadSeconds <= existing().totalReadSeconds + 300
+        && incoming().diff(existing()).affectedKeys().hasOnly(['visitCount', 'totalReadSeconds', 'isAuthenticatedReader', 'lastPoemId', 'lastSeenAt', 'updatedAt']);
+    }
+
+    // 19. analyticsPoemViews (Per-visitor, per-poem views & active reading time; strictly admin-only reads & deletes)
+    match /analyticsPoemViews/{viewKey} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidViewKey(viewKey)
+        && isValidAnalyticsPoemView(incoming(), viewKey)
+        && incoming().viewCount == 1
+        && incoming().readSeconds <= 300
+        && incoming().returnVisits <= 1
+        && incoming().lastViewedAt == request.time
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && exists(/databases/$(database)/documents/poems/$(incoming().poemId))
+        && get(/databases/$(database)/documents/poems/$(incoming().poemId)).data.status == 'published';
+      allow update: if isValidViewKey(viewKey)
+        && isValidAnalyticsPoemView(incoming(), viewKey)
+        && incoming().viewKey == existing().viewKey
+        && incoming().visitorId == existing().visitorId
+        && incoming().poemId == existing().poemId
+        && incoming().createdAt == existing().createdAt
+        && incoming().lastViewedAt == request.time
+        && incoming().updatedAt == request.time
+        && incoming().viewCount >= existing().viewCount
+        && incoming().viewCount <= existing().viewCount + 1
+        && incoming().readSeconds >= existing().readSeconds
+        && incoming().readSeconds <= existing().readSeconds + 300
+        && incoming().returnVisits >= existing().returnVisits
+        && incoming().returnVisits <= existing().returnVisits + 1
+        && incoming().diff(existing()).affectedKeys().hasOnly(['viewCount', 'readSeconds', 'isReturningVisitor', 'returnVisits', 'isSharedArrival', 'lastViewedAt', 'updatedAt']);
+    }
+
+    // 20. analyticsDaily (Daily website traffic & engagement rollups; strictly admin-only reads & deletes)
+    match /analyticsDaily/{dayKey} {
+      allow get, list, delete: if isAdmin();
+      allow create: if isValidDayKey(dayKey)
+        && isValidAnalyticsDaily(incoming(), dayKey)
+        && incoming().siteVisits <= 1
+        && incoming().poemViews <= 1
+        && incoming().readSeconds <= 300
+        && incoming().shareCount <= 1
+        && incoming().uniqueSessions <= 1
+        && incoming().returningVisits <= 1
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidDayKey(dayKey)
+        && isValidAnalyticsDaily(incoming(), dayKey)
+        && incoming().dayKey == existing().dayKey
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().siteVisits >= existing().siteVisits
+        && incoming().siteVisits <= existing().siteVisits + 1
+        && incoming().poemViews >= existing().poemViews
+        && incoming().poemViews <= existing().poemViews + 1
+        && incoming().readSeconds >= existing().readSeconds
+        && incoming().readSeconds <= existing().readSeconds + 300
+        && incoming().shareCount >= existing().shareCount
+        && incoming().shareCount <= existing().shareCount + 1
+        && incoming().uniqueSessions >= existing().uniqueSessions
+        && incoming().uniqueSessions <= existing().uniqueSessions + 1
+        && incoming().returningVisits >= existing().returningVisits
+        && incoming().returningVisits <= existing().returningVisits + 1
+        && incoming().diff(existing()).affectedKeys().hasOnly(['siteVisits', 'poemViews', 'readSeconds', 'shareCount', 'uniqueSessions', 'returningVisits', 'updatedAt']);
     }
   }
 }

@@ -1,0 +1,48 @@
+{% extends "base/base.html" %}
+{% block title %}Explore Poems — Magical Love{% endblock %}
+{% block content %}
+<main class="max-w-[1200px] mx-auto px-5 sm:px-8 py-14 animate-page-reveal">
+  <div class="pb-8 border-b border-[#E5DDD0] dark:border-[#2B2622] mb-10">
+    <p class="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">Library Index</p>
+    <h1 class="font-editorial text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#F4EFE7] mb-3">Explore Poems</h1>
+    <form method="get" class="mt-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+      <input type="text" name="q" value="{{ q }}" placeholder="Search title, verse, or poet..." class="lg:col-span-2 px-4 py-2.5 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924]" />
+      <select name="category" class="px-4 py-2.5 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924]">
+        <option value="">All Categories</option>
+        {% for cat in categories %}
+          <option value="{{ cat.name }}" {% if selected_category|lower == cat.name|lower %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+      </select>
+      <select name="sort" class="px-4 py-2.5 rounded-full text-sm bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924]">
+        <option value="newest" {% if selected_sort == 'newest' %}selected{% endif %}>Newest First</option>
+        <option value="popular" {% if selected_sort == 'popular' %}selected{% endif %}>Most Appreciated</option>
+        <option value="views" {% if selected_sort == 'views' %}selected{% endif %}>Most Read</option>
+        <option value="title" {% if selected_sort == 'title' %}selected{% endif %}>Alphabetical</option>
+      </select>
+      <button type="submit" class="btn-luxury px-5 py-2.5 rounded-full text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer">Filter</button>
+    </form>
+  </div>
+
+  {% if page_obj.object_list %}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+      {% for poem in page_obj.object_list %}
+        {% include "components/poem_card.html" with poem=poem %}
+      {% endfor %}
+    </div>
+
+    {% if page_obj.has_other_pages %}
+      <div class="mt-12 flex items-center justify-center gap-3 text-sm">
+        {% if page_obj.has_previous %}
+          <a href="?q={{ q|urlencode }}&category={{ selected_category|urlencode }}&sort={{ selected_sort }}&page={{ page_obj.previous_page_number }}" class="btn-luxury px-5 py-2 rounded-full border border-[#DFD6C7]">Previous</a>
+        {% endif %}
+        <span class="text-xs text-[#7A6F64]">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+          <a href="?q={{ q|urlencode }}&category={{ selected_category|urlencode }}&sort={{ selected_sort }}&page={{ page_obj.next_page_number }}" class="btn-luxury px-5 py-2 rounded-full border border-[#DFD6C7]">Next</a>
+        {% endif %}
+      </div>
+    {% endif %}
+  {% else %}
+    <p class="text-center py-16 text-sm text-[#7A6F64]">No poems matched your filters.</p>
+  {% endif %}
+</main>
+{% endblock %}

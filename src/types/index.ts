@@ -171,6 +171,51 @@ export interface ReadingHistoryItem {
   lastReadAt?: string;
 }
 
+export interface AnalyticsVisitorRecord {
+  visitorId: string;
+  visitCount: number;
+  totalReadSeconds: number;
+  isAuthenticatedReader: boolean;
+  lastPoemId?: string;
+  firstSeenAt?: string;
+  lastSeenAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AnalyticsPoemViewRecord {
+  viewKey: string;
+  visitorId: string;
+  poemId: string;
+  viewCount: number;
+  readSeconds: number;
+  isReturningVisitor: boolean;
+  returnVisits: number;
+  isSharedArrival: boolean;
+  lastViewedAt?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AnalyticsDailyRecord {
+  dayKey: string;
+  siteVisits: number;
+  poemViews: number;
+  readSeconds: number;
+  shareCount: number;
+  uniqueSessions: number;
+  returningVisits: number;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface AuthorAnalyticsPayload {
+  visitors: AnalyticsVisitorRecord[];
+  poemViews: AnalyticsPoemViewRecord[];
+  daily: AnalyticsDailyRecord[];
+  poems: Poem[];
+}
+
 export type RouteView =
   | { name: 'home' }
   | { name: 'explore'; category?: string; query?: string }

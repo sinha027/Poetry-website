@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { motion } from 'motion/react';
 import { BookOpen } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 
@@ -60,7 +61,12 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
   if (mode === 'author-apply') {
     return (
       <main className="max-w-[660px] mx-auto px-6 py-20">
-        <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 text-center book-cover-shadow">
+        <motion.div
+          initial={{ opacity: 0, y: 18, scale: 0.985 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="luxe-frame-glow rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-10 text-center book-cover-shadow"
+        >
           <BookOpen className="w-7 h-7 text-[#8C3B2B] dark:text-[#C9735B] mx-auto mb-4" />
           <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">
             Open Poetry Book
@@ -76,19 +82,19 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
             <button
               type="button"
               onClick={() => navigate({ name: 'read' })}
-              className="px-6 py-3 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+              className="btn-luxury px-7 py-3 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
             >
               Read the Poetry Book
             </button>
             <button
               type="button"
               onClick={() => navigate({ name: 'home' })}
-              className="px-5 py-3 text-sm border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] transition-colors cursor-pointer"
+              className="btn-luxury px-6 py-3 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] transition-colors cursor-pointer"
             >
               Return to Cover
             </button>
           </div>
-        </div>
+        </motion.div>
       </main>
     );
   }
@@ -96,7 +102,12 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
   // Standard Reader Login / Register View
   return (
     <main className="max-w-[480px] mx-auto px-6 py-16">
-      <div className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-8 sm:p-10 book-cover-shadow">
+      <motion.div
+        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+        className="luxe-frame-glow rounded-[30px] border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-8 sm:p-10 book-cover-shadow"
+      >
         <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">
           Magical Love · The Collection of Poems
         </p>
@@ -112,7 +123,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
           type="button"
           disabled={busy}
           onClick={handleGoogle}
-          className="w-full py-3 px-4 text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors disabled:opacity-50 cursor-pointer mb-6"
+          className="btn-luxury w-full py-3 px-4 text-sm rounded-full font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors disabled:opacity-50 cursor-pointer mb-6"
         >
           {busy ? 'Signing in...' : 'Continue with Google (Gmail)'}
         </button>
@@ -126,17 +137,17 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
           </span>
         </div>
 
-        <div className="flex border-b border-[#E5DDD0] dark:border-[#2B2622] mb-6">
+        <div className="flex gap-1 p-1 rounded-full border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/60 dark:bg-[#221E1A] mb-6">
           <button
             type="button"
             onClick={() => {
               setTab('login');
               setAuthError('');
             }}
-            className={`flex-1 py-2.5 text-xs uppercase tracking-[0.14em] cursor-pointer ${
+            className={`flex-1 py-2 rounded-full text-xs uppercase tracking-[0.14em] transition-all cursor-pointer ${
               tab === 'login'
-                ? 'border-b-2 border-[#8C3B2B] text-[#1F1B18] dark:text-[#EFEAE2] font-medium'
-                : 'text-[#7A6F64] dark:text-[#9C9185]'
+                ? 'bg-[#FCF9F4] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2] font-medium shadow-sm'
+                : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
             }`}
           >
             Sign In
@@ -147,10 +158,10 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
               setTab('register');
               setAuthError('');
             }}
-            className={`flex-1 py-2.5 text-xs uppercase tracking-[0.14em] cursor-pointer ${
+            className={`flex-1 py-2 rounded-full text-xs uppercase tracking-[0.14em] transition-all cursor-pointer ${
               tab === 'register'
-                ? 'border-b-2 border-[#8C3B2B] text-[#1F1B18] dark:text-[#EFEAE2] font-medium'
-                : 'text-[#7A6F64] dark:text-[#9C9185]'
+                ? 'bg-[#FCF9F4] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2] font-medium shadow-sm'
+                : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
             }`}
           >
             Register
@@ -170,7 +181,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
                 maxLength={100}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
               />
             </div>
           )}
@@ -184,7 +195,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             />
           </div>
 
@@ -198,7 +209,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
               minLength={6}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             />
           </div>
 
@@ -209,7 +220,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
           <button
             type="submit"
             disabled={busy}
-            className="w-full py-2.5 text-sm border border-[#1F1B18] dark:border-[#EFEAE2] text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#1F1B18] hover:text-[#FAF7F2] dark:hover:bg-[#EFEAE2] dark:hover:text-[#161412] transition-colors disabled:opacity-50 cursor-pointer"
+            className="btn-luxury w-full py-2.5 text-sm rounded-full border border-[#1F1B18] dark:border-[#EFEAE2] text-[#1F1B18] dark:text-[#EFEAE2] hover:bg-[#1F1B18] hover:text-[#FAF7F2] dark:hover:bg-[#EFEAE2] dark:hover:text-[#161412] transition-colors disabled:opacity-50 cursor-pointer"
           >
             {tab === 'login' ? 'Sign In with Email' : 'Create Reader Account'}
           </button>
@@ -224,7 +235,7 @@ export function AuthPage({ mode = 'login' }: { mode?: 'login' | 'register' | 'au
             Continue reading Magical Love without signing in →
           </button>
         </div>
-      </div>
+      </motion.div>
     </main>
   );
 }

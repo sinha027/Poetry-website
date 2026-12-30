@@ -1,0 +1,66 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+
+{% block title %}{{ author.pen_name }} — Author Profile{% endblock %}
+
+{% block content %}
+<section class="max-w-6xl mx-auto px-5 sm:px-8 pt-12 pb-20 page-reveal">
+  <div class="luxe-surface p-8 sm:p-12 mb-12 flex flex-col sm:flex-row items-center sm:items-start gap-8">
+    {% if author.profile_image %}
+      <img src="{{ author.profile_image }}" alt="{{ author.pen_name }}" class="w-28 h-28 rounded-full object-cover border-2 border-[#E5DDD0] dark:border-[#2C2621] book-cover-shadow shrink-0">
+    {% else %}
+      <div class="w-28 h-28 rounded-full bg-[#F2ECE1] dark:bg-[#2C2621] border border-[#E5DDD0] dark:border-[#2C2621] flex items-center justify-center font-display text-4xl text-[#8C3B2B] shrink-0">
+        {{ author.pen_name|initials }}
+      </div>
+    {% endif %}
+    <div class="flex-1 text-center sm:text-left">
+      <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-2">Poet · @{{ author.username }}</p>
+      <h1 class="font-display text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EAE3D8]">{{ author.pen_name }}</h1>
+      {% if author.biography %}
+        <p class="font-serif text-[16px] leading-relaxed text-[#2F2A25] dark:text-[#D8CFC2] mt-4 max-w-2xl">{{ author.biography }}</p>
+      {% endif %}
+      <div class="flex flex-wrap items-center justify-center sm:justify-start gap-4 mt-5 text-xs uppercase tracking-[0.18em] text-[#7A6F64] dark:text-[#A3988C]">
+        {% if author.country %}<span><i data-lucide="map-pin" class="w-3.5 h-3.5 inline mr-1"></i>{{ author.country }}</span>{% endif %}
+        {% if author.language %}<span><i data-lucide="globe" class="w-3.5 h-3.5 inline mr-1"></i>{{ author.language }}</span>{% endif %}
+        <span><span data-follower-count>{{ author.follower_count }}</span> follower{{ author.follower_count|pluralize }}</span>
+        {% if author.website %}
+          <a href="{{ author.website }}" target="_blank" rel="noopener noreferrer" class="text-[#8C3B2B] hover:underline">Website ↗</a>
+        {% endif %}
+      </div>
+      <div class="mt-6">
+        <button type="button" data-action="follow" data-author-id="{{ author.uid }}" data-authenticated="{{ user.is_authenticated|yesno:'true,false' }}" class="btn-luxury px-6 py-2.5 rounded-full text-sm transition-colors {% if author.uid in followed_ids %}border border-[#8C3B2B] text-[#8C3B2B] dark:text-[#D17B6A]{% else %}bg-[#8C3B2B] text-[#FAF7F2] hover:bg-[#732F22]{% endif %}">
+          {% if author.uid in followed_ids %}Following{% else %}Follow Author{% endif %}
+        </button>
+      </div>
+    </div>
+  </div>
+
+  {% if collections %}
+    <div class="mb-14">
+      <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-6">Collections</h2>
+      <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {% for col in collections %}
+          <a href="{% url 'collection-detail' collection_id=col.collection_id %}" class="luxe-surface poem-card-hover p-6 block">
+            <p class="text-[11px] uppercase tracking-[0.22em] text-[#B49A68] mb-2">{{ col.genre }}</p>
+            <h3 class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] mb-2">{{ col.title }}</h3>
+            <p class="font-serif text-sm text-[#7A6F64] dark:text-[#A3988C] line-clamp-2">{{ col.description }}</p>
+          </a>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <div>
+    <h2 class="font-display text-3xl text-[#1F1B18] dark:text-[#EAE3D8] mb-6">Published Poems ({{ poems|length }})</h2>
+    <div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      {% for poem in poems %}
+        {% include "components/poem_card.html" with poem=poem %}
+      {% empty %}
+        <div class="sm:col-span-2 lg:col-span-3 luxe-surface p-10 text-center font-serif italic text-[#7A6F64] dark:text-[#A3988C]">
+          No published poems yet.
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -68,7 +68,7 @@ export function CollectionDetailPage({ collectionId }: { collectionId: string })
         <button
           type="button"
           onClick={() => navigate({ name: 'collections' })}
-          className="px-5 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+          className="btn-luxury px-6 py-2.5 rounded-full text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
         >
           Back to Collections
         </button>
@@ -172,7 +172,7 @@ export function CollectionDetailPage({ collectionId }: { collectionId: string })
                   slug: orderedPoems[0]?.slug,
                 })
               }
-              className="px-6 py-3 text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] inline-flex items-center gap-2 hover:opacity-90 cursor-pointer"
+              className="btn-luxury px-7 py-3 rounded-full text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] inline-flex items-center gap-2 hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
             >
               <BookOpen className="w-4 h-4" />
               Read Book Page by Page
@@ -199,7 +199,7 @@ export function CollectionDetailPage({ collectionId }: { collectionId: string })
             {orderedPoems.map((poem, index) => (
               <li
                 key={poem.poemId}
-                className="py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                className="py-5 px-4 rounded-2xl hover:bg-[#F2ECE1]/45 dark:hover:bg-[#1B1815]/70 transition-all duration-200 hover:translate-x-1 flex flex-col sm:flex-row sm:items-center justify-between gap-4"
               >
                 <div className="flex items-baseline gap-5">
                   <span className="text-xs font-medium text-[#8C3B2B] dark:text-[#C9735B] tabular-nums w-6">

@@ -1,5 +1,6 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Check, Copy, Download, Share2, X } from 'lucide-react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { AnimatePresence, motion } from 'motion/react';
+import { Check, Copy, Download, Lock, Share2, X } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { extractFirstLines, getPermanentPoemUrl } from '../lib/utils';
 
@@ -146,27 +147,91 @@ export function PostcardModal() {
   const [fontChoice, setFontChoice] = useState<FontChoice>('Lora');
   const [aspect, setAspect] = useState<AspectChoice>('4:5');
   const [mode, setMode] = useState<'excerpt' | 'full' | 'custom'>('excerpt');
-  const [customText, setCustomText] = useState('');
+  const [selectedLineIndices, setSelectedLineIndices] = useState<number[]>([]);
   const [showCategory, setShowCategory] = useState(true);
   const [copied, setCopied] = useState(false);
 
+  const poemLines = useMemo(() => {
+    if (!postcardPoem) return [] as Array<{ text: string; index: number; isBreak: boolean }>;
+    return postcardPoem.content.split(/\r?\n/).map((raw, index) => ({
+      text: raw,
+      index,
+      isBreak: raw.trim() === '',
+    }));
+  }, [postcardPoem]);
+
+  const selectableIndices = useMemo(
+    () => poemLines.filter((l) => !l.isBreak).map((l) => l.index),
+    [poemLines]
+  );
+
   useEffect(() => {
     if (!postcardPoem) return;
-    setCustomText(postcardPoem.excerpt || extractFirstLines(postcardPoem.content, 4));
+    const rawLines = postcardPoem.content.split(/\r?\n/);
+    const nonEmpty = rawLines
+      .map((line, index) => ({ line: line.trim(), index }))
+      .filter((l) => l.line.length > 0);
+    const excerptSet = new Set(
+      (postcardPoem.excerpt || '')
+        .split(/\r?\n/)
+        .map((l) => l.trim())
+        .filter(Boolean)
+    );
+    const matched = nonEmpty
+      .filter((l) => excerptSet.has(l.line))
+      .map((l) => l.index);
+    setSelectedLineIndices(
+      matched.length > 0 ? matched : nonEmpty.slice(0, 4).map((l) => l.index)
+    );
     setMode('excerpt');
     setCopied(false);
   }, [postcardPoem]);
+
+  const selectedPoemText = useMemo(() => {
+    if (selectedLineIndices.length === 0) return '';
+    const selectedSet = new Set(selectedLineIndices);
+    const out: string[] = [];
+    let pendingBreak = false;
+    for (const line of poemLines) {
+      if (line.isBreak) {
+        if (out.length > 0) pendingBreak = true;
+        continue;
+      }
+      if (selectedSet.has(line.index)) {
+        if (pendingBreak) {
+          out.push('');
+          pendingBreak = false;
+        }
+        out.push(line.text);
+      }
+    }
+    return out.join('\n');
+  }, [poemLines, selectedLineIndices]);
+
+  const toggleLine = (lineIndex: number) => {
+    setSelectedLineIndices((prev) => {
+      if (prev.includes(lineIndex)) {
+        return prev.filter((i) => i !== lineIndex);
+      }
+      return [...prev, lineIndex].sort((a, b) => a - b);
+    });
+  };
 
   const activeText = !postcardPoem
     ? ''
     : mode === 'full'
       ? postcardPoem.content
       : mode === 'custom'
-        ? customText
+        ? selectedPoemText
         : postcardPoem.excerpt || extractFirstLines(postcardPoem.content, 4);
+
+  const hasCustomEmpty = mode === 'custom' && selectedLineIndices.length === 0;
 
   const template = TEMPLATES.find((t) => t.id === templateId) || TEMPLATES[0];
   const permanentUrl = postcardPoem ? getPermanentPoemUrl(postcardPoem.slug) : '';
+  const shareUrl = permanentUrl
+    ? `${permanentUrl}${permanentUrl.includes('?') ? '&' : '?'}source=share`
+    : '';
   const displayUrl = permanentUrl.replace(/^https?:\/\//, '');
 
   // Render crisp high-resolution HTML5 Canvas postcard
@@ -327,9 +392,15 @@ export function PostcardModal() {
     ctx.fillText(trimmedUrl, width / 2, height - 118);
   }, [postcardPoem, template, fontChoice, aspect, activeText, showCategory, displayUrl, bookSettings.authorName]);
 
-  if (!postcardPoem) return null;
+  if (!postcardPoem) {
+    return <AnimatePresence />;
+  }
 
   const downloadImage = (format: 'png' | 'jpeg') => {
+    if (hasCustomEmpty) {
+      showToast('Select at least one line from the poem first.', 'error');
+      return;
+    }
     const canvas = canvasRef.current;
     if (!canvas) return;
     const mime = format === 'jpeg' ? 'image/jpeg' : 'image/png';
@@ -344,10 +415,10 @@ export function PostcardModal() {
 
   const copyLink = async () => {
     try {
-      await navigator.clipboard.writeText(permanentUrl);
+      await navigator.clipboard.writeText(shareUrl);
       setCopied(true);
       trackShare(postcardPoem);
-      showToast('Direct poem URL copied.');
+      showToast('Read-only share link copied.');
       window.setTimeout(() => setCopied(false), 2000);
     } catch {
       showToast('Copy failed. Please copy the link manually.', 'error');
@@ -355,7 +426,7 @@ export function PostcardModal() {
   };
 
   const authorSig = postcardPoem.isDemo ? bookSettings.authorName : postcardPoem.authorPenName;
-  const shareText = `"${postcardPoem.title}" — ${authorSig}\n\n${activeText.slice(0, 220)}\n\nRead in Magical Love (no sign-in needed): ${permanentUrl}`;
+  const shareText = `"${postcardPoem.title}" — ${authorSig}\n\n${activeText.slice(0, 220)}\n\nRead in Magical Love (no sign-in needed): ${shareUrl}`;
 
   const tryNativePostcardShare = async (): Promise<boolean> => {
     const canvas = canvasRef.current;
@@ -373,7 +444,7 @@ export function PostcardModal() {
             await navigator.share({
               title: `${postcardPoem.title} — Magical Love`,
               text: shareText,
-              url: permanentUrl,
+              url: shareUrl,
               files: [file],
             });
             return true;
@@ -383,7 +454,7 @@ export function PostcardModal() {
       await navigator.share({
         title: `${postcardPoem.title} — Magical Love`,
         text: shareText,
-        url: permanentUrl,
+        url: shareUrl,
       });
       return true;
     } catch {
@@ -398,6 +469,10 @@ export function PostcardModal() {
   };
 
   const handleInstagramShare = async () => {
+    if (hasCustomEmpty) {
+      showToast('Select at least one line from the poem first.', 'error');
+      return;
+    }
     trackShare(postcardPoem);
     const shared = await tryNativePostcardShare();
     if (shared) return;
@@ -411,6 +486,10 @@ export function PostcardModal() {
   };
 
   const handleWhatsAppShare = async () => {
+    if (hasCustomEmpty) {
+      showToast('Select at least one line from the poem first.', 'error');
+      return;
+    }
     trackShare(postcardPoem);
     const shared = await tryNativePostcardShare();
     if (shared) return;
@@ -424,20 +503,32 @@ export function PostcardModal() {
   };
 
   const whatsappUrl = `https://wa.me/?text=${encodeURIComponent(shareText)}`;
-  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(permanentUrl)}&text=${encodeURIComponent(`"${postcardPoem.title}" — ${authorSig}`)}`;
-  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(permanentUrl)}`;
+  const telegramUrl = `https://t.me/share/url?url=${encodeURIComponent(shareUrl)}&text=${encodeURIComponent(`"${postcardPoem.title}" — ${authorSig}`)}`;
+  const facebookUrl = `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`;
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="postcard-studio-title"
-      className="fixed inset-0 z-50 bg-black/70 backdrop-blur-xs overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center"
-    >
-      <div className="w-full max-w-[1060px] bg-[#FCF9F4] dark:bg-[#1B1815] border border-[#DFD6C7] dark:border-[#2E2924] my-auto">
+    <AnimatePresence>
+      <motion.div
+        key={postcardPoem.poemId}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="postcard-studio-title"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
+        transition={{ duration: 0.22 }}
+        className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center"
+      >
+        <motion.div
+          initial={{ opacity: 0, y: 22, scale: 0.965 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          exit={{ opacity: 0, y: 12, scale: 0.98 }}
+          transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full max-w-[1060px] rounded-[28px] bg-[#FCF9F4] dark:bg-[#191613] border border-[#B49A68]/45 dark:border-[#C9AF7C]/30 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)] my-auto overflow-hidden"
+        >
         <div className="px-6 py-4 border-b border-[#E5DDD0] dark:border-[#2B2622] flex items-center justify-between">
           <div>
-            <p className="text-[11px] tracking-[0.18em] uppercase text-[#8C3B2B] dark:text-[#C9735B]">
+            <p className="text-[10px] tracking-[0.24em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C]">
               Poetry Postcard Studio
             </p>
             <h2
@@ -451,7 +542,7 @@ export function PostcardModal() {
             type="button"
             onClick={closePostcard}
             aria-label="Close postcard studio"
-            className="p-2 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
+            className="p-2 rounded-full text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -462,7 +553,7 @@ export function PostcardModal() {
           <div className="lg:col-span-6 p-6 sm:p-8 bg-[#F2ECE1]/70 dark:bg-[#13110F] flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E5DDD0] dark:border-[#2B2622]">
             <canvas
               ref={canvasRef}
-              className="max-h-[520px] w-auto max-w-full shadow-xl border border-[#DFD6C7]/70 dark:border-[#2E2924]"
+              className="max-h-[520px] w-auto max-w-full rounded-2xl shadow-xl border border-[#DFD6C7]/70 dark:border-[#2E2924]"
             />
           </div>
 
@@ -479,14 +570,14 @@ export function PostcardModal() {
                     key={t.id}
                     type="button"
                     onClick={() => setTemplateId(t.id)}
-                    className={`px-3 py-2 text-left text-xs border flex items-center gap-2.5 transition-colors cursor-pointer ${
+                    className={`px-3 py-2.5 rounded-xl text-left text-xs border flex items-center gap-2.5 transition-all duration-200 cursor-pointer hover:-translate-y-0.5 ${
                       templateId === t.id
-                        ? 'border-[#1F1B18] dark:border-[#EFEAE2] bg-[#F2ECE1] dark:bg-[#24201C] font-medium'
-                        : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] dark:hover:border-[#C9735B]'
+                        ? 'border-[#1F1B18] dark:border-[#EFEAE2] bg-[#F2ECE1] dark:bg-[#24201C] font-medium shadow-[0_6px_16px_-10px_rgba(31,27,24,0.22)]'
+                        : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
                     }`}
                   >
                     <span
-                      className="w-4 h-4 shrink-0 border border-black/15"
+                      className="w-4 h-4 rounded-full shrink-0 border border-black/15"
                       style={{ backgroundColor: t.bg }}
                     />
                     <span className="truncate">{t.name}</span>
@@ -500,7 +591,7 @@ export function PostcardModal() {
               <p className="text-[11px] tracking-[0.16em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2.5">
                 2. Poem Selection
               </p>
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 {(
                   [
                     { id: 'excerpt', label: 'Featured Excerpt' },
@@ -512,10 +603,10 @@ export function PostcardModal() {
                     key={opt.id}
                     type="button"
                     onClick={() => setMode(opt.id)}
-                    className={`px-3 py-1.5 text-xs border transition-colors cursor-pointer ${
+                    className={`btn-luxury px-4 py-1.5 rounded-full text-xs border cursor-pointer ${
                       mode === opt.id
                         ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412] dark:border-[#EFEAE2]'
-                        : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185]'
+                        : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68]'
                     }`}
                   >
                     {opt.label}
@@ -523,12 +614,82 @@ export function PostcardModal() {
                 ))}
               </div>
               {mode === 'custom' && (
-                <textarea
-                  rows={4}
-                  value={customText}
-                  onChange={(e) => setCustomText(e.target.value)}
-                  className="w-full px-3.5 py-2.5 text-sm font-verse bg-transparent border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#8C3B2B] dark:focus:border-[#C9735B]"
-                />
+                <div className="rounded-2xl border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2]/60 dark:bg-[#161412]/70 overflow-hidden">
+                  <div className="px-3.5 py-2 border-b border-[#E5DDD0] dark:border-[#2B2622] flex flex-wrap items-center justify-between gap-2 text-[11px]">
+                    <span className="inline-flex items-center gap-1.5 text-[#7A6F64] dark:text-[#9C9185]">
+                      <Lock className="w-3 h-3 text-[#8C3B2B] dark:text-[#C9735B]" />
+                      Select lines from the original poem · Read-only
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className="text-[#8A7E72] dark:text-[#968A7E] tabular-nums">
+                        {selectedLineIndices.length}/{selectableIndices.length}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLineIndices(selectableIndices.slice(0, 4))}
+                        className="underline decoration-[#DFD6C7] dark:decoration-[#3A332C] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] cursor-pointer"
+                      >
+                        First 4
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLineIndices(selectableIndices)}
+                        className="underline decoration-[#DFD6C7] dark:decoration-[#3A332C] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] cursor-pointer"
+                      >
+                        All
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setSelectedLineIndices([])}
+                        className="underline decoration-[#DFD6C7] dark:decoration-[#3A332C] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] cursor-pointer"
+                      >
+                        Clear
+                      </button>
+                    </div>
+                  </div>
+                  <div
+                    role="group"
+                    aria-label="Select original lines from the poem"
+                    className="max-h-56 overflow-y-auto p-2.5 space-y-1 select-none"
+                  >
+                    {poemLines.map((line) => {
+                      if (line.isBreak) {
+                        return <div key={`br-${line.index}`} className="h-2.5" aria-hidden="true" />;
+                      }
+                      const isSelected = selectedLineIndices.includes(line.index);
+                      return (
+                        <button
+                          key={line.index}
+                          type="button"
+                          aria-pressed={isSelected}
+                          onClick={() => toggleLine(line.index)}
+                          className={`w-full px-3 py-2 rounded-xl text-left text-sm font-verse leading-snug flex items-start gap-2.5 border transition-all duration-150 cursor-pointer ${
+                            isSelected
+                              ? 'bg-[#F2ECE1] dark:bg-[#24201C] border-[#B49A68]/60 dark:border-[#C9AF7C]/50 text-[#1F1B18] dark:text-[#F4EFE7]'
+                              : 'bg-transparent border-transparent text-[#6D6152] dark:text-[#9C9185] hover:bg-[#F2ECE1]/60 dark:hover:bg-[#24201C]/50'
+                          }`}
+                        >
+                          <span
+                            className={`mt-1 w-4 h-4 rounded-md shrink-0 border flex items-center justify-center transition-colors ${
+                              isSelected
+                                ? 'bg-[#8C3B2B] border-[#8C3B2B] dark:bg-[#C9735B] dark:border-[#C9735B] text-[#FAF7F2]'
+                                : 'border-[#CFC3B2] dark:border-[#4A423A]'
+                            }`}
+                            aria-hidden="true"
+                          >
+                            {isSelected && <Check className="w-2.5 h-2.5 stroke-[3]" />}
+                          </span>
+                          <span className="whitespace-pre-wrap">{line.text}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                  {hasCustomEmpty && (
+                    <p className="px-3.5 py-2 border-t border-[#E5DDD0] dark:border-[#2B2622] text-[11px] text-[#8C3B2B] dark:text-[#C9735B]">
+                      Select at least one line from the poem to include on the postcard.
+                    </p>
+                  )}
+                </div>
               )}
             </div>
 
@@ -541,7 +702,7 @@ export function PostcardModal() {
                 <select
                   value={fontChoice}
                   onChange={(e) => setFontChoice(e.target.value as FontChoice)}
-                  className="w-full px-3 py-2 text-xs bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924]"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68]"
                 >
                   <option value="Lora">Lora Literary Serif</option>
                   <option value="Cormorant Garamond">Cormorant Garamond</option>
@@ -556,7 +717,7 @@ export function PostcardModal() {
                 <select
                   value={aspect}
                   onChange={(e) => setAspect(e.target.value as AspectChoice)}
-                  className="w-full px-3 py-2 text-xs bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924]"
+                  className="w-full px-3.5 py-2.5 rounded-xl text-xs bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68]"
                 >
                   <option value="4:5">4:5 Portrait (Instagram)</option>
                   <option value="9:16">9:16 Vertical Story</option>
@@ -580,16 +741,18 @@ export function PostcardModal() {
               <div className="grid grid-cols-2 gap-3">
                 <button
                   type="button"
+                  disabled={hasCustomEmpty}
                   onClick={() => downloadImage('png')}
-                  className="px-4 py-2.5 text-xs font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors inline-flex items-center justify-center gap-2 cursor-pointer"
+                  className="btn-luxury px-4 py-2.5 rounded-full text-xs font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download PNG
                 </button>
                 <button
                   type="button"
+                  disabled={hasCustomEmpty}
                   onClick={() => downloadImage('jpeg')}
-                  className="px-4 py-2.5 text-xs font-medium border border-[#1F1B18] dark:border-[#EFEAE2] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] inline-flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                  className="btn-luxury px-4 py-2.5 rounded-full text-xs font-medium border border-[#1F1B18] dark:border-[#EFEAE2] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] disabled:opacity-45 disabled:cursor-not-allowed inline-flex items-center justify-center gap-2 cursor-pointer"
                 >
                   <Download className="w-3.5 h-3.5" />
                   Download JPG
@@ -600,7 +763,7 @@ export function PostcardModal() {
                 <button
                   type="button"
                   onClick={handleNativeShare}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   <Share2 className="w-3.5 h-3.5" />
                   Native Share
@@ -608,7 +771,7 @@ export function PostcardModal() {
                 <button
                   type="button"
                   onClick={handleInstagramShare}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer"
                 >
                   Instagram Story
                 </button>
@@ -617,7 +780,7 @@ export function PostcardModal() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={handleWhatsAppShare}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] text-center transition-colors"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] text-center"
                 >
                   WhatsApp Status
                 </a>
@@ -626,7 +789,7 @@ export function PostcardModal() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => trackShare(postcardPoem)}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] text-center transition-colors"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] text-center"
                 >
                   Telegram
                 </a>
@@ -635,14 +798,14 @@ export function PostcardModal() {
                   target="_blank"
                   rel="noreferrer"
                   onClick={() => trackShare(postcardPoem)}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] text-center transition-colors"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] text-center"
                 >
                   Facebook
                 </a>
                 <button
                   type="button"
                   onClick={copyLink}
-                  className="px-3 py-2 text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                  className="btn-luxury px-3 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] inline-flex items-center justify-center gap-1.5 cursor-pointer"
                 >
                   {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copied ? 'Copied' : 'Copy Link'}
@@ -655,8 +818,9 @@ export function PostcardModal() {
               </p>
             </div>
           </div>
-        </div>
-      </div>
-    </div>
+          </div>
+        </motion.div>
+      </motion.div>
+    </AnimatePresence>
   );
 }

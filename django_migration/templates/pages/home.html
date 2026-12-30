@@ -1,0 +1,91 @@
+{% extends "base/base.html" %}
+{% load static editorial_tags %}
+{% block title %}Magical Love — The Collection of Poems{% endblock %}
+{% block splash %}{% include "components/welcome_splash.html" %}{% endblock %}
+{% block content %}
+<main class="paper-grain">
+  <!-- Book Cover Hero -->
+  <section id="cover" class="max-w-[1160px] mx-auto px-5 sm:px-8 pt-10 sm:pt-16 pb-16 sm:pb-24">
+    <div class="luxe-frame-glow relative rounded-[34px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-5 book-cover-shadow animate-page-reveal">
+      <div class="relative rounded-[24px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-14 sm:py-20 text-center overflow-hidden">
+        <span aria-hidden="true" class="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75"></span>
+        <span aria-hidden="true" class="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75"></span>
+
+        <p class="text-[11px] tracking-[0.28em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C] mb-4">A Living Digital Poetry Book</p>
+        <h1 class="font-editorial text-[46px] sm:text-[68px] md:text-[78px] font-light leading-[1.03] tracking-[-0.02em] text-[#1F1B18] dark:text-[#F4EFE7]">
+          Magical <span class="italic font-normal text-[#8C3B2B] dark:text-[#D4B67B]">Love</span>
+        </h1>
+        <p class="mt-4 font-poetry italic text-xl sm:text-2xl text-[#6D6152] dark:text-[#A89C90] max-w-xl mx-auto">
+          The Collection of Poems · {{ book_settings.authorName }}
+        </p>
+
+        <div class="flex items-center justify-center gap-4 my-7" aria-hidden="true">
+          <span class="w-16 sm:w-24 h-px bg-gradient-to-l from-[#B49A68] to-transparent"></span>
+          <svg width="30" height="16" viewBox="0 0 26 14" fill="none" class="text-[#8C3B2B]/80 dark:text-[#D4B67B]/85 fleuron-breathe">
+            <path d="M13 1L17.5 7L13 13L8.5 7L13 1Z" stroke="currentColor" stroke-width="0.9" />
+            <circle cx="13" cy="7" r="1.4" fill="currentColor" />
+            <path d="M1 7H6.5M19.5 7H25" stroke="currentColor" stroke-width="0.8" />
+          </svg>
+          <span class="w-16 sm:w-24 h-px bg-gradient-to-r from-[#B49A68] to-transparent"></span>
+        </div>
+
+        <p class="font-verse italic text-[15px] sm:text-[17px] leading-[1.85] text-[#4F473F] dark:text-[#C9BFB3] max-w-xl mx-auto mb-9">
+          {{ book_settings.bookBrief }}
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3.5">
+          <a href="{% url 'vertical-reader' %}" class="btn-luxury inline-flex items-center gap-2 px-8 py-3 rounded-full text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B]">
+            Begin Reading <i data-lucide="arrow-right" class="w-4 h-4"></i>
+          </a>
+          <a href="{% url 'explore' %}" class="btn-luxury inline-flex items-center gap-2 px-7 py-3 rounded-full text-sm border border-[#DFD6C7] dark:border-[#322C27] hover:border-[#B49A68]">
+            Explore Poems
+          </a>
+          <a href="{% url 'daily-verse' %}" class="btn-luxury inline-flex items-center gap-2 px-7 py-3 rounded-full text-sm border border-[#DFD6C7] dark:border-[#322C27] hover:border-[#B49A68]">
+            Daily Verse
+          </a>
+        </div>
+
+        <div class="mt-12 max-w-3xl mx-auto rounded-3xl overflow-hidden border border-[#E5DDD0] dark:border-[#2B2622] shadow-lg">
+          <img src="{% static 'images/hero_poetry_book_1796872834082.jpg' %}" alt="Open poetry book in warm candlelight" class="w-full h-56 sm:h-72 object-cover" loading="eager" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- About the Author Strip -->
+  <section id="about" class="max-w-[920px] mx-auto px-5 sm:px-8 py-14 text-center">
+    <p class="text-[11px] tracking-[0.22em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C] mb-2">From the Author</p>
+    <h2 class="font-editorial text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#F4EFE7] mb-3">{{ book_settings.aboutHeading }}</h2>
+    <p class="font-verse text-[15px] leading-[1.9] text-[#5F554B] dark:text-[#A89C90] max-w-2xl mx-auto mb-6">{{ book_settings.aboutBio|truncatechars:360 }}</p>
+    <a href="{% url 'about' %}" class="text-xs tracking-[0.14em] uppercase text-[#8C3B2B] dark:text-[#D4B67B] hover:underline">Read Full Note →</a>
+  </section>
+
+  <div class="gilded-rule max-w-[1040px] mx-auto" aria-hidden="true"></div>
+
+  <!-- Table of Contents -->
+  <section id="contents" class="max-w-[1160px] mx-auto px-5 sm:px-8 py-16">
+    <div class="flex flex-wrap items-end justify-between gap-4 mb-10">
+      <div>
+        <p class="text-[11px] tracking-[0.22em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C] mb-2">Table of Contents</p>
+        <h2 class="font-editorial text-3xl sm:text-5xl text-[#1F1B18] dark:text-[#F4EFE7]">Published Poems</h2>
+      </div>
+      <a href="{% url 'collections' %}" class="text-xs tracking-[0.14em] uppercase text-[#8C3B2B] dark:text-[#D4B67B] hover:underline">View Collections →</a>
+    </div>
+
+    {% if poems %}
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7">
+        {% for poem in poems %}
+          {% include "components/poem_card.html" with poem=poem %}
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="rounded-3xl border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-12 text-center">
+        <p class="font-editorial text-2xl mb-2">The First Verse Awaits</p>
+        <p class="text-sm text-[#7A6F64]">Once your Firestore records are imported into PostgreSQL, every published poem will appear here automatically.</p>
+      </div>
+    {% endif %}
+  </section>
+</main>
+{% endblock %}

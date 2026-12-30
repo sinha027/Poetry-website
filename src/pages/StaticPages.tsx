@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import { Bookmark, BookOpen, Check, Edit3, Heart, Linkedin, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { estimateReadingTime, formatEditorialDate } from '../lib/utils';
@@ -28,11 +29,17 @@ export function CategoriesPage() {
             (p) => p.category.toLowerCase() === cat.name.toLowerCase()
           );
           return (
-            <button
+            <motion.button
               key={cat.categoryId}
               type="button"
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.45, delay: Math.min(idx * 0.04, 0.24), ease: [0.22, 1, 0.36, 1] }}
+              whileHover={{ y: -3 }}
+              whileTap={{ scale: 0.99 }}
               onClick={() => navigate({ name: 'explore', category: cat.name })}
-              className="text-left border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-7 hover:border-[#8C3B2B] transition-colors cursor-pointer"
+              className="luxe-surface rounded-3xl text-left border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FAF7F2] dark:bg-[#1B1815] p-7 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
             >
               <div className="flex items-center justify-between text-xs text-[#7A6F64] dark:text-[#9C9185] mb-3 tabular-nums">
                 <span>{String(idx + 1).padStart(2, '0')}</span>
@@ -44,7 +51,7 @@ export function CategoriesPage() {
               <p className="text-sm text-[#7A6F64] dark:text-[#9C9185] leading-relaxed">
                 {cat.description}
               </p>
-            </button>
+            </motion.button>
           );
         })}
       </div>
@@ -74,7 +81,12 @@ export function DailyVersePage() {
   if (!dailyPoem) {
     return (
       <main className="max-w-[760px] mx-auto px-6 py-20 text-center">
-        <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-12 book-cover-shadow">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+          className="luxe-frame-glow rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-12 book-cover-shadow"
+        >
           <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">
             Daily Verse
           </p>
@@ -87,11 +99,11 @@ export function DailyVersePage() {
           <button
             type="button"
             onClick={() => navigate({ name: 'home' })}
-            className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+            className="btn-luxury px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
           >
             Return to Cover
           </button>
-        </div>
+        </motion.div>
       </main>
     );
   }
@@ -101,23 +113,28 @@ export function DailyVersePage() {
 
   return (
     <main className="max-w-[860px] mx-auto px-5 sm:px-6 py-14 sm:py-16">
-      <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow">
-        <div className="relative border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+        className="luxe-frame-glow rounded-[30px] overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow"
+      >
+        <div className="relative rounded-[20px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 left-2.5 w-2.5 h-2.5 border-t border-l border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+            className="pointer-events-none absolute top-3 left-3 w-5 h-5 border-t border-l rounded-tl-xl border-[#B49A68]/55 dark:border-[#C9AF7C]/45"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute top-2.5 right-2.5 w-2.5 h-2.5 border-t border-r border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+            className="pointer-events-none absolute top-3 right-3 w-5 h-5 border-t border-r rounded-tr-xl border-[#B49A68]/55 dark:border-[#C9AF7C]/45"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 left-2.5 w-2.5 h-2.5 border-b border-l border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+            className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 border-b border-l rounded-bl-xl border-[#B49A68]/55 dark:border-[#C9AF7C]/45"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute bottom-2.5 right-2.5 w-2.5 h-2.5 border-b border-r border-[#8C3B2B]/45 dark:border-[#C9735B]/45"
+            className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 border-b border-r rounded-br-xl border-[#B49A68]/55 dark:border-[#C9AF7C]/45"
           />
 
           <div className="text-center pb-8 mb-10 border-b border-[#EAE2D6] dark:border-[#26211D]">
@@ -149,11 +166,11 @@ export function DailyVersePage() {
           </div>
 
           <div className="pt-8 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-wrap items-center justify-between gap-4">
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"
                 onClick={() => toggleLike(dailyPoem)}
-                className="px-4 py-2 text-[13px] border border-[#DFD6C7] dark:border-[#2E2924] inline-flex items-center gap-2 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                className="btn-luxury px-4 py-2 text-[13px] rounded-full border border-[#DFD6C7] dark:border-[#2E2924] inline-flex items-center gap-2 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
               >
                 <Heart
                   className={`w-4 h-4 ${
@@ -165,7 +182,7 @@ export function DailyVersePage() {
               <button
                 type="button"
                 onClick={() => toggleBookmark(dailyPoem)}
-                className="px-4 py-2 text-[13px] border border-[#DFD6C7] dark:border-[#2E2924] inline-flex items-center gap-2 hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                className="btn-luxury px-4 py-2 text-[13px] rounded-full border border-[#DFD6C7] dark:border-[#2E2924] inline-flex items-center gap-2 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
               >
                 <Bookmark
                   className={`w-4 h-4 ${
@@ -179,7 +196,7 @@ export function DailyVersePage() {
               <button
                 type="button"
                 onClick={() => openPostcard(dailyPoem)}
-                className="px-4 py-2 text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors inline-flex items-center gap-2 cursor-pointer"
+                className="btn-luxury px-5 py-2 text-[13px] rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors inline-flex items-center gap-2 cursor-pointer"
               >
                 <Share2 className="w-4 h-4" />
                 Postcard
@@ -196,7 +213,7 @@ export function DailyVersePage() {
             </button>
           </div>
         </div>
-      </div>
+      </motion.div>
     </main>
   );
 }
@@ -210,8 +227,13 @@ export function AboutPage() {
 
   return (
     <main className="max-w-[820px] mx-auto px-6 py-16">
-      <div className="border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow">
-        <div className="border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+        className="luxe-frame-glow rounded-[30px] overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow"
+      >
+        <div className="rounded-[20px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
           <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-3">
             About the Author
           </p>
@@ -232,7 +254,7 @@ export function AboutPage() {
             <button
               type="button"
               onClick={() => navigate({ name: 'read' })}
-              className="px-6 py-3 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
+              className="btn-luxury px-7 py-3 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors cursor-pointer"
             >
               Read the Book
             </button>
@@ -240,7 +262,7 @@ export function AboutPage() {
               href={bookSettings.linkedinUrl || 'https://www.linkedin.com'}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 px-5 py-3 text-sm border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors"
+              className="btn-luxury inline-flex items-center gap-2 px-6 py-3 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors"
             >
               <Linkedin className="w-4 h-4 text-[#8C3B2B] dark:text-[#C9735B]" />
               Connect on LinkedIn
@@ -249,7 +271,7 @@ export function AboutPage() {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'studio', tab: 'book' })}
-                className="inline-flex items-center gap-2 px-5 py-3 text-sm border border-[#DFD6C7] dark:border-[#2E2924] text-[#8C3B2B] dark:text-[#C9735B] hover:border-[#8C3B2B] dark:hover:border-[#C9735B] transition-colors cursor-pointer"
+                className="btn-luxury inline-flex items-center gap-2 px-6 py-3 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#8C3B2B] dark:text-[#C9735B] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
               >
                 <Edit3 className="w-4 h-4" />
                 Edit About
@@ -257,7 +279,7 @@ export function AboutPage() {
             )}
           </div>
         </div>
-      </div>
+      </motion.div>
     </main>
   );
 }
@@ -301,7 +323,11 @@ export function ContactPage() {
       </p>
 
       {sent ? (
-        <div className="border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/60 dark:bg-[#221E1A] p-10 text-center">
+        <motion.div
+          initial={{ opacity: 0, scale: 0.97 }}
+          animate={{ opacity: 1, scale: 1 }}
+          className="luxe-surface rounded-3xl book-cover-shadow border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/60 dark:bg-[#221E1A] p-10 text-center"
+        >
           <Check className="w-6 h-6 text-[#8C3B2B] dark:text-[#C9735B] mx-auto mb-3" />
           <h2 className="font-editorial text-2xl mb-2">Message received</h2>
           <p className="text-sm text-[#7A6F64] dark:text-[#9C9185] mb-6">
@@ -310,11 +336,11 @@ export function ContactPage() {
           <button
             type="button"
             onClick={() => setSent(false)}
-            className="px-5 py-2 text-sm border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+            className="btn-luxury px-6 py-2.5 text-sm rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] cursor-pointer"
           >
             Send Another Message
           </button>
-        </div>
+        </motion.div>
       ) : (
         <form onSubmit={handleSubmit} className="space-y-5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
@@ -329,7 +355,7 @@ export function ContactPage() {
                 maxLength={120}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                className="w-full px-4 py-3 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
               />
             </div>
             <div>
@@ -342,7 +368,7 @@ export function ContactPage() {
                 maxLength={254}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+                className="w-full px-4 py-3 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
               />
             </div>
           </div>
@@ -358,7 +384,7 @@ export function ContactPage() {
               maxLength={160}
               value={subject}
               onChange={(e) => setSubject(e.target.value)}
-              className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-3 text-sm rounded-xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             />
           </div>
 
@@ -373,14 +399,14 @@ export function ContactPage() {
               rows={6}
               value={message}
               onChange={(e) => setMessage(e.target.value)}
-              className="w-full px-4 py-3 text-sm bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#8C3B2B]"
+              className="w-full px-4 py-3 text-sm rounded-2xl bg-[#FAF7F2] dark:bg-[#1B1815] border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
             />
           </div>
 
           <button
             type="submit"
             disabled={sending}
-            className="px-7 py-3 text-sm font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:opacity-90 disabled:opacity-50 cursor-pointer"
+            className="btn-luxury px-8 py-3 text-sm rounded-full font-medium bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 cursor-pointer"
           >
             {sending ? 'Sending...' : 'Send Message'}
           </button>

@@ -1,0 +1,43 @@
+{% extends "base/base.html" %}
+{% load editorial_tags %}
+{% block title %}Daily Verse — Magical Love{% endblock %}
+{% block content %}
+<main class="max-w-[860px] mx-auto px-5 sm:px-6 py-14 sm:py-16 animate-page-reveal">
+  {% if poem %}
+    <div data-track-poem-id="{{ poem.poem_id }}" class="luxe-frame-glow rounded-[30px] overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow">
+      <div class="relative rounded-[20px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
+        <div class="text-center pb-8 mb-10 border-b border-[#EAE2D6] dark:border-[#26211D]">
+          <p class="text-[11px] tracking-[0.22em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-3">Daily Verse · {{ today|date:"F j, Y" }}</p>
+          <h1 class="font-editorial text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#F4EFE7] mb-4">{{ poem.title }}</h1>
+          <div class="text-[12px] text-[#7A6F64]">{{ poem.author_pen_name }} · {{ poem.category }} · {{ poem.content|reading_time }}</div>
+        </div>
+        <div class="w-fit max-w-full mx-auto mb-12">
+          <div class="font-verse poem-stanzas text-[clamp(1.0625rem,2.1vw,1.25rem)] leading-[2.02] text-[#2F2A25] dark:text-[#E5DED4]">{{ poem.content }}</div>
+        </div>
+        <div class="pt-8 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-wrap items-center justify-between gap-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <button type="button" data-action="like" data-poem-id="{{ poem.poem_id }}" class="btn-luxury px-4 py-2 text-[13px] rounded-full border border-[#DFD6C7] inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="heart" class="w-4 h-4 {% if poem.poem_id|in_set:liked_ids %}fill-current text-[#8C3B2B]{% endif %}"></i>
+              <span data-count class="tabular-nums">{{ poem.like_count }}</span>
+            </button>
+            <button type="button" data-action="bookmark" data-poem-id="{{ poem.poem_id }}" class="btn-luxury px-4 py-2 text-[13px] rounded-full border border-[#DFD6C7] inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="bookmark" class="w-4 h-4 {% if poem.poem_id|in_set:bookmarked_ids %}fill-current text-[#8C3B2B]{% endif %}"></i> Bookmark
+            </button>
+            <button type="button" data-action="postcard" data-poem-json="{{ poem.postcard_json }}" class="btn-luxury px-5 py-2 text-[13px] rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] inline-flex items-center gap-2 cursor-pointer">
+              <i data-lucide="share-2" class="w-4 h-4"></i> Postcard
+            </button>
+          </div>
+          <a href="{% url 'vertical-reader-slug' poem.slug %}" class="text-[11px] uppercase tracking-[0.16em] text-[#8C3B2B] hover:underline">Continue in Vertical Reader →</a>
+        </div>
+      </div>
+    </div>
+  {% else %}
+    <div class="rounded-[28px] border border-[#DFD6C7] bg-[#FCF9F4] dark:bg-[#1B1815] p-12 text-center book-cover-shadow">
+      <p class="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] mb-2">Daily Verse</p>
+      <h1 class="font-editorial text-3xl mb-3">The First Verse Awaits</h1>
+      <p class="text-sm text-[#7A6F64] mb-7">New original poems will appear here as soon as they are published.</p>
+      <a href="{% url 'home' %}" class="btn-luxury px-6 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2]">Return to Cover</a>
+    </div>
+  {% endif %}
+</main>
+{% endblock %}

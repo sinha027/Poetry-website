@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { motion } from 'motion/react';
 import {
   Bell,
   Bookmark,
@@ -114,7 +115,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
         <button
           type="button"
           onClick={() => navigate({ name: 'auth', mode: 'login' })}
-          className="px-6 py-3 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+          className="btn-luxury px-7 py-3 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
         >
           Sign In
         </button>
@@ -171,7 +172,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
           <button
             type="button"
             onClick={() => navigate({ name: 'studio', tab: 'overview' })}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] self-start md:self-auto cursor-pointer"
+            className="btn-luxury inline-flex items-center gap-2 px-5 py-2.5 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] self-start md:self-auto cursor-pointer"
           >
             <Feather className="w-3.5 h-3.5 text-[#8C3B2B] dark:text-[#C9735B]" />
             Open Author Studio
@@ -180,7 +181,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
           <button
             type="button"
             onClick={() => navigate({ name: 'read' })}
-            className="inline-flex items-center gap-2 px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] self-start md:self-auto cursor-pointer"
+            className="btn-luxury inline-flex items-center gap-2 px-5 py-2.5 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] self-start md:self-auto cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5 text-[#8C3B2B] dark:text-[#C9735B]" />
             Read the Poetry Book
@@ -197,10 +198,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                 key={item.id}
                 type="button"
                 onClick={() => setTab(item.id)}
-                className={`flex items-center gap-3 px-4 py-2.5 text-sm whitespace-nowrap shrink-0 text-left border transition-colors cursor-pointer ${
+                className={`flex items-center gap-3 px-4 py-2.5 text-sm rounded-full whitespace-nowrap shrink-0 text-left border transition-all duration-200 cursor-pointer ${
                   tab === item.id
-                    ? 'bg-[#F2ECE1] dark:bg-[#24201C] border-[#8C3B2B] text-[#1F1B18] dark:text-[#EFEAE2] font-medium'
-                    : 'border-transparent text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
+                    ? 'bg-[#F2ECE1] dark:bg-[#24201C] border-[#B49A68] dark:border-[#C9AF7C] text-[#1F1B18] dark:text-[#EFEAE2] font-medium shadow-sm'
+                    : 'border-transparent text-[#7A6F64] dark:text-[#9C9185] hover:bg-[#F2ECE1]/45 dark:hover:bg-[#221E1A]/45 hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
                 }`}
               >
                 {item.icon}
@@ -219,14 +220,14 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   Saved Poems ({savedPoems.length})
                 </h2>
                 {savedPoems.length === 0 ? (
-                  <div className="border border-[#E5DDD0] dark:border-[#2B2622] p-8 text-center">
+                  <div className="luxe-surface rounded-3xl border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] p-8 text-center">
                     <p className="text-sm text-[#7A6F64] dark:text-[#9C9185] mb-4">
                       You have not bookmarked any poems yet.
                     </p>
                     <button
                       type="button"
                       onClick={() => navigate({ name: 'explore' })}
-                      className="px-5 py-2 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                      className="btn-luxury px-6 py-2.5 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                     >
                       Explore Library
                     </button>
@@ -251,11 +252,12 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                 ) : (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                     {followedAuthors.map((a) => (
-                      <button
+                      <motion.button
                         key={a.uid}
                         type="button"
+                        whileHover={{ y: -2 }}
                         onClick={() => navigate({ name: 'author', username: a.username })}
-                        className="flex items-center gap-4 p-4 border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] text-left cursor-pointer"
+                        className="luxe-surface rounded-2xl flex items-center gap-4 p-4 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] hover:border-[#B49A68] text-left cursor-pointer"
                       >
                         <AuthorAvatar src={a.profileImage} name={a.penName} size="md" />
                         <div className="min-w-0">
@@ -264,7 +266,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                             @{a.username}
                           </p>
                         </div>
-                      </button>
+                      </motion.button>
                     ))}
                   </div>
                 )}
@@ -304,7 +306,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   <button
                     type="button"
                     onClick={() => navigate({ name: 'read', slug: historyPoems[0].poem.slug })}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
+                    className="btn-luxury inline-flex items-center gap-2 px-5 py-2 text-xs rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
                   >
                     <BookOpen className="w-3.5 h-3.5" />
                     Continue Reading
@@ -367,11 +369,12 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                 <h2 className="font-editorial text-2xl mb-5">Recommended Poets</h2>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
                   {recommendedAuthors.map((a) => (
-                    <button
+                    <motion.button
                       key={a.uid}
                       type="button"
+                      whileHover={{ y: -2 }}
                       onClick={() => navigate({ name: 'author', username: a.username })}
-                      className="flex items-center gap-4 p-5 border border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#8C3B2B] text-left cursor-pointer"
+                      className="luxe-surface rounded-2xl flex items-center gap-4 p-5 border border-[#E5DDD0] dark:border-[#2B2622] bg-[#FCF9F4] dark:bg-[#1B1815] hover:border-[#B49A68] text-left cursor-pointer"
                     >
                       <AuthorAvatar src={a.profileImage} name={a.penName} size="md" />
                       <div className="min-w-0">
@@ -380,7 +383,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                           {a.genres.join(' · ')}
                         </p>
                       </div>
-                    </button>
+                    </motion.button>
                   ))}
                 </div>
               </div>
@@ -402,10 +405,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                     {notifications.map((n) => (
                       <div
                         key={n.notificationId}
-                        className={`p-4 border flex items-center justify-between gap-4 ${
+                        className={`p-4 rounded-2xl border flex items-center justify-between gap-4 transition-all ${
                           n.isRead
                             ? 'border-[#E5DDD0] dark:border-[#2B2622] opacity-75'
-                            : 'border-[#8C3B2B] bg-[#F2ECE1]/40 dark:bg-[#24201C]'
+                            : 'border-[#B49A68] dark:border-[#C9AF7C] bg-[#F2ECE1]/45 dark:bg-[#24201C] shadow-sm'
                         }`}
                       >
                         <div>
@@ -456,7 +459,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   maxLength={100}
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
-                  className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
               </div>
               <div>
@@ -469,7 +472,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   maxLength={40}
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
               </div>
               <div>
@@ -481,7 +484,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   maxLength={1000}
                   value={profileImage}
                   onChange={(e) => setProfileImage(e.target.value)}
-                  className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
               </div>
               <div>
@@ -493,7 +496,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   maxLength={500}
                   value={bio}
                   onChange={(e) => setBio(e.target.value)}
-                  className="w-full px-4 py-2.5 text-sm bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
+                  className="w-full px-4 py-2.5 text-sm rounded-2xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622]"
                 />
               </div>
               <div>
@@ -514,10 +517,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                               : [...prev, cat.name]
                           )
                         }
-                        className={`px-3 py-1.5 text-xs border cursor-pointer ${
+                        className={`btn-luxury px-4 py-1.5 text-xs rounded-full border transition-colors cursor-pointer ${
                           active
                             ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                            : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64]'
+                            : 'border-[#E5DDD0] dark:border-[#2B2622] text-[#7A6F64] hover:border-[#B49A68]'
                         }`}
                       >
                         {cat.name}
@@ -539,7 +542,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
               <button
                 type="submit"
                 disabled={savingProfile}
-                className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] disabled:opacity-50 cursor-pointer"
+                className="btn-luxury px-7 py-2.5 text-sm rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] disabled:opacity-50 cursor-pointer"
               >
                 {savingProfile ? 'Saving...' : 'Save Reader Profile'}
               </button>
@@ -561,10 +564,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                         key={mode}
                         type="button"
                         onClick={() => updatePrefs({ theme: mode })}
-                        className={`px-4 py-2 text-xs border cursor-pointer ${
+                        className={`btn-luxury px-5 py-2 text-xs rounded-full border transition-colors cursor-pointer ${
                           prefs.theme === mode
                             ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                            : 'border-[#E5DDD0] dark:border-[#2B2622]'
+                            : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68]'
                         }`}
                       >
                         {mode === 'light' ? 'Daylight Paper' : 'Evening Reading'}
@@ -583,10 +586,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                         key={sz}
                         type="button"
                         onClick={() => updatePrefs({ fontSize: sz })}
-                        className={`px-4 py-2 text-xs border uppercase cursor-pointer ${
+                        className={`btn-luxury px-4 py-2 text-xs rounded-full border uppercase transition-colors cursor-pointer ${
                           prefs.fontSize === sz
                             ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                            : 'border-[#E5DDD0] dark:border-[#2B2622]'
+                            : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68]'
                         }`}
                       >
                         {sz}
@@ -611,10 +614,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                         key={f.id}
                         type="button"
                         onClick={() => updatePrefs({ fontFamily: f.id })}
-                        className={`px-4 py-2 text-xs border cursor-pointer ${
+                        className={`btn-luxury px-4 py-2 text-xs rounded-full border transition-colors cursor-pointer ${
                           prefs.fontFamily === f.id
                             ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                            : 'border-[#E5DDD0] dark:border-[#2B2622]'
+                            : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68]'
                         }`}
                       >
                         {f.label}
@@ -633,10 +636,10 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                         key={sp}
                         type="button"
                         onClick={() => updatePrefs({ lineSpacing: sp })}
-                        className={`px-4 py-2 text-xs border capitalize cursor-pointer ${
+                        className={`btn-luxury px-4 py-2 text-xs rounded-full border capitalize transition-colors cursor-pointer ${
                           prefs.lineSpacing === sp
                             ? 'bg-[#1F1B18] text-[#FAF7F2] border-[#1F1B18] dark:bg-[#EFEAE2] dark:text-[#161412]'
-                            : 'border-[#E5DDD0] dark:border-[#2B2622]'
+                            : 'border-[#E5DDD0] dark:border-[#2B2622] hover:border-[#B49A68]'
                         }`}
                       >
                         {sp}
@@ -667,7 +670,7 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                   <button
                     type="button"
                     onClick={() => setConfirmDelete(true)}
-                    className="px-4 py-2 text-xs border border-red-700/50 text-red-700 dark:text-red-400 cursor-pointer"
+                    className="btn-luxury px-5 py-2 text-xs rounded-full border border-red-700/50 text-red-700 dark:text-red-400 hover:bg-red-700/10 cursor-pointer"
                   >
                     Delete Account
                   </button>
@@ -685,14 +688,14 @@ export function ReaderDashboardPage({ initialTab = 'library' }: { initialTab?: s
                           );
                         }
                       }}
-                      className="px-4 py-2 text-xs bg-red-700 text-white cursor-pointer"
+                      className="btn-luxury px-5 py-2 text-xs rounded-full bg-red-700 text-white cursor-pointer"
                     >
                       Confirm Permanent Deletion
                     </button>
                     <button
                       type="button"
                       onClick={() => setConfirmDelete(false)}
-                      className="px-4 py-2 text-xs border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
+                      className="btn-luxury px-5 py-2 text-xs rounded-full border border-[#E5DDD0] dark:border-[#2B2622] cursor-pointer"
                     >
                       Cancel
                     </button>

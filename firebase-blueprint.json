@@ -271,6 +271,59 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["authorName", "aboutHeading", "aboutBio", "bookBrief", "linkedinUrl", "updatedAt"]
+    },
+    "AnalyticsVisitor": {
+      "title": "AnalyticsVisitor",
+      "description": "Privacy-conscious anonymous visitor session aggregate using an opaque browser identifier (no PII).",
+      "type": "object",
+      "properties": {
+        "visitorId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visitCount": { "type": "integer" },
+        "totalReadSeconds": { "type": "integer" },
+        "isAuthenticatedReader": { "type": "boolean" },
+        "lastPoemId": { "type": "string", "maxLength": 128 },
+        "firstSeenAt": { "type": "string", "format": "date-time" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["visitorId", "visitCount", "totalReadSeconds", "isAuthenticatedReader", "firstSeenAt", "lastSeenAt", "createdAt", "updatedAt"]
+    },
+    "AnalyticsPoemView": {
+      "title": "AnalyticsPoemView",
+      "description": "Per-visitor, per-poem view count, reading engagement time, and returning-reader tracking.",
+      "type": "object",
+      "properties": {
+        "viewKey": { "type": "string", "minLength": 10, "maxLength": 196, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "visitorId": { "type": "string", "minLength": 8, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "poemId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewCount": { "type": "integer" },
+        "readSeconds": { "type": "integer" },
+        "isReturningVisitor": { "type": "boolean" },
+        "returnVisits": { "type": "integer" },
+        "isSharedArrival": { "type": "boolean" },
+        "lastViewedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewKey", "visitorId", "poemId", "viewCount", "readSeconds", "isReturningVisitor", "returnVisits", "isSharedArrival", "lastViewedAt", "createdAt", "updatedAt"]
+    },
+    "AnalyticsDaily": {
+      "title": "AnalyticsDaily",
+      "description": "Daily aggregate website traffic, poem reads, reading time, shares, and returning visits.",
+      "type": "object",
+      "properties": {
+        "dayKey": { "type": "string", "minLength": 10, "maxLength": 10, "pattern": "^20[0-9]{2}-[0-1][0-9]-[0-3][0-9]$" },
+        "siteVisits": { "type": "integer" },
+        "poemViews": { "type": "integer" },
+        "readSeconds": { "type": "integer" },
+        "shareCount": { "type": "integer" },
+        "uniqueSessions": { "type": "integer" },
+        "returningVisits": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["dayKey", "siteVisits", "poemViews", "readSeconds", "shareCount", "uniqueSessions", "returningVisits", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -290,6 +343,9 @@
     "/newsletterSubscribers/{subscriberId}": { "schema": { "$ref": "#/entities/NewsletterSubscriber" }, "description": "Newsletter mailing list (admin read only)." },
     "/contactMessages/{messageId}": { "schema": { "$ref": "#/entities/ContactMessage" }, "description": "Editorial contact messages (admin read only)." },
     "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminRecord" }, "description": "Authorized platform administrators." },
-    "/siteSettings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Editable book settings (About Me, Book Note, LinkedIn URL)." }
+    "/siteSettings/{settingId}": { "schema": { "$ref": "#/entities/SiteSettings" }, "description": "Editable book settings (About Me, Book Note, LinkedIn URL)." },
+    "/analyticsVisitors/{visitorId}": { "schema": { "$ref": "#/entities/AnalyticsVisitor" }, "description": "Privacy-conscious anonymous visitor metrics (admin read only)." },
+    "/analyticsPoemViews/{viewKey}": { "schema": { "$ref": "#/entities/AnalyticsPoemView" }, "description": "Per-visitor, per-poem views and reading engagement time (admin read only)." },
+    "/analyticsDaily/{dayKey}": { "schema": { "$ref": "#/entities/AnalyticsDaily" }, "description": "Daily website traffic and reading engagement rollups (admin read only)." }
   }
 }

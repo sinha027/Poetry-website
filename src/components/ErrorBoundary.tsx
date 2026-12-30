@@ -29,7 +29,7 @@ export class ErrorBoundary extends React.Component<
     if (this.state.hasError) {
       return (
         <div className="min-h-screen bg-[#FAF7F2] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2] flex items-center justify-center p-6">
-          <div className="max-w-lg w-full border border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/60 dark:bg-[#221E1A] p-10 text-center">
+          <div className="max-w-lg w-full rounded-3xl border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#221E1A] book-cover-shadow p-10 text-center">
             <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-3">
               Magical Love
             </p>
@@ -40,7 +40,7 @@ export class ErrorBoundary extends React.Component<
             <button
               type="button"
               onClick={() => window.location.reload()}
-              className="px-6 py-2.5 text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:opacity-90 transition-opacity"
+              className="btn-luxury px-7 py-2.5 rounded-full text-sm bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer"
             >
               Return to Library
             </button>

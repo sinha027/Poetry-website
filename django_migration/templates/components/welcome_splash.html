@@ -1,0 +1,39 @@
+<div id="sv-welcome-splash" class="fixed inset-0 z-50 bg-[#FAF7F2] dark:bg-[#161412] paper-grain flex flex-col items-center justify-center px-6 text-center transition-opacity duration-500">
+  <svg width="220" height="200" viewBox="0 0 220 200" fill="none" role="img" aria-label="Animated lovebird greeting" class="w-44 h-40 sm:w-52 sm:h-48 overflow-visible mb-2">
+    <defs>
+      <radialGradient id="svBirdBody" cx="42%" cy="32%" r="72%">
+        <stop offset="0%" stop-color="#E68163" />
+        <stop offset="52%" stop-color="#C85B40" />
+        <stop offset="100%" stop-color="#9A3B27" />
+      </radialGradient>
+      <linearGradient id="svBirdBelly" x1="50%" y1="0%" x2="50%" y2="100%">
+        <stop offset="0%" stop-color="#FFFBF4" />
+        <stop offset="72%" stop-color="#FCECD7" />
+        <stop offset="100%" stop-color="#F0D4B4" />
+      </linearGradient>
+    </defs>
+    <ellipse cx="110" cy="184" rx="40" ry="5.5" fill="#2A1D16" opacity="0.14" />
+    <path d="M92 162L84 180M92 162L92 182M92 162L100 180M128 162L120 180M128 162L128 182M128 162L136 180" stroke="#B87A24" stroke-width="4.5" stroke-linecap="round" />
+    <g class="animate-bird-bob">
+      <g class="animate-wing-l"><path d="M62 110C44 92 22 93 17 107C15 115 24 121 21 127C20 134 31 138 38 134C40 140 53 139 65 131Z" fill="#C85B40" stroke="#3D1C14" stroke-width="3" /></g>
+      <g class="animate-wing-r"><path d="M158 110C176 92 198 93 203 107C205 115 196 121 199 127C200 134 189 138 182 134C180 140 167 139 155 131Z" fill="#C85B40" stroke="#3D1C14" stroke-width="3" /></g>
+      <path d="M110 50C104 38 92 36 93 26C94 18 105 20 110 31C115 20 126 18 127 26C128 36 116 38 110 50Z" fill="#DC7558" stroke="#3D1C14" stroke-width="3" />
+      <path d="M110 46C146 46 170 76 170 114C170 149 144 169 110 169C76 169 50 149 50 114C50 76 74 46 110 46Z" fill="url(#svBirdBody)" stroke="#3D1C14" stroke-width="3.2" />
+      <ellipse cx="110" cy="141" rx="39" ry="25" fill="url(#svBirdBelly)" />
+      <circle cx="91" cy="96" r="6" fill="#2A1D16" /><circle cx="93" cy="94" r="2" fill="#FFF" />
+      <circle cx="129" cy="96" r="6" fill="#2A1D16" /><circle cx="131" cy="94" r="2" fill="#FFF" />
+      <path d="M102 106L110 122L118 106Z" fill="#E9A534" stroke="#3D1C14" stroke-width="2.2" stroke-linejoin="round" />
+    </g>
+  </svg>
+  <p class="text-[11px] tracking-[0.26em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C] mb-2">Welcome to</p>
+  <h2 class="font-editorial italic text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#F4EFE7]">Magical Love</h2>
+  <p class="mt-3 font-verse italic text-sm text-[#7A6F64] dark:text-[#9C9185]">A universe of feelings, a million ways to express.</p>
+  <div class="mt-7 flex items-center gap-3">
+    <button id="sv-splash-sound" type="button" class="btn-luxury inline-flex items-center gap-2 px-5 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#322C27] cursor-pointer">
+      <i data-lucide="volume-2" class="w-3.5 h-3.5 text-[#8C3B2B]"></i> Play Greeting
+    </button>
+    <button id="sv-splash-skip" type="button" class="btn-luxury px-5 py-2 rounded-full text-xs bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer">
+      Enter Book
+    </button>
+  </div>
+</div>
