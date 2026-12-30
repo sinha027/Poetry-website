@@ -12,7 +12,7 @@ export function Footer() {
   return (
     <footer
       id="book-note"
-      className="relative border-t border-[#DFD6C7] dark:border-[#2B2622] px-5 sm:px-8 py-20 sm:py-28 pb-24 md:pb-20 bg-[#F5EFE5]/65 dark:bg-[#12100E] paper-grain"
+      className="relative border-t border-[#DFD6C7] dark:border-[#2B2622] px-4 sm:px-8 pt-14 sm:pt-24 pb-[calc(5.25rem+env(safe-area-inset-bottom))] md:pb-20 bg-[#F5EFE5]/65 dark:bg-[#12100E] paper-grain"
     >
       <div className="max-w-[1040px] mx-auto">
         <div className="max-w-xl mx-auto text-center">
@@ -74,7 +74,7 @@ export function Footer() {
 
         <div className="gilded-rule mt-14 mb-7" aria-hidden="true" />
 
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-[#7D7165] dark:text-[#968A7E]">
+        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 text-[12px] text-center sm:text-left text-[#7D7165] dark:text-[#968A7E]">
           <span className="tracking-[0.02em]">
             © {new Date().getFullYear()} Magical Love — {bookSettings.authorName}
           </span>

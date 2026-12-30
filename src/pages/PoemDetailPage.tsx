@@ -168,9 +168,9 @@ export function PoemDetailPage({ slug }: { slug: string }) {
 
   return (
     <main className="paper-grain">
-      <div className="max-w-[1160px] mx-auto px-5 sm:px-6 py-10 sm:py-12">
+      <div className="max-w-[1160px] mx-auto px-3.5 sm:px-6 py-7 sm:py-12">
         {/* Top Navigation Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-4 mb-8">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-6 sm:mb-8">
           <button
             type="button"
             onClick={() => navigate({ name: 'explore' })}
@@ -195,9 +195,9 @@ export function PoemDetailPage({ slug }: { slug: string }) {
           initial={{ opacity: 0, y: 18, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3 sm:p-4 book-cover-shadow luxe-frame-glow"
+          className="rounded-[24px] sm:rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-2.5 sm:p-4 book-cover-shadow luxe-frame-glow"
         >
-          <article className="relative rounded-[20px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/26 px-6 sm:px-10 py-12 sm:py-16 overflow-hidden">
+          <article className="relative rounded-[16px] sm:rounded-[20px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/26 px-4 sm:px-10 py-9 sm:py-16 overflow-hidden">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
@@ -293,7 +293,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.65, delay: 0.14, ease: [0.22, 1, 0.36, 1] }}
-                  className="w-fit max-w-full mx-auto py-2"
+                  className="w-full sm:w-fit max-w-full mx-auto py-2"
                 >
                   <div
                     className={`${fontFamilyClass} poem-stanzas ${fontSizeClass} ${lineSpacingClass} text-[#2F2A25] dark:text-[#E5DED4]`}
@@ -346,13 +346,13 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                 </div>
 
                 {/* Engagement Bar */}
-                <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-                  <div className="flex flex-wrap items-center gap-2.5">
+                <div className="mt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-4">
+                  <div className="grid grid-cols-2 sm:flex sm:flex-wrap sm:items-center gap-2 sm:gap-2.5">
                     <motion.button
                       type="button"
                       whileTap={{ scale: 0.92 }}
                       onClick={() => toggleLike(poem)}
-                      className={`btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
+                      className={`btn-luxury inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
                         isLiked
                           ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
                           : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
@@ -373,7 +373,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => toggleBookmark(poem)}
-                      className={`btn-luxury inline-flex items-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
+                      className={`btn-luxury inline-flex items-center justify-center gap-2 px-4 py-2 rounded-full text-[13px] border cursor-pointer ${
                         isBookmarked
                           ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
                           : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C]'
@@ -386,18 +386,18 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     <button
                       type="button"
                       onClick={() => openPostcard(poem)}
-                      className="btn-luxury inline-flex items-center gap-2 px-6 py-2 rounded-full text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
+                      className="col-span-2 sm:col-span-1 btn-luxury inline-flex items-center justify-center gap-2 px-6 py-2.5 sm:py-2 rounded-full text-[13px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
                     >
                       <Share2 className="w-4 h-4" />
                       Share Postcard
                     </button>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="grid grid-cols-2 sm:flex sm:items-center gap-2">
                     <button
                       type="button"
                       onClick={handleCopyUrl}
-                      className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
+                      className="btn-luxury inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
                     >
                       <Link2 className="w-3.5 h-3.5" />
                       Copy Link
@@ -411,7 +411,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                           label: poem.title,
                         })
                       }
-                      className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
+                      className="btn-luxury inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-full text-[12px] border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] cursor-pointer"
                     >
                       <Flag className="w-3.5 h-3.5" />
                       Report
@@ -433,10 +433,10 @@ export function PoemDetailPage({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'poem', slug: prevPoem.slug })}
-                className="inline-flex items-center gap-2 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-w-0 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4 shrink-0" />
-                <span className="truncate max-w-[200px] sm:max-w-xs">{prevPoem.title}</span>
+                <span className="truncate max-w-[130px] sm:max-w-xs">{prevPoem.title}</span>
               </button>
             ) : (
               <span />
@@ -446,9 +446,9 @@ export function PoemDetailPage({ slug }: { slug: string }) {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'poem', slug: nextPoem.slug })}
-                className="inline-flex items-center gap-2 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-2 min-w-0 text-[#7A6F64] dark:text-[#9C9185] hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer"
               >
-                <span className="truncate max-w-[200px] sm:max-w-xs">{nextPoem.title}</span>
+                <span className="truncate max-w-[130px] sm:max-w-xs">{nextPoem.title}</span>
                 <ArrowRight className="w-4 h-4 shrink-0" />
               </button>
             )}

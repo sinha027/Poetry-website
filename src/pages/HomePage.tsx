@@ -274,15 +274,15 @@ export function HomePage() {
   return (
     <main className="paper-grain">
       {/* PAGE 1: FRONT COVER (BOOKPLATE) */}
-      <section id="cover" className="relative max-w-[1000px] mx-auto px-5 sm:px-6 pt-10 pb-18 sm:pt-14 sm:pb-24">
+      <section id="cover" className="relative max-w-[1000px] mx-auto px-3.5 sm:px-6 pt-5 pb-12 sm:pt-14 sm:pb-24">
         <motion.div
           initial={{ opacity: 0, y: 20, scale: 0.985 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           whileHover={{ y: -2 }}
           transition={{ duration: 0.72, ease: BOOK_EASE }}
-          className="relative rounded-[32px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3.5 sm:p-5 book-cover-shadow luxe-frame-glow"
+          className="relative rounded-[24px] sm:rounded-[32px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-2.5 sm:p-5 book-cover-shadow luxe-frame-glow"
         >
-          <div className="relative rounded-[20px] border border-[#B49A68]/40 dark:border-[#C9AF7C]/28 px-6 sm:px-14 py-12 sm:py-16 min-h-[min(78svh,660px)] flex flex-col justify-between overflow-hidden">
+          <div className="relative rounded-[16px] sm:rounded-[20px] border border-[#B49A68]/40 dark:border-[#C9AF7C]/28 px-4 sm:px-14 py-9 sm:py-16 min-h-[min(68svh,640px)] sm:min-h-[min(78svh,660px)] flex flex-col justify-between overflow-hidden">
             {/* Soft radial gallery highlight inside the cover plate */}
             <div
               aria-hidden="true"
@@ -295,15 +295,15 @@ export function HomePage() {
             <CornerBrackets />
 
             {/* Clean Book Top Breathing Space */}
-            <div className="h-4" aria-hidden="true" />
+            <div className="h-2 sm:h-4" aria-hidden="true" />
 
             {/* Center Title & Epigraph */}
-            <div className="relative z-10 py-10 sm:py-14 text-center max-w-2xl mx-auto">
+            <div className="relative z-10 py-8 sm:py-14 text-center max-w-2xl mx-auto px-1">
               <motion.h1
                 initial={{ opacity: 0, y: 14, letterSpacing: '0.01em' }}
                 animate={{ opacity: 1, y: 0, letterSpacing: '-0.025em' }}
                 transition={{ duration: 0.85, delay: 0.1, ease: BOOK_EASE }}
-                className="font-editorial italic font-normal text-[clamp(3.6rem,10vw,7.2rem)] leading-[0.92] tracking-[-0.025em] text-[#1F1B18] dark:text-[#F4EFE7]"
+                className="font-editorial italic font-normal text-[clamp(2.85rem,12vw,7.2rem)] leading-[0.94] tracking-[-0.025em] text-[#1F1B18] dark:text-[#F4EFE7]"
               >
                 Magical Love
               </motion.h1>
@@ -314,7 +314,7 @@ export function HomePage() {
                 initial={{ opacity: 0, y: 10 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.75, delay: 0.38, ease: BOOK_EASE }}
-                className="font-verse italic text-[clamp(1.0625rem,2.2vw,1.35rem)] leading-[1.7] text-[#4F473F] dark:text-[#CFC4B6] max-w-lg mx-auto"
+                className="font-verse italic text-[clamp(1rem,2.4vw,1.35rem)] leading-[1.68] text-[#4F473F] dark:text-[#CFC4B6] max-w-md sm:max-w-lg mx-auto"
               >
                 “A universe of feelings, a million ways to express.”
               </motion.p>
@@ -325,9 +325,9 @@ export function HomePage() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.65, delay: 0.52, ease: BOOK_EASE }}
-              className="relative z-10 pt-7 border-t border-[#EAE2D6] dark:border-[#26211D] grid grid-cols-1 sm:grid-cols-3 items-center gap-5"
+              className="relative z-10 pt-6 sm:pt-7 border-t border-[#EAE2D6] dark:border-[#26211D] grid grid-cols-1 sm:grid-cols-3 items-center gap-4 sm:gap-5"
             >
-              <div className="flex items-center justify-center sm:justify-start gap-2.5 text-[12px] text-[#7A6F64] dark:text-[#9C9185] tabular-nums">
+              <div className="order-2 sm:order-1 flex items-center justify-center sm:justify-start gap-2.5 text-[12px] text-[#7A6F64] dark:text-[#9C9185] tabular-nums">
                 <span>
                   {orderedBookPoems.length === 0
                     ? 'First Edition'
@@ -343,20 +343,20 @@ export function HomePage() {
                 </button>
               </div>
 
-              <div className="flex justify-center">
+              <div className="order-1 sm:order-2 flex justify-center">
                 <motion.button
                   type="button"
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => scrollToSection('poems')}
-                  className="btn-luxury px-9 py-3.5 rounded-full text-[12px] uppercase tracking-[0.14em] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] inline-flex items-center gap-2.5 cursor-pointer"
+                  className="btn-luxury w-full sm:w-auto justify-center px-8 sm:px-9 py-3 sm:py-3.5 rounded-full text-[12px] uppercase tracking-[0.14em] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] inline-flex items-center gap-2.5 cursor-pointer whitespace-nowrap"
                 >
                   Begin Reading
                   <ArrowRight className="w-3.5 h-3.5" />
                 </motion.button>
               </div>
 
-              <div className="flex justify-center sm:justify-end">
+              <div className="order-3 flex justify-center sm:justify-end">
                 <div
                   role="group"
                   aria-label="Reading light mode"
@@ -366,7 +366,7 @@ export function HomePage() {
                     type="button"
                     onClick={() => updatePrefs({ theme: 'light' })}
                     aria-pressed={prefs.theme === 'light'}
-                    className={`px-3.5 py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
+                    className={`px-3.5 py-1.5 sm:py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       prefs.theme === 'light'
                         ? 'bg-[#FCF9F4] text-[#1F1B18] shadow-[0_2px_6px_rgba(31,27,24,0.08)]'
                         : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
@@ -379,7 +379,7 @@ export function HomePage() {
                     type="button"
                     onClick={() => updatePrefs({ theme: 'dark' })}
                     aria-pressed={prefs.theme === 'dark'}
-                    className={`px-3.5 py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer ${
+                    className={`px-3.5 py-1.5 sm:py-1 rounded-full inline-flex items-center gap-1.5 transition-all duration-200 cursor-pointer whitespace-nowrap ${
                       prefs.theme === 'dark'
                         ? 'bg-[#161412] text-[#EFEAE2] shadow-[0_2px_8px_rgba(0,0,0,0.35)]'
                         : 'text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
@@ -402,10 +402,10 @@ export function HomePage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.2 }}
         transition={{ duration: 0.65, ease: BOOK_EASE }}
-        className="max-w-[920px] mx-auto px-5 sm:px-6 py-16 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
+        className="max-w-[920px] mx-auto px-3.5 sm:px-6 py-12 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
       >
-        <div className="rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-3 sm:p-4 book-cover-shadow luxe-frame-glow">
-          <div className="relative rounded-[20px] border border-[#B49A68]/35 dark:border-[#C9AF7C]/25 px-6 sm:px-14 py-12 sm:py-16 overflow-hidden">
+        <div className="rounded-[24px] sm:rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-2.5 sm:p-4 book-cover-shadow luxe-frame-glow">
+          <div className="relative rounded-[16px] sm:rounded-[20px] border border-[#B49A68]/35 dark:border-[#C9AF7C]/25 px-5 sm:px-14 py-10 sm:py-16 overflow-hidden">
             <CornerBrackets />
 
             <div className="max-w-2xl mx-auto text-center">
@@ -463,7 +463,7 @@ export function HomePage() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, amount: 0.15 }}
         transition={{ duration: 0.6, ease: BOOK_EASE }}
-        className="max-w-[920px] mx-auto px-5 sm:px-6 py-16 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
+        className="max-w-[920px] mx-auto px-3.5 sm:px-6 py-12 sm:py-20 border-t border-[#E5DDD0] dark:border-[#2B2622]"
       >
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-10">
           <div>
@@ -526,21 +526,21 @@ export function HomePage() {
                   <button
                     type="button"
                     onClick={() => handleSelectContentPage(idx)}
-                    className={`w-full text-left py-5 px-4 sm:px-5 rounded-2xl my-1 flex items-baseline justify-between gap-4 sm:gap-6 group transition-all duration-250 cursor-pointer hover:translate-x-1 ${
+                    className={`w-full text-left py-4 sm:py-5 px-2.5 sm:px-5 rounded-2xl my-1 flex items-start sm:items-baseline justify-between gap-3 sm:gap-6 group transition-all duration-250 cursor-pointer sm:hover:translate-x-1 ${
                       isSelected
                         ? 'bg-[#F2ECE1]/75 dark:bg-[#221E1A]/80 shadow-[0_6px_18px_-14px_rgba(31,27,24,0.2)]'
                         : 'hover:bg-[#F2ECE1]/50 dark:hover:bg-[#1B1815]/75'
                     }`}
                   >
-                    <div className="flex items-baseline gap-4 sm:gap-6 min-w-0">
-                      <span className="text-[12px] text-[#8C3B2B] dark:text-[#C9735B] tabular-nums shrink-0 font-medium">
+                    <div className="flex items-start sm:items-baseline gap-3 sm:gap-6 min-w-0 flex-1">
+                      <span className="text-[12px] text-[#8C3B2B] dark:text-[#C9735B] tabular-nums shrink-0 font-medium pt-1 sm:pt-0">
                         {String(idx + 1).padStart(2, '0')}
                       </span>
-                      <div className="min-w-0">
-                        <span className="font-editorial text-[22px] sm:text-[26px] leading-snug text-[#1F1B18] dark:text-[#F4EFE7] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] transition-colors block">
+                      <div className="min-w-0 flex-1">
+                        <span className="font-editorial text-[20px] sm:text-[26px] leading-snug text-[#1F1B18] dark:text-[#F4EFE7] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] transition-colors block break-words">
                           {poem.title}
                         </span>
-                        <p className="font-verse italic text-[14px] text-[#7A6F64] dark:text-[#9C9185] truncate mt-0.5">
+                        <p className="font-verse italic text-[13px] sm:text-[14px] text-[#7A6F64] dark:text-[#9C9185] truncate mt-0.5">
                           {firstLine}
                         </p>
                         <p className="text-[12px] text-[#8A7E72] dark:text-[#968A7E] mt-1">
@@ -548,7 +548,7 @@ export function HomePage() {
                         </p>
                       </div>
                     </div>
-                    <span className="text-[12px] text-[#8A7E72] dark:text-[#968A7E] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] tabular-nums shrink-0 transition-transform duration-200 group-hover:translate-x-0.5">
+                    <span className="text-[11px] sm:text-[12px] text-[#8A7E72] dark:text-[#968A7E] group-hover:text-[#8C3B2B] dark:group-hover:text-[#C9735B] tabular-nums shrink-0 whitespace-nowrap pt-1.5 sm:pt-0 transition-transform duration-200 sm:group-hover:translate-x-0.5">
                       Page {idx + 1}
                     </span>
                   </button>
@@ -603,9 +603,9 @@ export function HomePage() {
           ref={poemsSectionRef}
           className="border-t border-[#E5DDD0] dark:border-[#2B2622] bg-[#F2ECE1]/45 dark:bg-[#13110F] py-14 sm:py-20"
         >
-          <div className="max-w-[1160px] mx-auto px-5 sm:px-6">
+          <div className="max-w-[1160px] mx-auto px-3.5 sm:px-6">
             {/* Book Pages Header Controls */}
-            <div className="flex flex-wrap items-end justify-between gap-4 mb-6">
+            <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-6">
               <div>
                 <p className="text-[11px] uppercase tracking-[0.2em] text-[#8C3B2B] dark:text-[#C9AF7C] mb-1.5">
                   Poems
@@ -615,43 +615,45 @@ export function HomePage() {
                 </h2>
               </div>
 
-              <div className="flex items-center gap-2.5 text-[12px]">
-                <span className="text-[#7A6F64] dark:text-[#9C9185] tabular-nums mr-1">
+              <div className="w-full sm:w-auto flex items-center justify-between sm:justify-end gap-2 text-[12px]">
+                <span className="text-[#7A6F64] dark:text-[#9C9185] tabular-nums whitespace-nowrap">
                   Page {activeReelIndex + 1} of {orderedBookPoems.length}
                 </span>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  disabled={activeReelIndex === 0}
-                  onClick={() => scrollReelTo(activeReelIndex - 1)}
-                  aria-label="Previous poem page"
-                  className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
-                >
-                  <ChevronUp className="w-4 h-4" />
-                </motion.button>
-                <motion.button
-                  type="button"
-                  whileTap={{ scale: 0.92 }}
-                  disabled={activeReelIndex >= orderedBookPoems.length - 1}
-                  onClick={() => scrollReelTo(activeReelIndex + 1)}
-                  aria-label="Next poem page"
-                  className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
-                >
-                  <ChevronDown className="w-4 h-4" />
-                </motion.button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    navigate({
-                      name: 'read',
-                      slug: orderedBookPoems[activeReelIndex]?.slug,
-                    })
-                  }
-                  className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
-                >
-                  <Maximize2 className="w-3.5 h-3.5" />
-                  <span>Full Screen</span>
-                </button>
+                <div className="flex items-center gap-2">
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    disabled={activeReelIndex === 0}
+                    onClick={() => scrollReelTo(activeReelIndex - 1)}
+                    aria-label="Previous poem page"
+                    className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
+                  >
+                    <ChevronUp className="w-4 h-4" />
+                  </motion.button>
+                  <motion.button
+                    type="button"
+                    whileTap={{ scale: 0.92 }}
+                    disabled={activeReelIndex >= orderedBookPoems.length - 1}
+                    onClick={() => scrollReelTo(activeReelIndex + 1)}
+                    aria-label="Next poem page"
+                    className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] disabled:opacity-35 hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
+                  >
+                    <ChevronDown className="w-4 h-4" />
+                  </motion.button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      navigate({
+                        name: 'read',
+                        slug: orderedBookPoems[activeReelIndex]?.slug,
+                      })
+                    }
+                    className="btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer whitespace-nowrap"
+                  >
+                    <Maximize2 className="w-3.5 h-3.5" />
+                    <span>Full Screen</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -677,34 +679,34 @@ export function HomePage() {
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, amount: 0.08 }}
                     transition={{ duration: 0.55, ease: BOOK_EASE }}
-                    className="scroll-mt-24 relative flex flex-col justify-between p-6 sm:p-12 rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] book-cover-shadow luxe-frame-glow overflow-hidden"
+                    className="scroll-mt-20 sm:scroll-mt-24 relative flex flex-col justify-between p-4 sm:p-12 rounded-[22px] sm:rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] book-cover-shadow luxe-frame-glow overflow-hidden"
                   >
                     <CornerBrackets />
 
                     {/* Top Folio Line */}
-                    <div className="shrink-0 flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#EAE2D6] dark:border-[#26211D] text-[12px] text-[#7A6F64] dark:text-[#9C9185]">
-                      <div className="flex items-center gap-2.5 tabular-nums">
-                        <span className="uppercase tracking-[0.16em] text-[#8C3B2B] dark:text-[#C9735B] font-medium">
+                    <div className="shrink-0 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2 sm:pt-0 pb-4 border-b border-[#EAE2D6] dark:border-[#26211D] text-[11px] sm:text-[12px] text-[#7A6F64] dark:text-[#9C9185]">
+                      <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 tabular-nums">
+                        <span className="uppercase tracking-[0.14em] sm:tracking-[0.16em] text-[#8C3B2B] dark:text-[#C9735B] font-medium whitespace-nowrap">
                           Poem {String(idx + 1).padStart(2, '0')}
                         </span>
                         <span aria-hidden="true">·</span>
                         <span>{poem.category}</span>
                         <span aria-hidden="true">·</span>
-                        <span>{estimateReadingTime(poem.content)}</span>
+                        <span className="whitespace-nowrap">{estimateReadingTime(poem.content)}</span>
                       </div>
                       <button
                         type="button"
                         onClick={() => navigate({ name: 'poem', slug: poem.slug })}
-                        className="hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer tabular-nums"
+                        className="hover:text-[#8C3B2B] dark:hover:text-[#C9735B] transition-colors cursor-pointer tabular-nums whitespace-nowrap"
                       >
                         Page {idx + 1} of {orderedBookPoems.length}
                       </button>
                     </div>
 
                     {/* Full Unclipped Poem Canvas Flowing With the Page */}
-                    <div className="py-8 sm:py-10 px-2">
-                      <header className="text-center mb-8">
-                        <h3 className="font-editorial text-[clamp(1.9rem,4.2vw,2.9rem)] leading-[1.12] text-[#1F1B18] dark:text-[#F4EFE7]">
+                    <div className="py-7 sm:py-10 px-1 sm:px-2">
+                      <header className="text-center mb-7 sm:mb-8">
+                        <h3 className="font-editorial text-[clamp(1.75rem,4.5vw,2.9rem)] leading-[1.14] text-[#1F1B18] dark:text-[#F4EFE7]">
                           <button
                             type="button"
                             onClick={() => navigate({ name: 'poem', slug: poem.slug })}
@@ -714,21 +716,21 @@ export function HomePage() {
                           </button>
                         </h3>
                         {poem.subtitle && (
-                          <p className="font-verse italic text-[15px] text-[#7A6F64] dark:text-[#9C9185] mt-1.5">
+                          <p className="font-verse italic text-[14px] sm:text-[15px] text-[#7A6F64] dark:text-[#9C9185] mt-1.5">
                             {poem.subtitle}
                           </p>
                         )}
-                        <div className="gilded-rule w-28 mx-auto mt-5" aria-hidden="true" />
+                        <div className="gilded-rule w-24 sm:w-28 mx-auto mt-5" aria-hidden="true" />
                       </header>
 
-                      <div className="w-fit max-w-full mx-auto">
-                        <div className="font-verse poem-stanzas text-[clamp(1.03rem,2vw,1.2rem)] leading-[2.05] text-[#2F2A25] dark:text-[#E5DED4]">
+                      <div className="w-full sm:w-fit max-w-full mx-auto">
+                        <div className="font-verse poem-stanzas text-[clamp(0.98rem,2vw,1.2rem)] leading-[1.92] sm:leading-[2.05] text-[#2F2A25] dark:text-[#E5DED4]">
                           {poem.content}
                         </div>
 
-                        <div className="mt-9 flex items-center justify-end gap-3">
+                        <div className="mt-8 sm:mt-9 flex items-center justify-end gap-3">
                           <span className="w-6 h-px bg-[#B49A68]/60 dark:bg-[#C9AF7C]/50" aria-hidden="true" />
-                          <p className="font-editorial italic text-[17px] text-[#6D6152] dark:text-[#B8AB9C]">
+                          <p className="font-editorial italic text-[16px] sm:text-[17px] text-[#6D6152] dark:text-[#B8AB9C]">
                             {poem.isDemo ? bookSettings.authorName : poem.authorPenName}
                           </p>
                         </div>
@@ -750,31 +752,31 @@ export function HomePage() {
                             Reader Notes ({displayNoteCount})
                           </p>
 
-                          <form
-                            onSubmit={(e) => handlePostNote(e, poem)}
-                            className="flex gap-2 mb-4"
-                          >
-                            <input
-                              type="text"
-                              maxLength={600}
-                              value={noteDraft}
-                              onChange={(e) => setNoteDraft(e.target.value)}
-                              placeholder={
-                                firebaseUser
-                                  ? 'Write a thoughtful note on this page...'
-                                  : 'Sign in with Gmail to leave a note...'
-                              }
-                              className="flex-1 px-4 py-2 rounded-full text-[13px] bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68] dark:focus:border-[#C9AF7C]"
-                            />
-                            <button
-                              type="submit"
-                              disabled={postingNote}
-                              className="btn-luxury px-5 py-2 rounded-full text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                            <form
+                              onSubmit={(e) => handlePostNote(e, poem)}
+                              className="flex items-center gap-2 mb-4"
                             >
-                              <Send className="w-3.5 h-3.5" />
-                              Post
-                            </button>
-                          </form>
+                              <input
+                                type="text"
+                                maxLength={600}
+                                value={noteDraft}
+                                onChange={(e) => setNoteDraft(e.target.value)}
+                                placeholder={
+                                  firebaseUser
+                                    ? 'Write a thoughtful note on this page...'
+                                    : 'Sign in with Gmail to leave a note...'
+                                }
+                                className="min-w-0 flex-1 px-4 py-2 rounded-full text-[13px] bg-[#FAF7F2] dark:bg-[#161412] border border-[#DFD6C7] dark:border-[#2E2924] focus:outline-none focus:border-[#B49A68] dark:focus:border-[#C9AF7C]"
+                              />
+                              <button
+                                type="submit"
+                                disabled={postingNote}
+                                className="btn-luxury shrink-0 px-4 sm:px-5 py-2 rounded-full text-[12px] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer whitespace-nowrap"
+                              >
+                                <Send className="w-3.5 h-3.5" />
+                                Post
+                              </button>
+                            </form>
 
                           {loadingNotes ? (
                             <p className="text-[12px] text-[#8A7E72] dark:text-[#968A7E]">
@@ -811,13 +813,13 @@ export function HomePage() {
                     </div>
 
                     {/* Bottom Authentic Like, Note, and Share Bar */}
-                    <footer className="shrink-0 pt-4 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-wrap items-center justify-between gap-3 text-[12px]">
-                      <div className="flex items-center gap-2 sm:gap-3">
+                    <footer className="shrink-0 pt-4 border-t border-[#EAE2D6] dark:border-[#26211D] flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5 sm:gap-3 text-[12px]">
+                      <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3">
                         <motion.button
                           type="button"
                           whileTap={{ scale: 0.92 }}
                           onClick={() => toggleLike(poem)}
-                          className={`btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full border cursor-pointer ${
+                          className={`btn-luxury justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full border cursor-pointer whitespace-nowrap ${
                             isLiked
                               ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
                               : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
@@ -840,7 +842,7 @@ export function HomePage() {
                           type="button"
                           whileTap={{ scale: 0.94 }}
                           onClick={() => handleToggleNotes(poem)}
-                          className={`btn-luxury inline-flex items-center gap-1.5 px-4 py-2 rounded-full border cursor-pointer ${
+                          className={`btn-luxury justify-center inline-flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 sm:py-2 rounded-full border cursor-pointer whitespace-nowrap ${
                             isNotesOpen
                               ? 'border-[#8C3B2B] text-[#8C3B2B] dark:border-[#C9735B] dark:text-[#C9735B] bg-[#8C3B2B]/6 dark:bg-[#C9735B]/10'
                               : 'border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]'
@@ -856,7 +858,7 @@ export function HomePage() {
                         <button
                           type="button"
                           onClick={() => openPostcard(poem)}
-                          className="btn-luxury inline-flex items-center gap-1.5 px-5 py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer"
+                          className="btn-luxury flex-1 sm:flex-none justify-center inline-flex items-center gap-1.5 px-5 py-2.5 sm:py-2 rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] cursor-pointer whitespace-nowrap"
                         >
                           <Share2 className="w-3.5 h-3.5" />
                           <span>Share Postcard</span>
@@ -866,7 +868,7 @@ export function HomePage() {
                           whileTap={{ scale: 0.9 }}
                           onClick={() => handleCopyPoemUrl(poem)}
                           aria-label="Copy poem link"
-                          className="p-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
+                          className="shrink-0 w-10 h-10 sm:w-auto sm:h-auto sm:p-2.5 inline-flex items-center justify-center rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#7A6F64] dark:text-[#9C9185] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] transition-colors cursor-pointer"
                         >
                           <Link2 className="w-4 h-4" />
                         </motion.button>

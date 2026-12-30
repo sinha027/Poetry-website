@@ -517,23 +517,23 @@ export function PostcardModal() {
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
         transition={{ duration: 0.22 }}
-        className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm overflow-y-auto p-4 sm:p-6 flex items-start sm:items-center justify-center"
+        className="fixed inset-0 z-50 bg-black/65 backdrop-blur-sm overflow-y-auto p-3 sm:p-6 flex items-start sm:items-center justify-center"
       >
         <motion.div
           initial={{ opacity: 0, y: 22, scale: 0.965 }}
           animate={{ opacity: 1, y: 0, scale: 1 }}
           exit={{ opacity: 0, y: 12, scale: 0.98 }}
           transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full max-w-[1060px] rounded-[28px] bg-[#FCF9F4] dark:bg-[#191613] border border-[#B49A68]/45 dark:border-[#C9AF7C]/30 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)] my-auto overflow-hidden"
+          className="w-full max-w-[1060px] rounded-[22px] sm:rounded-[28px] bg-[#FCF9F4] dark:bg-[#191613] border border-[#B49A68]/45 dark:border-[#C9AF7C]/30 shadow-[0_32px_90px_-24px_rgba(0,0,0,0.45)] my-auto overflow-hidden"
         >
-        <div className="px-6 py-4 border-b border-[#E5DDD0] dark:border-[#2B2622] flex items-center justify-between">
-          <div>
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-[#E5DDD0] dark:border-[#2B2622] flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="text-[10px] tracking-[0.24em] uppercase text-[#8C3B2B] dark:text-[#C9AF7C]">
               Poetry Postcard Studio
             </p>
             <h2
               id="postcard-studio-title"
-              className="font-editorial text-2xl text-[#1F1B18] dark:text-[#F4EFE7]"
+              className="font-editorial text-xl sm:text-2xl text-[#1F1B18] dark:text-[#F4EFE7] truncate"
             >
               {postcardPoem.title}
             </h2>
@@ -542,7 +542,7 @@ export function PostcardModal() {
             type="button"
             onClick={closePostcard}
             aria-label="Close postcard studio"
-            className="p-2 rounded-full text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] transition-colors cursor-pointer"
+            className="p-2 shrink-0 rounded-full text-[#7A6F64] dark:text-[#9C9185] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C] transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -550,15 +550,15 @@ export function PostcardModal() {
 
         <div className="grid grid-cols-1 lg:grid-cols-12">
           {/* Left: Live Rendered High-Resolution Preview */}
-          <div className="lg:col-span-6 p-6 sm:p-8 bg-[#F2ECE1]/70 dark:bg-[#13110F] flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E5DDD0] dark:border-[#2B2622]">
+          <div className="lg:col-span-6 p-4 sm:p-8 bg-[#F2ECE1]/70 dark:bg-[#13110F] flex items-center justify-center border-b lg:border-b-0 lg:border-r border-[#E5DDD0] dark:border-[#2B2622]">
             <canvas
               ref={canvasRef}
-              className="max-h-[520px] w-auto max-w-full rounded-2xl shadow-xl border border-[#DFD6C7]/70 dark:border-[#2E2924]"
+              className="max-h-[300px] sm:max-h-[520px] w-auto max-w-full rounded-2xl shadow-xl border border-[#DFD6C7]/70 dark:border-[#2E2924]"
             />
           </div>
 
           {/* Right: Customization & Share Controls */}
-          <div className="lg:col-span-6 p-6 sm:p-8 space-y-6 max-h-[78vh] overflow-y-auto">
+          <div className="lg:col-span-6 p-4 sm:p-8 space-y-5 sm:space-y-6 lg:max-h-[78vh] lg:overflow-y-auto">
             {/* Template Picker (All 8 Required Templates) */}
             <div>
               <p className="text-[11px] tracking-[0.16em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2.5">
@@ -694,7 +694,7 @@ export function PostcardModal() {
             </div>
 
             {/* Typography & Aspect */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label className="block text-[11px] tracking-[0.16em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-2">
                   Typography

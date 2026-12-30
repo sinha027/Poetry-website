@@ -138,18 +138,21 @@ export function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-40 bg-[#FAF7F2]/88 dark:bg-[#141210]/88 backdrop-blur-md border-b border-[#DFD6C7]/90 dark:border-[#2B2622] shadow-[0_4px_24px_-20px_rgba(31,27,24,0.35)] transition-colors duration-200">
-        <div className="max-w-[1200px] mx-auto px-5 sm:px-8 h-[68px] flex items-center justify-between gap-6">
+        <div className="max-w-[1200px] mx-auto px-3.5 sm:px-8 h-14 sm:h-[68px] flex items-center justify-between gap-2.5 sm:gap-6">
           {/* Zone 1: Book Title Wordmark */}
           <button
             type="button"
             onClick={() => jumpToBookSection('cover')}
-            className="inline-flex items-center gap-2.5 font-editorial italic text-[22px] sm:text-[25px] tracking-[-0.01em] text-[#1F1B18] dark:text-[#F4EFE7] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] transition-colors whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B]"
+            className="min-w-0 inline-flex items-center gap-2 sm:gap-2.5 font-editorial italic text-[18px] sm:text-[25px] leading-none tracking-[-0.01em] text-[#1F1B18] dark:text-[#F4EFE7] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] transition-colors whitespace-nowrap cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#8C3B2B]"
           >
             <span
               aria-hidden="true"
               className="w-1.5 h-1.5 rotate-45 border border-[#B49A68] dark:border-[#C9AF7C] shrink-0"
             />
-            <span>The Collection of Poems</span>
+            <span className="truncate">
+              <span className="sm:hidden">Magical Love</span>
+              <span className="hidden sm:inline">The Collection of Poems</span>
+            </span>
           </button>
 
           {/* Zone 2: Book Navigation (Cover · Contents · Poems · About) */}
@@ -179,13 +182,13 @@ export function Navbar() {
           </nav>
 
           {/* Zone 3: LinkedIn Corner Link + Quiet Account Menu */}
-          <div className="flex items-center gap-3 shrink-0" ref={menuRef}>
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0" ref={menuRef}>
             <a
               href={linkedinHref}
               target="_blank"
               rel="noreferrer"
               aria-label="Visit author's LinkedIn profile"
-              className="btn-luxury inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] whitespace-nowrap"
+              className="btn-luxury inline-flex items-center justify-center gap-1.5 w-9 h-9 sm:w-auto sm:h-auto sm:px-4 sm:py-1.5 rounded-full text-[11px] tracking-[0.08em] uppercase font-medium border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] hover:text-[#8C3B2B] dark:hover:text-[#D4B67B] whitespace-nowrap"
             >
               <Linkedin className="w-3.5 h-3.5" />
               <span className="hidden sm:inline">LinkedIn</span>
@@ -206,7 +209,7 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={() => navigate({ name: 'auth', mode: 'login' })}
-                className="btn-luxury px-5 py-1.5 rounded-full text-[11px] tracking-[0.1em] uppercase font-medium whitespace-nowrap shrink-0 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
+                className="btn-luxury px-3.5 sm:px-5 h-9 sm:h-auto sm:py-1.5 rounded-full text-[11px] tracking-[0.08em] sm:tracking-[0.1em] uppercase font-medium whitespace-nowrap shrink-0 bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9AF7C] dark:hover:text-[#141210] cursor-pointer"
               >
                 Sign In
               </button>
@@ -217,7 +220,7 @@ export function Navbar() {
                   onClick={() => setMenuOpen((o) => !o)}
                   aria-expanded={menuOpen}
                   aria-haspopup="menu"
-                  className="btn-luxury px-4 py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer max-w-[140px] truncate"
+                  className="btn-luxury px-3 sm:px-4 h-9 sm:h-auto sm:py-1.5 rounded-full text-[12px] font-medium whitespace-nowrap shrink-0 border border-[#DFD6C7] dark:border-[#322C27] text-[#1F1B18] dark:text-[#EFEAE2] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] cursor-pointer max-w-[108px] sm:max-w-[140px] truncate"
                 >
                   {displayName}
                   {unreadCount > 0 ? ` (${unreadCount})` : ''}
@@ -232,7 +235,7 @@ export function Navbar() {
                       exit={{ opacity: 0, y: 6, scale: 0.96 }}
                       transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
                       style={{ transformOrigin: 'top right' }}
-                      className="absolute right-0 mt-2.5 w-64 rounded-2xl bg-[#FCF9F4]/98 dark:bg-[#1B1815]/98 backdrop-blur-md border border-[#DFD6C7] dark:border-[#2E2924] shadow-[0_20px_50px_-16px_rgba(31,27,24,0.3)] py-2 z-50 overflow-hidden"
+                      className="absolute right-0 mt-2.5 w-64 max-w-[calc(100vw-1.5rem)] rounded-2xl bg-[#FCF9F4]/98 dark:bg-[#1B1815]/98 backdrop-blur-md border border-[#DFD6C7] dark:border-[#2E2924] shadow-[0_20px_50px_-16px_rgba(31,27,24,0.3)] py-2 z-50 overflow-hidden"
                     >
                     <div className="px-4 py-2.5 border-b border-[#EAE2D6] dark:border-[#28231F]">
                       <p className="text-sm font-medium text-[#1F1B18] dark:text-[#F4EFE7] truncate">
@@ -380,50 +383,56 @@ export function Navbar() {
       {/* Mobile Bottom Book Navigation */}
       <nav
         aria-label="Mobile navigation"
-        className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 bg-[#FAF7F2]/92 dark:bg-[#141210]/92 backdrop-blur-md border-t border-[#DFD6C7] dark:border-[#2B2622] grid grid-cols-5"
+        className="md:hidden fixed bottom-0 inset-x-0 z-40 min-h-[56px] pb-[env(safe-area-inset-bottom)] bg-[#FAF7F2]/94 dark:bg-[#141210]/94 backdrop-blur-md border-t border-[#DFD6C7] dark:border-[#2B2622] grid grid-cols-5"
       >
         <button
           type="button"
           onClick={() => jumpToBookSection('cover')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] whitespace-nowrap ${
             route.name === 'home' && activeSection === 'cover'
               ? 'text-[#8C3B2B] dark:text-[#C9735B] font-medium'
               : 'text-[#7A6F64] dark:text-[#9C9185]'
           }`}
         >
-          <Home className="w-4 h-4" />
+          <Home className="w-[18px] h-[18px]" />
           <span>Cover</span>
         </button>
         <button
           type="button"
           onClick={() => jumpToBookSection('contents')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] whitespace-nowrap ${
             route.name === 'home' && activeSection === 'contents'
               ? 'text-[#8C3B2B] dark:text-[#C9735B] font-medium'
               : 'text-[#7A6F64] dark:text-[#9C9185]'
           }`}
         >
-          <ListOrdered className="w-4 h-4" />
+          <ListOrdered className="w-[18px] h-[18px]" />
           <span>Contents</span>
         </button>
         <button
           type="button"
           onClick={() => navigate({ name: 'read' })}
-          className="flex flex-col items-center justify-center gap-0.5 text-[11px] text-[#7A6F64] dark:text-[#9C9185]"
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] whitespace-nowrap ${
+            (route.name === 'home' && activeSection === 'poems') ||
+            route.name === 'poem' ||
+            route.name === 'explore'
+              ? 'text-[#8C3B2B] dark:text-[#C9735B] font-medium'
+              : 'text-[#7A6F64] dark:text-[#9C9185]'
+          }`}
         >
-          <BookOpen className="w-4 h-4" />
+          <BookOpen className="w-[18px] h-[18px]" />
           <span>Poems</span>
         </button>
         <button
           type="button"
           onClick={() => jumpToBookSection('about')}
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] whitespace-nowrap ${
             (route.name === 'home' && activeSection === 'about') || route.name === 'about'
               ? 'text-[#8C3B2B] dark:text-[#C9735B] font-medium'
               : 'text-[#7A6F64] dark:text-[#9C9185]'
           }`}
         >
-          <Feather className="w-4 h-4" />
+          <Feather className="w-[18px] h-[18px]" />
           <span>About</span>
         </button>
         <button
@@ -433,13 +442,13 @@ export function Navbar() {
               ? navigate({ name: isAdmin && authorMode ? 'studio' : 'reader' })
               : navigate({ name: 'auth', mode: 'login' })
           }
-          className={`flex flex-col items-center justify-center gap-0.5 text-[11px] ${
+          className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] whitespace-nowrap ${
             route.name === 'reader' || route.name === 'studio' || route.name === 'admin'
               ? 'text-[#8C3B2B] dark:text-[#C9735B] font-medium'
               : 'text-[#7A6F64] dark:text-[#9C9185]'
           }`}
         >
-          <User className="w-4 h-4" />
+          <User className="w-[18px] h-[18px]" />
           <span>{firebaseUser ? (isAdmin && authorMode ? 'Studio' : 'Account') : 'Sign In'}</span>
         </button>
       </nav>

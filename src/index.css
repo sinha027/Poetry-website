@@ -38,12 +38,15 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     text-rendering: optimizeLegibility;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   body {
     background-color: var(--bg-ivory);
     color: var(--text-ink);
-    overflow-x: hidden;
+    max-width: 100%;
+    overflow-x: clip;
   }
 
   ::selection {
