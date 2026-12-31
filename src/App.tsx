@@ -51,11 +51,12 @@ function getRouteKey(route: ReturnType<typeof useApp>['route']): string {
 
 function AppShell() {
   const { route, toast, isAdmin, authorMode } = useApp();
+  const [coverRevealed, setCoverRevealed] = React.useState(false);
 
   const renderPage = () => {
     switch (route.name) {
       case 'home':
-        return <HomePage />;
+        return <HomePage coverRevealed={coverRevealed} />;
       case 'explore':
         return <ExplorePage initialCategory={route.category} initialQuery={route.query} />;
       case 'read':
@@ -85,15 +86,15 @@ function AppShell() {
       case 'reader':
         return <ReaderDashboardPage initialTab={route.tab} />;
       case 'studio':
-        return isAdmin && authorMode ? <AuthorStudioPage initialTab={route.tab} /> : <HomePage />;
+        return isAdmin && authorMode ? <AuthorStudioPage initialTab={route.tab} /> : <HomePage coverRevealed={coverRevealed} />;
       case 'admin':
-        return isAdmin && authorMode ? <AuthorStudioPage initialTab="admin" /> : <HomePage />;
+        return isAdmin && authorMode ? <AuthorStudioPage initialTab="admin" /> : <HomePage coverRevealed={coverRevealed} />;
     }
   };
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] dark:bg-[#161412] text-[#1F1B18] dark:text-[#EFEAE2] transition-colors duration-300">
-      <WelcomeSplash />
+      <WelcomeSplash onStartExit={() => setCoverRevealed(true)} />
       <Navbar />
       <div className="flex-1">
         <AnimatePresence mode="wait" initial={false}>

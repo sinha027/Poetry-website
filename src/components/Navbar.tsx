@@ -15,6 +15,7 @@ import {
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
+import { MiniLovebird } from './MiniLovebird';
 
 export function Navbar() {
   const {
@@ -33,8 +34,12 @@ export function Navbar() {
   } = useApp();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [isScrolling, setIsScrolling] = useState(false);
+  const [scrollDirection, setScrollDirection] = useState<'right' | 'left'>('right');
   const [activeSection, setActiveSection] = useState<'cover' | 'about' | 'contents' | 'poems'>('cover');
   const menuRef = useRef<HTMLDivElement>(null);
+  const lastScrollYRef = useRef(0);
+  const scrollStopTimerRef = useRef<number | null>(null);
 
   const unreadCount = notifications.filter((n) => !n.isRead).length;
 
@@ -51,15 +56,32 @@ export function Navbar() {
   useEffect(() => {
     let ticking = false;
     const updateProgress = () => {
+      const currentY = window.scrollY;
       const scrollable =
         document.documentElement.scrollHeight - document.documentElement.clientHeight;
-      setScrollProgress(scrollable <= 0 ? 0 : Math.min(1, Math.max(0, window.scrollY / scrollable)));
+      setScrollProgress(scrollable <= 0 ? 0 : Math.min(1, Math.max(0, currentY / scrollable)));
+
+      const delta = currentY - lastScrollYRef.current;
+      if (Math.abs(delta) > 1.5) {
+        setScrollDirection(delta > 0 ? 'right' : 'left');
+        setIsScrolling(true);
+        if (scrollStopTimerRef.current !== null) {
+          window.clearTimeout(scrollStopTimerRef.current);
+        }
+        scrollStopTimerRef.current = window.setTimeout(() => {
+          setIsScrolling(false);
+          if (currentY <= 2) {
+            setScrollDirection('right');
+          }
+        }, 210);
+      }
+      lastScrollYRef.current = currentY;
 
       if (route.name === 'home') {
         const poemsEl = document.getElementById('poems');
         const contentsEl = document.getElementById('contents');
         const aboutEl = document.getElementById('about');
-        const y = window.scrollY + 140;
+        const y = currentY + 140;
         if (poemsEl && y >= poemsEl.offsetTop) {
           setActiveSection('poems');
         } else if (contentsEl && y >= contentsEl.offsetTop) {
@@ -78,9 +100,17 @@ export function Navbar() {
         window.requestAnimationFrame(updateProgress);
       }
     };
+    lastScrollYRef.current = window.scrollY;
     updateProgress();
     window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+    window.addEventListener('resize', onScroll, { passive: true });
+    return () => {
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+      if (scrollStopTimerRef.current !== null) {
+        window.clearTimeout(scrollStopTimerRef.current);
+      }
+    };
   }, [route]);
 
   if (route.name === 'read') {
@@ -137,8 +167,8 @@ export function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#FAF7F2]/88 dark:bg-[#141210]/88 backdrop-blur-md border-b border-[#DFD6C7]/90 dark:border-[#2B2622] shadow-[0_4px_24px_-20px_rgba(31,27,24,0.35)] transition-colors duration-200">
-        <div className="max-w-[1200px] mx-auto px-3.5 sm:px-8 h-14 sm:h-[68px] flex items-center justify-between gap-2.5 sm:gap-6">
+      <header className="sticky top-0 z-40 bg-[#FAF7F2]/90 dark:bg-[#141210]/90 backdrop-blur-md border-b border-[#DFD6C7]/90 dark:border-[#2B2622] shadow-[0_4px_24px_-20px_rgba(31,27,24,0.35)] transition-colors duration-200">
+        <div className="max-w-[1200px] mx-auto px-3.5 sm:px-8 h-[48px] sm:h-[52px] flex items-center justify-between gap-2.5 sm:gap-6">
           {/* Zone 1: Book Title Wordmark */}
           <button
             type="button"
@@ -371,12 +401,44 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Gilded Hairline Reading Progress Bar */}
-        <div className="h-[2px] w-full bg-transparent overflow-hidden" aria-hidden="true">
-          <div
-            className="h-full w-full bg-gradient-to-r from-[#8C3B2B] via-[#B49A68] to-[#8C3B2B] dark:from-[#C9735B] dark:via-[#D4B67B] dark:to-[#C9735B] origin-left transition-transform duration-150 ease-out"
-            style={{ transform: `scaleX(${scrollProgress})` }}
-          />
+        {/* Bird-Led Gilded Reading Progress Ribbon */}
+        <div
+          className="relative h-[22px] sm:h-[20px] w-full flex items-end overflow-visible pointer-events-none select-none"
+          aria-hidden="true"
+        >
+          {/* Quiet hairline track across full header width */}
+          <div className="relative w-full h-[2.5px] bg-[#E5DDD0]/45 dark:bg-[#2B2622]/70">
+            {/* Active gilded ribbon stretching from left edge right under the bird */}
+            <div
+              className="scroll-bird-ribbon h-full origin-left transition-[width] duration-100 ease-out rounded-r-full"
+              style={{
+                width: `calc(${scrollProgress} * (100% - 34px) + 17px)`,
+              }}
+            />
+
+            {/* Soft warm glow bead leading the ribbon right under the bird's feet */}
+            <span
+              className="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-2.5 rounded-full bg-[#B49A68]/35 dark:bg-[#D4B67B]/45 blur-[2px] transition-[left] duration-100 ease-out"
+              style={{
+                left: `calc(${scrollProgress} * (100% - 34px) + 17px)`,
+              }}
+            />
+
+            {/* Little traveling lovebird — starts at left, moves left→right with the line as page scrolls */}
+            <div
+              className="absolute bottom-[1px] z-50 transition-[left] duration-100 ease-out will-change-[left]"
+              style={{
+                left: `calc(${scrollProgress} * (100% - 34px) + 4px)`,
+              }}
+            >
+              <MiniLovebird
+                variant="gliding"
+                isMoving={isScrolling}
+                direction={scrollDirection}
+                className="w-[24px] h-[20px] sm:w-[26px] sm:h-[22px]"
+              />
+            </div>
+          </div>
         </div>
       </header>
 

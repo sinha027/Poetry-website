@@ -17,6 +17,20 @@
     --accent-gold: #B49A68;
     --border-hairline: #E5DDD0;
     --border-frame: #DFD6C7;
+    --bird-body-top: #E68163;
+    --bird-body-mid: #C85B40;
+    --bird-body-deep: #9A3B27;
+    --bird-wing-top: #DC7558;
+    --bird-wing-deep: #9C3C28;
+    --bird-belly-top: #FFFBF4;
+    --bird-belly-bottom: #F0D4B4;
+    --bird-outline: #3D1C14;
+    --bird-beak-top: #FFD978;
+    --bird-beak-mid: #E9A534;
+    --bird-beak-deep: #C97D1E;
+    --bird-foot: #C99136;
+    --bird-cheek: #F58D94;
+    --bird-trail-glow: rgba(180, 154, 104, 0.34);
   }
 
   .dark {
@@ -30,6 +44,20 @@
     --accent-gold: #C9AF7C;
     --border-hairline: #2B2622;
     --border-frame: #2E2924;
+    --bird-body-top: #E8967B;
+    --bird-body-mid: #C9735B;
+    --bird-body-deep: #964935;
+    --bird-wing-top: #DC8469;
+    --bird-wing-deep: #8C412E;
+    --bird-belly-top: #F7F1E8;
+    --bird-belly-bottom: #DFC8AB;
+    --bird-outline: #26140F;
+    --bird-beak-top: #FFE394;
+    --bird-beak-mid: #D4B67B;
+    --bird-beak-deep: #A68243;
+    --bird-foot: #D4B67B;
+    --bird-cheek: #F098A0;
+    --bird-trail-glow: rgba(212, 182, 123, 0.44);
   }
 
   html {
@@ -374,12 +402,61 @@ select:focus {
   box-shadow: 0 0 0 3px rgba(201, 175, 124, 0.16);
 }
 
+/* Soft golden ink shimmer for the Magical Love cover title */
+@keyframes magical-shimmer {
+  0% {
+    background-position: 120% 50%;
+  }
+  100% {
+    background-position: -20% 50%;
+  }
+}
+
+.magical-title-ink {
+  background-image: linear-gradient(
+    112deg,
+    var(--text-ink) 0%,
+    var(--text-ink) 38%,
+    var(--accent-gold) 49%,
+    var(--accent-terracotta) 54%,
+    var(--text-ink) 64%,
+    var(--text-ink) 100%
+  );
+  background-size: 240% 100%;
+  background-position: 120% 50%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.magical-title-ink.is-revealed {
+  animation: magical-shimmer 2.1s cubic-bezier(0.22, 1, 0.36, 1) 0.5s 1 both;
+}
+
+.scroll-bird-ribbon {
+  background: linear-gradient(
+    90deg,
+    var(--accent-terracotta) 0%,
+    var(--accent-gold) 55%,
+    var(--accent-terracotta) 100%
+  );
+  box-shadow: 0 0 8px var(--bird-trail-glow);
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
   .fleuron-breathe {
     animation: none;
+  }
+  .magical-title-ink,
+  .magical-title-ink.is-revealed {
+    animation: none;
+    background: none;
+    -webkit-background-clip: border-box;
+    background-clip: border-box;
+    color: var(--text-ink);
   }
   .btn-luxury::after {
     display: none;
