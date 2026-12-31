@@ -187,6 +187,9 @@
         try {
           const payload = JSON.parse(postcardBtn.getAttribute('data-poem-json'));
           global.svOpenPostcard(payload);
+          if (global.svTrackPoemShare && payload && payload.poemId) {
+            global.svTrackPoemShare(payload.poemId, 'postcard');
+          }
         } catch (_err) {
           global.svToast('Unable to open postcard studio.', 'error');
         }
@@ -197,8 +200,8 @@
       if (reportBtn) {
         const modal = document.getElementById('sv-report-modal');
         if (!modal) return;
-        document.getElementById('sv-report-type').value = reportBtn.getAttribute('data-content-type') || 'poem';
-        document.getElementById('sv-report-id').value = reportBtn.getAttribute('data-content-id') || '';
+        document.getElementById('sv-report-type').value = reportBtn.getAttribute('data-content-type') || reportBtn.getAttribute('data-target-type') || 'poem';
+        document.getElementById('sv-report-id').value = reportBtn.getAttribute('data-content-id') || reportBtn.getAttribute('data-target-id') || '';
         modal.classList.remove('hidden');
         modal.classList.add('flex');
         return;
@@ -213,8 +216,13 @@
       const copyBtn = e.target.closest('[data-action="copy-link"]');
       if (copyBtn) {
         const url = copyBtn.getAttribute('data-url') || window.location.href;
+        const trackedEl = document.querySelector('[data-track-poem-id]');
+        const trackedId = copyBtn.getAttribute('data-poem-id') || (trackedEl ? trackedEl.getAttribute('data-track-poem-id') : '');
         navigator.clipboard.writeText(url).then(function () {
           global.svToast('Read-only poem link copied.');
+          if (global.svTrackPoemShare && trackedId) {
+            global.svTrackPoemShare(trackedId, 'copy_link');
+          }
         }).catch(function () {
           global.svToast('Could not copy link.', 'error');
         });

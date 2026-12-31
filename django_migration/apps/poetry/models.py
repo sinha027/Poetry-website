@@ -26,6 +26,13 @@ class CollectionStatus(models.TextChoices):
     ARCHIVED = "archived", "Archived"
 
 
+class PoemReviewStatus(models.TextChoices):
+    NONE = "none", "Not Submitted"
+    PENDING_REVIEW = "pending_review", "Pending Review"
+    APPROVED = "approved", "Approved"
+    CHANGES_REQUESTED = "changes_requested", "Changes Requested"
+
+
 class Category(models.Model):
     """Firestore collection: `categories/{categoryId}`."""
 
@@ -121,6 +128,21 @@ class Poem(TimestampedPreservedModel):
         db_column="publishedAt",
         db_index=True,
     )
+    scheduled_for = models.DateTimeField(
+        null=True,
+        blank=True,
+        db_column="scheduledFor",
+        db_index=True,
+    )
+    review_status = models.CharField(
+        max_length=24,
+        choices=PoemReviewStatus.choices,
+        default=PoemReviewStatus.NONE,
+        db_column="reviewStatus",
+        db_index=True,
+    )
+    is_deleted = models.BooleanField(default=False, db_column="isDeleted", db_index=True)
+    deleted_at = models.DateTimeField(null=True, blank=True, db_column="deletedAt")
 
     view_count = models.PositiveIntegerField(default=0, db_column="viewCount")
     like_count = models.PositiveIntegerField(default=0, db_column="likeCount")
@@ -229,3 +251,47 @@ class CollectionPoem(models.Model):
 
     def __str__(self) -> str:
         return f"{self.collection_id}[{self.position}] -> {self.poem_id}"
+
+
+class PoemRevision(models.Model):
+    """Immutable snapshot created whenever an author saves or edits a poem."""
+
+    revision_id = models.CharField(
+        primary_key=True,
+        max_length=128,
+        validators=[id_validator],
+        db_column="revisionId",
+    )
+    poem = models.ForeignKey(
+        Poem,
+        on_delete=models.CASCADE,
+        null=True,
+        blank=True,
+        related_name="revisions",
+        db_constraint=False,
+    )
+    poem_id_raw = models.CharField(max_length=128, db_column="poemIdRaw", db_index=True)
+    version_number = models.PositiveIntegerField(default=1, db_column="versionNumber")
+    editor_id = models.CharField(max_length=128, db_column="editorId", db_index=True)
+    title = models.CharField(max_length=160)
+    subtitle = models.CharField(max_length=200, blank=True, default="")
+    content = models.TextField(max_length=25000)
+    excerpt = models.TextField(max_length=500, blank=True, default="")
+    intro = models.TextField(max_length=800, blank=True, default="")
+    category = models.CharField(max_length=60, default="Love")
+    status = models.CharField(max_length=16, choices=PoemStatus.choices, default=PoemStatus.DRAFT)
+    change_summary = models.CharField(max_length=240, blank=True, default="", db_column="changeSummary")
+    created_at = models.DateTimeField(default=timezone.now, db_column="createdAt", db_index=True)
+
+    class Meta:
+        db_table = "sv_poem_revisions"
+        verbose_name = "Poem Revision"
+        verbose_name_plural = "Poem Revisions"
+        ordering = ["-version_number", "-created_at"]
+        indexes = [
+            models.Index(fields=["poem_id_raw", "-version_number"], name="idx_rev_poem_ver"),
+        ]
+
+    def __str__(self) -> str:
+        return f"Revision<{self.poem_id_raw} v{self.version_number}>"
+

@@ -1,0 +1,160 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}{{ poem.title }} — Analytics{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <div class="min-w-0">
+    <a href="{% url 'author-cc-poem-analytics-index' %}" class="text-xs text-[#7A6F64] hover:text-[#8C3B2B]">← All Poems</a>
+    <h1 class="font-editorial text-3xl sm:text-4xl mt-1 truncate">{{ poem.title }}</h1>
+    <p class="text-xs text-[#7A6F64]">{{ poem.category }} · Published {{ poem.published_at|date:"M j, Y"|default:"Draft" }}</p>
+  </div>
+  {% include "author_cc/_date_filter.html" %}
+</header>
+
+{% if not data.has_granular %}
+  <div class="rounded-2xl border border-[#B49A68]/40 bg-[#B49A68]/10 px-4 py-3 text-xs text-[#5F554B] dark:text-[#E5DED4]">
+    Granular session, scroll-depth, and referral events begin recording once readers open this poem after the Command Center rollout. Lifetime counters remain preserved below with zero fabricated history.
+  </div>
+{% endif %}
+
+<!-- A. Views & Visitors -->
+<section class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5">
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">Lifetime Views</p><p class="font-editorial text-3xl mt-1 tabular-nums">{{ data.views.lifetime_total }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">Tracked Views</p><p class="font-editorial text-3xl mt-1 tabular-nums">{{ data.views.tracked_total }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">Unique Visitors</p><p class="font-editorial text-3xl mt-1 tabular-nums">{{ data.views.unique_visitors }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">Repeat Visits</p><p class="font-editorial text-3xl mt-1 tabular-nums">{{ data.views.repeat_visits }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">New / Returning</p><p class="font-editorial text-2xl mt-2 tabular-nums">{{ data.views.first_time_visitors }} / {{ data.views.returning_visitors }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64]">Visits / Reader</p><p class="font-editorial text-3xl mt-1 tabular-nums">{{ data.views.avg_visits_per_reader }}</p></div>
+</section>
+
+<!-- B. Reading Behaviour + Scroll Depth Milestones -->
+<section class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 luxe-surface p-5 sm:p-6 rounded-3xl">
+    <h2 class="font-editorial text-2xl mb-1">Views &amp; Engagement Trend</h2>
+    <p class="text-xs text-[#7A6F64] mb-4">Daily tracked views, likes, comments, and bookmarks.</p>
+    <div class="h-64"><canvas id="poem-trend-chart"></canvas></div>
+  </div>
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl space-y-4">
+    <h2 class="font-editorial text-2xl">Reading Behaviour</h2>
+    <div class="grid grid-cols-2 gap-3 text-sm">
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Total Read Time</p><p class="font-medium text-lg">{{ data.reading.total_seconds|format_duration }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Average Duration</p><p class="font-medium text-lg">{{ data.reading.avg_seconds|format_duration }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Median Duration</p><p class="font-medium text-lg">{{ data.reading.median_seconds|format_duration }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Completed Reads</p><p class="font-medium text-lg text-[#5F7A6B]">{{ data.reading.completed_readers }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Early Exits</p><p class="font-medium text-lg text-[#8C3B2B]">{{ data.reading.early_exits }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Return Sessions</p><p class="font-medium text-lg">{{ data.reading.return_sessions }}</p></div>
+    </div>
+    <p class="text-[11px] text-[#7A6F64]">Completion requires both ≥90% scroll depth and minimum active reading duration.</p>
+    <div class="h-40"><canvas id="poem-milestone-chart"></canvas></div>
+  </div>
+</section>
+
+<!-- C. Likes & D. Comments -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Who Liked This Poem ({{ data.likes.current_unique }})</h2>
+      <span class="text-xs text-[#7A6F64]">Lifetime: {{ data.likes.lifetime_total }}</span>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D] max-h-96 overflow-y-auto">
+      {% for row in data.likes.recent %}
+        <div class="px-5 py-3 flex items-center justify-between gap-3 text-sm">
+          <div class="flex items-center gap-2.5 min-w-0">
+            {% if row.reader.profile_image %}<img src="{{ row.reader.profile_image }}" class="w-8 h-8 rounded-full object-cover" alt="" />{% else %}<div class="w-8 h-8 rounded-full bg-[#8C3B2B]/12 text-[#8C3B2B] flex items-center justify-center text-xs font-medium">{{ row.reader.display_name|initials }}</div>{% endif %}
+            <div class="min-w-0">
+              {% if row.reader.profile_url %}<a href="{{ row.reader.profile_url }}" class="font-medium hover:text-[#8C3B2B] truncate block">{{ row.reader.display_name }}</a>{% else %}<span class="font-medium truncate block">{{ row.reader.display_name }}</span>{% endif %}
+            </div>
+          </div>
+          <span class="text-[11px] text-[#7A6F64] shrink-0">{{ row.created_at|date:"M j, Y H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No likes recorded in this range.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Comments ({{ data.comments.total }})</h2>
+      <span class="text-xs text-[#7A6F64]">{{ data.comments.unique_commenters }} unique commenters</span>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D] max-h-96 overflow-y-auto">
+      {% for item in data.comments.items %}
+        <div class="px-5 py-3.5 text-sm">
+          <div class="flex items-center justify-between gap-2 mb-1">
+            <span class="font-medium">{{ item.reader.display_name }}</span>
+            <span class="text-[11px] text-[#7A6F64]">{{ item.comment.created_at|date:"M j, Y H:i" }}</span>
+          </div>
+          <p class="text-[#2F2A25] dark:text-[#DED5C8] leading-relaxed">{{ item.comment.content }}</p>
+          {% for rep in item.replies %}
+            <div class="mt-2 ml-4 pl-3 border-l-2 border-[#B49A68]/50 text-xs text-[#7A6F64]">
+              <span class="font-medium text-[#1F1B18] dark:text-[#EFEAE2]">{{ rep.author_name }}</span>: {{ rep.content }}
+            </div>
+          {% endfor %}
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No comments recorded in this range.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- E. Bookmarks & F. Sharing / Referrals -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Bookmarks ({{ data.bookmarks.current_unique }})</h2>
+      <span class="text-xs text-[#7A6F64]">Public identities shown per privacy settings</span>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D] max-h-72 overflow-y-auto">
+      {% for row in data.bookmarks.recent %}
+        <div class="px-5 py-3 flex items-center justify-between text-sm">
+          <span>{{ row.reader.display_name }}</span>
+          <span class="text-[11px] text-[#7A6F64]">{{ row.created_at|date:"M j, Y H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No bookmarks recorded in this range.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl space-y-4">
+    <h2 class="font-editorial text-2xl">Sharing &amp; Referral Sources</h2>
+    <div class="grid grid-cols-3 gap-3 text-sm tabular-nums">
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Lifetime Shares</p><p class="text-xl font-medium">{{ data.sharing.lifetime_total }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Tracked Shares</p><p class="text-xl font-medium">{{ data.sharing.tracked_total }}</p></div>
+      <div><p class="text-[10px] uppercase text-[#7A6F64]">Copy-Link</p><p class="text-xl font-medium">{{ data.sharing.copy_link_count }}</p></div>
+    </div>
+    <div>
+      <p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] mb-2">Top Referrers</p>
+      <div class="space-y-1.5 text-sm">
+        {% for source, cnt in data.sharing.referrals %}
+          <div class="flex justify-between"><span>{{ source }}</span><span class="tabular-nums text-[#7A6F64]">{{ cnt }}</span></div>
+        {% empty %}
+          <p class="text-xs italic text-[#7A6F64]">No referral sources recorded yet.</p>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block cc_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.mlRenderLineChart) {
+    window.mlRenderLineChart('poem-trend-chart', {{ chart_labels_json|safe }}, [
+      { label: 'Views', data: {{ chart_views_json|safe }}, tone: 'crimson', fill: true },
+      { label: 'Likes', data: {{ chart_likes_json|safe }}, tone: 'gold' },
+      { label: 'Comments', data: {{ chart_comments_json|safe }}, tone: 'sage' },
+      { label: 'Bookmarks', data: {{ chart_bookmarks_json|safe }}, tone: 'slate' },
+    ]);
+  }
+  if (window.mlRenderBarChart) {
+    window.mlRenderBarChart('poem-milestone-chart', ['25%', '50%', '75%', '100%'], {{ milestones_json|safe }}, 'Readers Reaching Depth', 'gold');
+  }
+});
+</script>
+{% endblock %}

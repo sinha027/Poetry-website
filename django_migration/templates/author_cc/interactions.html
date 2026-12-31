@@ -1,0 +1,83 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Likes &amp; Interactions — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Reader Interaction Centre</p>
+  <h1 class="font-editorial text-3xl sm:text-4xl">Likes, Comments &amp; Interactions</h1>
+  <p class="text-xs text-[#7A6F64] mt-1">Only public reader profile information is shown. Private emails, phone numbers, credentials, and IP addresses are never exposed.</p>
+</header>
+
+<form method="get" class="luxe-surface p-4 rounded-2xl grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
+  <select name="poem" class="px-3.5 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+    <option value="">All Poems</option>
+    {% for p in poems %}
+      <option value="{{ p.poem_id }}" {% if filter_poem == p.poem_id %}selected{% endif %}>{{ p.title }}</option>
+    {% endfor %}
+  </select>
+  <select name="type" class="px-3.5 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+    <option value="">All Interactions</option>
+    <option value="like" {% if filter_type == 'like' %}selected{% endif %}>Likes</option>
+    <option value="comment" {% if filter_type == 'comment' %}selected{% endif %}>Comments</option>
+    <option value="bookmark" {% if filter_type == 'bookmark' %}selected{% endif %}>Bookmarks</option>
+    <option value="follow" {% if filter_type == 'follow' %}selected{% endif %}>Follows</option>
+    <option value="visit" {% if filter_type == 'visit' %}selected{% endif %}>Signed-In Visits</option>
+  </select>
+  <input name="reader" value="{{ filter_reader }}" placeholder="Filter by reader name..." class="px-4 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]" />
+  <select name="range" class="px-3.5 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+    {% for key, label in date_presets %}
+      <option value="{{ key }}" {% if range_preset == key %}selected{% endif %}>{{ label }}</option>
+    {% endfor %}
+  </select>
+  <button type="submit" class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] bg-[#8C3B2B] text-[#FAF7F2] cursor-pointer">Filter</button>
+</form>
+
+<section class="luxe-surface rounded-3xl overflow-x-auto">
+  <table class="w-full text-left text-sm min-w-[640px]">
+    <thead class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+      <tr>
+        <th class="px-5 py-3">Reader</th>
+        <th class="px-4 py-3">Interaction</th>
+        <th class="px-4 py-3">Poem</th>
+        <th class="px-5 py-3 text-right">Date &amp; Time</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for it in page_obj %}
+        <tr>
+          <td class="px-5 py-3">
+            <div class="flex items-center gap-2.5">
+              {% if it.reader.profile_image %}
+                <img src="{{ it.reader.profile_image }}" alt="" class="w-8 h-8 rounded-full object-cover shrink-0">
+              {% else %}
+                <div class="w-8 h-8 rounded-full bg-[#8C3B2B]/12 text-[#8C3B2B] flex items-center justify-center text-xs font-medium shrink-0">{{ it.reader.display_name|initials }}</div>
+              {% endif %}
+              {% if it.reader.profile_url %}
+                <a href="{{ it.reader.profile_url }}" class="font-medium hover:text-[#8C3B2B]">{{ it.reader.display_name }}</a>
+              {% else %}
+                <span class="font-medium">{{ it.reader.display_name }}</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="px-4 py-3">
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] border border-[#DFD6C7] dark:border-[#2E2924]">{{ it.label }}</span>
+            {% if it.excerpt %}<p class="text-xs text-[#7A6F64] mt-1 max-w-xs truncate">{{ it.excerpt }}</p>{% endif %}
+          </td>
+          <td class="px-4 py-3">
+            {% if it.poem_slug %}
+              <a href="{% url 'poem-detail' slug=it.poem_slug %}" class="hover:text-[#8C3B2B]">{{ it.poem_title }}</a>
+            {% else %}
+              <span class="text-[#7A6F64]">{{ it.poem_title }}</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-3 text-right text-xs text-[#7A6F64] tabular-nums">{{ it.created_at|date:"M j, Y · H:i" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No interactions match these filters.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

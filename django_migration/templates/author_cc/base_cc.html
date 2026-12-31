@@ -1,0 +1,103 @@
+{% extends "base/base.html" %}
+{% load static editorial_tags %}
+
+{% block extra_head %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js" defer></script>
+{% endblock %}
+
+{% block content %}
+<div class="max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-6 sm:py-8">
+  <!-- Mobile Command Center Bar -->
+  <div class="lg:hidden flex items-center justify-between gap-3 mb-4 pb-3 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+    <div class="min-w-0">
+      <p class="text-[10px] uppercase tracking-[0.22em] text-[#B49A68]">Author Command Center</p>
+      <p class="font-editorial text-xl truncate">{{ author_profile.pen_name }}</p>
+    </div>
+    <button id="cc-mobile-menu-btn" type="button" class="px-3.5 py-2 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs uppercase tracking-[0.14em] inline-flex items-center gap-1.5 cursor-pointer">
+      <i data-lucide="menu" class="w-4 h-4"></i> Menu
+    </button>
+  </div>
+
+  <div class="flex flex-col lg:flex-row gap-6 lg:gap-8 items-start">
+    <!-- Left Sidebar: Exact 13-Section Author Command Center Navigation -->
+    <aside id="cc-sidebar" class="hidden lg:block w-full lg:w-[260px] shrink-0 lg:sticky lg:top-20 rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4 shadow-[0_14px_40px_-28px_rgba(31,27,24,0.35)]">
+      <div class="flex items-center gap-3 px-2 pb-4 mb-3 border-b border-[#EAE2D6] dark:border-[#26211D]">
+        {% if author_profile.profile_image %}
+          <img src="{{ author_profile.profile_image }}" alt="{{ author_profile.pen_name }}" class="w-11 h-11 rounded-full object-cover border border-[#B49A68]/50 shrink-0" />
+        {% else %}
+          <div class="w-11 h-11 rounded-full bg-[#8C3B2B]/12 text-[#8C3B2B] dark:text-[#D17B6A] flex items-center justify-center font-editorial text-lg font-medium shrink-0">{{ author_profile.pen_name|initials }}</div>
+        {% endif %}
+        <div class="min-w-0">
+          <p class="text-[10px] uppercase tracking-[0.2em] text-[#B49A68]">Author Desk</p>
+          <p class="font-editorial text-lg leading-tight truncate">{{ author_profile.pen_name }}</p>
+        </div>
+      </div>
+
+      <nav aria-label="Author Command Center" class="space-y-0.5 text-[13px]">
+        <a href="{% url 'author-cc-overview' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'overview' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i><span>1. Overview</span>
+        </a>
+        <a href="{% url 'author-cc-poems' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'my_poems' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="feather" class="w-4 h-4 shrink-0"></i><span>2. My Poems</span>
+        </a>
+        <a href="{% url 'author-cc-poem-analytics-index' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'poem_analytics' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="line-chart" class="w-4 h-4 shrink-0"></i><span>3. Poem Analytics</span>
+        </a>
+        <a href="{% url 'author-cc-analytics' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'reader_analytics' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="bar-chart-3" class="w-4 h-4 shrink-0"></i><span>4. Reader Analytics</span>
+        </a>
+        <a href="{% url 'author-cc-interactions' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'interactions' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="heart" class="w-4 h-4 shrink-0"></i><span>5. Likes &amp; Interactions</span>
+        </a>
+        <a href="{% url 'author-cc-comments' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'comments' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="message-square" class="w-4 h-4 shrink-0"></i><span>6. Comments &amp; Mod</span>
+        </a>
+        <a href="{% url 'author-cc-followers' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'followers' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="users" class="w-4 h-4 shrink-0"></i><span>7. Followers</span>
+        </a>
+        <a href="{% url 'author-cc-readers' %}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'readers' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <span class="inline-flex items-center gap-2.5"><i data-lucide="shield-alert" class="w-4 h-4 shrink-0"></i><span>8. Reader Management</span></span>
+          {% if cc_pending_mod %}<span class="px-1.5 py-0.5 text-[10px] rounded-full bg-[#B49A68]/20 text-[#8C3B2B] dark:text-[#D4B67B]">{{ cc_pending_mod }}</span>{% endif %}
+        </a>
+        <a href="{% url 'author-cc-collections' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'collections' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="book-marked" class="w-4 h-4 shrink-0"></i><span>9. Collections</span>
+        </a>
+        <a href="{% url 'author-cc-profile' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'profile' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="user-pen" class="w-4 h-4 shrink-0"></i><span>10. Author Profile</span>
+        </a>
+        <a href="{% url 'author-cc-notifications' %}" class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'notifications' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <span class="inline-flex items-center gap-2.5"><i data-lucide="bell" class="w-4 h-4 shrink-0"></i><span>11. Notifications</span></span>
+          {% if cc_unread_count %}<span class="px-1.5 py-0.5 text-[10px] rounded-full {% if cc_section == 'notifications' %}bg-white/20 text-white{% else %}bg-[#8C3B2B] text-[#FAF7F2]{% endif %}">{{ cc_unread_count }}</span>{% endif %}
+        </a>
+        <a href="{% url 'author-cc-reports' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'exports' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="file-down" class="w-4 h-4 shrink-0"></i><span>12. Reports &amp; Exports</span>
+        </a>
+        <a href="{% url 'author-cc-settings' %}" class="flex items-center gap-2.5 px-3 py-2 rounded-xl transition-colors {% if cc_section == 'settings' %}bg-[#8C3B2B] text-[#FAF7F2]{% else %}text-[#5F554B] dark:text-[#B8AEA2] hover:bg-[#F2ECE1] dark:hover:bg-[#24201C]{% endif %}">
+          <i data-lucide="settings" class="w-4 h-4 shrink-0"></i><span>13. Account Settings</span>
+        </a>
+      </nav>
+
+      <div class="mt-4 pt-3 border-t border-[#EAE2D6] dark:border-[#26211D] space-y-1 text-xs">
+        <a href="{% url 'author-profile' username=author_profile.username %}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#7A6F64] hover:text-[#1F1B18] dark:hover:text-[#EFEAE2]">
+          <i data-lucide="external-link" class="w-3.5 h-3.5"></i> Public Author Page
+        </a>
+        {% if is_admin_viewer %}
+          <a href="{% url 'admin-dashboard-page' %}" class="flex items-center gap-2 px-3 py-1.5 rounded-lg text-[#8C3B2B] dark:text-[#D17B6A] hover:underline">
+            <i data-lucide="shield" class="w-3.5 h-3.5"></i> Admin Oversight
+          </a>
+        {% endif %}
+      </div>
+    </aside>
+
+    <!-- Main Command Center Workspace -->
+    <main class="flex-1 min-w-0 w-full space-y-6">
+      {% block cc_content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/author_cc.js' %}" defer></script>
+{% block cc_js %}{% endblock %}
+{% endblock %}

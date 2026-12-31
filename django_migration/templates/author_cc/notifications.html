@@ -1,0 +1,83 @@
+{% extends "author_cc/base_cc.html" %}
+
+{% block title %}Notifications — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Activity Stream</p>
+    <h1 class="font-display text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#EAE3D8]">Notifications</h1>
+    <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">{{ cc_unread_count }} unread update{{ cc_unread_count|pluralize }} for your desk.</p>
+  </div>
+  {% if cc_unread_count %}
+    <form method="post">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="mark_all_read">
+      <button type="submit" class="px-4 py-2 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.15em] cursor-pointer">Mark All Read</button>
+    </form>
+  {% endif %}
+</header>
+
+<form method="get" class="rounded-2xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4 flex flex-wrap items-end gap-3">
+  <div>
+    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1">State</label>
+    <select name="state" class="rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3 py-2 text-sm">
+      <option value="all" {% if state_filter == 'all' %}selected{% endif %}>All</option>
+      <option value="unread" {% if state_filter == 'unread' %}selected{% endif %}>Unread</option>
+      <option value="read" {% if state_filter == 'read' %}selected{% endif %}>Read</option>
+    </select>
+  </div>
+  <div>
+    <label class="block text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1">Event Type</label>
+    <select name="type" class="rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3 py-2 text-sm">
+      <option value="">All types</option>
+      {% for val, label in notification_types %}
+        <option value="{{ val }}" {% if type_filter == val %}selected{% endif %}>{{ label }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <button type="submit" class="px-4 py-2 rounded-full bg-[#1F1B18] dark:bg-[#EAE3D8] text-[#FAF7F2] dark:text-[#161412] text-xs uppercase tracking-[0.14em] cursor-pointer">Filter</button>
+  <a href="{% url 'author-cc-notifications' %}" class="px-3 py-2 text-xs text-[#7A6F64] hover:text-[#8C3B2B]">Reset</a>
+</form>
+
+<section class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+  {% for n in page_obj %}
+    <div class="p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3 {% if not n.is_read %}bg-[#8C3B2B]/[0.04]{% endif %}">
+      <div class="min-w-0 space-y-1">
+        <div class="flex flex-wrap items-center gap-2">
+          {% if not n.is_read %}<span class="w-2 h-2 rounded-full bg-[#8C3B2B] shrink-0"></span>{% endif %}
+          <span class="text-[10px] uppercase tracking-[0.18em] text-[#B49A68]">{{ n.get_type_display|default:n.type }}</span>
+          <span class="text-xs text-[#7A6F64]">{{ n.created_at|date:"M j, Y · H:i" }}</span>
+        </div>
+        <p class="text-sm text-[#1F1B18] dark:text-[#EAE3D8]">{{ n.message }}</p>
+      </div>
+      {% if not n.is_read %}
+        <form method="post" class="shrink-0">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="mark_read">
+          <input type="hidden" name="notification_id" value="{{ n.notification_id }}">
+          <button type="submit" class="px-3.5 py-1.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs hover:border-[#8C3B2B] cursor-pointer">Mark Read</button>
+        </form>
+      {% endif %}
+    </div>
+  {% empty %}
+    <div class="p-10 text-center">
+      <i data-lucide="bell-off" class="w-8 h-8 mx-auto text-[#B49A68] mb-3"></i>
+      <p class="font-display text-2xl">No notifications match this filter</p>
+      <p class="font-serif italic text-sm text-[#7A6F64] mt-1">New likes, comments, followers, milestones, and admin updates will appear here.</p>
+    </div>
+  {% endfor %}
+</section>
+
+{% if page_obj.has_other_pages %}
+  <nav class="flex items-center justify-center gap-3 text-xs">
+    {% if page_obj.has_previous %}
+      <a href="?page={{ page_obj.previous_page_number }}&state={{ state_filter|urlencode }}&type={{ type_filter|urlencode }}" class="px-4 py-2 rounded-full border border-[#DFD6C7] dark:border-[#2E2924]">Previous</a>
+    {% endif %}
+    <span class="text-[#7A6F64]">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+    {% if page_obj.has_next %}
+      <a href="?page={{ page_obj.next_page_number }}&state={{ state_filter|urlencode }}&type={{ type_filter|urlencode }}" class="px-4 py-2 rounded-full border border-[#DFD6C7] dark:border-[#2E2924]">Next</a>
+    {% endif %}
+  </nav>
+{% endif %}
+{% endblock %}

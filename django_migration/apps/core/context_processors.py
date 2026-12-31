@@ -32,8 +32,11 @@ def site_context(request) -> dict:
             "linkedinUrl": book.linkedin_url or "https://www.linkedin.com/",
         }
 
+    from apps.authors.permissions import is_approved_author as _is_approved_author
+
     user = getattr(request, "user", None)
     is_admin = is_platform_admin(user)
+    is_author = _is_approved_author(user) if (user and user.is_authenticated) else False
     unread_count = 0
     if user and user.is_authenticated:
         unread_count = Notification.objects.filter(recipient_id=user.pk, is_read=False).count()
@@ -45,6 +48,7 @@ def site_context(request) -> dict:
     return {
         "book_settings": book_data,
         "is_platform_admin": is_admin,
+        "is_approved_author": is_author,
         "author_mode": author_mode,
         "unread_notifications_count": unread_count,
         "ui_theme": "dark" if theme == "dark" else "light",

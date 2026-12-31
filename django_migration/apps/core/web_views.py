@@ -34,7 +34,9 @@ from django.views.decorators.http import require_POST
 
 from apps.analytics.models import AnalyticsDaily, AnalyticsPoemView, AnalyticsVisitor
 from apps.authentication.models import AccountStatus, User, UserRole
-from apps.authors.models import ApprovalStatus, AuthorApplicationPrivate, AuthorProfile
+from apps.authors.models import ApprovalStatus, AuthorApplicationPrivate, AuthorPermissions, AuthorProfile
+from apps.authors.permissions import get_author_permissions
+from apps.authors.services import log_author_audit, log_moderation_action
 from apps.core.models import SiteSettings
 from apps.core.permissions import is_platform_admin
 from apps.core.utils import (
@@ -55,7 +57,16 @@ from apps.engagement.models import (
     ReadingHistory,
 )
 from apps.engagement.services import add_comment, record_reading_history
-from apps.moderation.models import ContactMessage, NewsletterSubscriber, Report, ReportStatus
+from apps.moderation.models import (
+    AuthorAuditLog,
+    ContactMessage,
+    ModerationAction,
+    ModerationRequest,
+    ModerationRequestStatus,
+    NewsletterSubscriber,
+    Report,
+    ReportStatus,
+)
 from apps.poetry.models import Category, Collection, CollectionPoem, CollectionStatus, Poem, PoemStatus
 
 
@@ -810,6 +821,89 @@ def admin_dashboard_view(request: HttpRequest) -> HttpResponse:
                 messages.success(request, f'Category "{name}" saved.')
             return redirect("/dashboard/admin/?tab=categories")
 
+        if form_type == "update_author_permissions":
+            author_uid = request.POST.get("author_uid", "").strip()
+            author_obj = AuthorProfile.objects.filter(uid=author_uid).first()
+            if author_obj:
+                perms = get_author_permissions(author_obj)
+                perms.can_moderate_comments = request.POST.get("can_moderate_comments") == "on"
+                perms.can_restrict_readers = request.POST.get("can_restrict_readers") == "on"
+                perms.can_suspend_readers = request.POST.get("can_suspend_readers") == "on"
+                perms.can_deactivate_readers = request.POST.get("can_deactivate_readers") == "on"
+                perms.can_reinstate_readers = request.POST.get("can_reinstate_readers") == "on"
+                perms.can_view_detailed_analytics = request.POST.get("can_view_detailed_analytics") == "on"
+                perms.can_export_analytics = request.POST.get("can_export_analytics") == "on"
+                perms.can_manage_account_requests = request.POST.get("can_manage_account_requests") == "on"
+                try:
+                    max_days = int(request.POST.get("max_suspension_days", "30"))
+                except ValueError:
+                    max_days = 30
+                perms.max_suspension_days = max(1, min(max_days, 365))
+                perms.updated_by_id = str(request.user.pk)
+                perms.updated_at = now
+                perms.save()
+                log_author_audit(
+                    author_id=author_obj.uid,
+                    actor=request.user,
+                    action="admin_permissions_update",
+                    resource_type="author_permissions",
+                    resource_id=author_obj.uid,
+                    details={
+                        "can_suspend_readers": perms.can_suspend_readers,
+                        "can_deactivate_readers": perms.can_deactivate_readers,
+                        "can_reinstate_readers": perms.can_reinstate_readers,
+                        "max_suspension_days": perms.max_suspension_days,
+                    },
+                )
+                messages.success(request, f"Updated permissions for {author_obj.pen_name}.")
+            return redirect("/dashboard/admin/?tab=permissions")
+
+        if form_type == "review_mod_request":
+            req_id = request.POST.get("request_id", "").strip()
+            decision = request.POST.get("status", ModerationRequestStatus.UNDER_REVIEW)
+            admin_notes = truncate_string(request.POST.get("admin_notes", ""), 1000)
+            allowed_statuses = {c[0] for c in ModerationRequestStatus.choices}
+            mreq = ModerationRequest.objects.filter(request_id=req_id).first()
+            if mreq and decision in allowed_statuses:
+                mreq.status = decision
+                mreq.admin_notes = admin_notes
+                mreq.reviewed_by_id = str(request.user.pk)
+                mreq.reviewed_at = now
+                mreq.updated_at = now
+                mreq.save(update_fields=["status", "admin_notes", "reviewed_by_id", "reviewed_at", "updated_at"])
+                log_moderation_action(
+                    actor=request.user,
+                    action=f"mod_request_{decision}",
+                    target_type="moderation_request",
+                    target_id=mreq.request_id,
+                    target_reader_id=mreq.target_reader_id,
+                    poem_id=mreq.target_poem_id,
+                    reason=admin_notes,
+                )
+                log_author_audit(
+                    author_id=mreq.author_id,
+                    actor=request.user,
+                    action=f"mod_request_{decision}",
+                    resource_type="moderation_request",
+                    resource_id=mreq.request_id,
+                    details={"admin_notes": admin_notes},
+                )
+                Notification.objects.create(
+                    notification_id=f"mreq_res_{mreq.request_id}_{int(time.time() * 1000)}",
+                    recipient_id=mreq.author_id,
+                    type=NotificationType.MODERATION_ACTION,
+                    message=f"Admin updated your moderation request ({mreq.get_request_type_display()}) to {mreq.get_status_display()}.",
+                    related_id=mreq.request_id,
+                    created_at=now,
+                )
+                messages.success(request, "Moderation request updated.")
+            return redirect("/dashboard/admin/?tab=moderation")
+
+    approved_authors = list(AuthorProfile.objects.filter(approval_status=ApprovalStatus.APPROVED).order_by("pen_name")[:100])
+    author_permission_rows = [
+        {"author": a, "perms": get_author_permissions(a)} for a in approved_authors
+    ]
+
     return render(
         request,
         "dashboards/admin_dashboard.html",
@@ -822,6 +916,10 @@ def admin_dashboard_view(request: HttpRequest) -> HttpResponse:
             "categories": Category.objects.all()[:60],
             "contacts": ContactMessage.objects.all()[:100],
             "subscribers": NewsletterSubscriber.objects.all()[:200],
+            "author_permission_rows": author_permission_rows,
+            "mod_requests": ModerationRequest.objects.all().order_by("-created_at")[:100],
+            "audit_logs": AuthorAuditLog.objects.all().order_by("-created_at")[:100],
+            "mod_actions": ModerationAction.objects.all().order_by("-created_at")[:100],
         },
     )
 

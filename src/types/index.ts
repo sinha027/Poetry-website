@@ -100,6 +100,7 @@ export interface Poem {
 export interface BookSettings {
   authorName: string;
   authorSubtitle: string;
+  authorImage?: string;
   aboutHeading: string;
   aboutBio: string;
   bookBrief: string;

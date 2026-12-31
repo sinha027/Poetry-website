@@ -27,7 +27,10 @@ class ToggleBookmarkView(APIView):
 
     def post(self, request, poem_id: str):
         poem = get_object_or_404(Poem, poem_id=poem_id)
-        return Response(toggle_bookmark(request.user.pk, poem))
+        try:
+            return Response(toggle_bookmark(request.user.pk, poem))
+        except PermissionError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
 
 
 class ToggleLikeView(APIView):
@@ -35,7 +38,10 @@ class ToggleLikeView(APIView):
 
     def post(self, request, poem_id: str):
         poem = get_object_or_404(Poem, poem_id=poem_id)
-        return Response(toggle_like(request.user.pk, request.user.display_name, poem))
+        try:
+            return Response(toggle_like(request.user.pk, request.user.display_name, poem))
+        except PermissionError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
 
 
 class ToggleFollowView(APIView):
@@ -43,7 +49,10 @@ class ToggleFollowView(APIView):
 
     def post(self, request, author_uid: str):
         author = get_object_or_404(AuthorProfile, uid=author_uid)
-        return Response(toggle_follow(request.user.pk, request.user.display_name, author))
+        try:
+            return Response(toggle_follow(request.user.pk, request.user.display_name, author))
+        except PermissionError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
 
 
 class RecordHistoryView(APIView):
@@ -64,7 +73,9 @@ class PoemCommentsView(APIView):
         return [IsActiveAuthenticated()]
 
     def get(self, request, poem_id: str):
-        qs = Comment.objects.filter(poem_id=poem_id, status=CommentStatus.VISIBLE).order_by("-created_at")[:50]
+        qs = Comment.objects.filter(
+            poem_id=poem_id, status=CommentStatus.VISIBLE, is_deleted=False
+        ).order_by("-created_at")[:50]
         return Response(CommentSerializer(qs, many=True).data)
 
     def post(self, request, poem_id: str):
@@ -77,7 +88,10 @@ class PoemCommentsView(APIView):
         content = str(request.data.get("content", "")).strip()
         if not content:
             return Response({"error": "Comment cannot be empty."}, status=status.HTTP_400_BAD_REQUEST)
-        comment = add_comment(poem, request.user.pk, request.user.display_name, content)
+        try:
+            comment = add_comment(poem, request.user.pk, request.user.display_name, content)
+        except PermissionError as exc:
+            return Response({"error": str(exc)}, status=status.HTTP_403_FORBIDDEN)
         return Response(CommentSerializer(comment).data, status=status.HTTP_201_CREATED)
 
 
@@ -87,16 +101,41 @@ class CommentModerationViewSet(viewsets.GenericViewSet):
     permission_classes = [IsActiveAuthenticated]
 
     def destroy(self, request, pk=None):
+        from django.utils import timezone
+        from apps.authors.permissions import can_author_perform
+        from apps.authors.services import log_author_audit, log_moderation_action
+
         comment = self.get_object()
-        if comment.reader_id != request.user.pk and not is_platform_admin(request.user):
+        poem = Poem.objects.filter(poem_id=comment.poem_id).first()
+        is_poem_owner = bool(
+            poem and poem.author_id == request.user.pk and can_author_perform(request.user, "can_moderate_comments")
+        )
+        if comment.reader_id != request.user.pk and not is_platform_admin(request.user) and not is_poem_owner:
             return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
-        comment.delete()
+        now = timezone.now()
+        comment.is_deleted = True
+        comment.deleted_at = now
+        comment.deleted_by_id = str(request.user.pk)
+        comment.status = CommentStatus.HIDDEN
+        comment.updated_at = now
+        comment.save(update_fields=["is_deleted", "deleted_at", "deleted_by_id", "status", "updated_at"])
+        if poem:
+            log_moderation_action(actor=request.user, action="comment_soft_delete", target_type="comment", target_id=comment.comment_id, target_reader_id=comment.reader_id, poem_id=comment.poem_id)
+            log_author_audit(author_id=poem.author_id, actor=request.user, action="comment_soft_delete", resource_type="comment", resource_id=comment.comment_id)
         cache.delete("sv_public_library_v1")
         return Response(status=status.HTTP_204_NO_CONTENT)
 
-    @action(detail=True, methods=["patch"], url_path="status", permission_classes=[IsPlatformAdmin])
+    @action(detail=True, methods=["patch"], url_path="status", permission_classes=[IsActiveAuthenticated])
     def set_status(self, request, pk=None):
+        from apps.authors.permissions import can_author_perform
+
         comment = self.get_object()
+        poem = Poem.objects.filter(poem_id=comment.poem_id).first()
+        is_poem_owner = bool(
+            poem and poem.author_id == request.user.pk and can_author_perform(request.user, "can_moderate_comments")
+        )
+        if not is_platform_admin(request.user) and not is_poem_owner:
+            return Response({"error": "Permission denied."}, status=status.HTTP_403_FORBIDDEN)
         next_status = str(request.data.get("status", ""))
         if next_status not in {CommentStatus.VISIBLE, CommentStatus.HIDDEN}:
             return Response({"error": "Invalid status."}, status=status.HTTP_400_BAD_REQUEST)

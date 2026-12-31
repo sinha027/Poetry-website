@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
   BarChart3,
   BookMarked,
@@ -11,17 +11,24 @@ import {
   Plus,
   Shield,
   Trash2,
+  Upload,
   User,
 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { formatUserFirestoreError } from '../lib/firebase';
-import { slugify } from '../lib/utils';
+import {
+  AUTHOR_IMAGE_URL_MAX_LENGTH,
+  compressPortraitImage,
+  isDataImageUrl,
+  slugify,
+} from '../lib/utils';
 import {
   deletePoemInDb,
   saveCollectionInDb,
   savePoemInDb,
   updateAuthorProfileInDb,
 } from '../services/firestoreService';
+import { DEFAULT_AUTHOR_IMAGE } from '../data/demoCatalog';
 import type { Poem, PoetryCollection } from '../types';
 import { AuthorAnalyticsDashboard } from '../components/AuthorAnalyticsDashboard';
 import { AdminDashboardPage } from './AdminDashboardPage';
@@ -114,20 +121,49 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
   // Editable Book & About Me state (persisted to Firestore siteSettings/book)
   const [bookAuthorName, setBookAuthorName] = useState(bookSettings.authorName);
   const [bookAuthorSubtitle, setBookAuthorSubtitle] = useState(bookSettings.authorSubtitle);
+  const [bookAuthorImage, setBookAuthorImage] = useState(bookSettings.authorImage || DEFAULT_AUTHOR_IMAGE);
   const [bookAboutHeading, setBookAboutHeading] = useState(bookSettings.aboutHeading);
   const [bookAboutBio, setBookAboutBio] = useState(bookSettings.aboutBio);
   const [bookBrief, setBookBrief] = useState(bookSettings.bookBrief);
   const [bookLinkedinUrl, setBookLinkedinUrl] = useState(bookSettings.linkedinUrl);
   const [savingBookSettings, setSavingBookSettings] = useState(false);
+  const [processingPortrait, setProcessingPortrait] = useState(false);
+  const [portraitUploadNote, setPortraitUploadNote] = useState<string | null>(null);
+  const [previewImgFailed, setPreviewImgFailed] = useState(false);
+  const portraitFileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     setBookAuthorName(bookSettings.authorName);
     setBookAuthorSubtitle(bookSettings.authorSubtitle);
+    setBookAuthorImage(bookSettings.authorImage || DEFAULT_AUTHOR_IMAGE);
     setBookAboutHeading(bookSettings.aboutHeading);
     setBookAboutBio(bookSettings.aboutBio);
     setBookBrief(bookSettings.bookBrief);
     setBookLinkedinUrl(bookSettings.linkedinUrl);
+    setPreviewImgFailed(false);
   }, [bookSettings]);
+
+  const isUploadedPortrait = isDataImageUrl(bookAuthorImage);
+
+  const handlePortraitFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setProcessingPortrait(true);
+    setPortraitUploadNote(null);
+    try {
+      const { dataUrl, approxKb } = await compressPortraitImage(file);
+      setBookAuthorImage(dataUrl);
+      setPreviewImgFailed(false);
+      setPortraitUploadNote(`Photo ready (${approxKb} KB). Click "Save Book & About Settings" below to publish it.`);
+      showToast(`Photo ready (${approxKb} KB). Click Save to apply.`);
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Unable to process that image file.';
+      showToast(message, 'error');
+    } finally {
+      setProcessingPortrait(false);
+    }
+  };
 
   const effectiveAuthor = useMemo(() => {
     if (authorProfile) return authorProfile;
@@ -342,11 +378,13 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
       await updateBookSettings({
         authorName: bookAuthorName.trim() || bookSettings.authorName,
         authorSubtitle: bookAuthorSubtitle.trim(),
+        authorImage: bookAuthorImage.trim() || DEFAULT_AUTHOR_IMAGE,
         aboutHeading: bookAboutHeading.trim() || 'About the Author',
         aboutBio: bookAboutBio.trim(),
         bookBrief: bookBrief.trim(),
         linkedinUrl: bookLinkedinUrl.trim() || 'https://www.linkedin.com',
       });
+      setPortraitUploadNote(null);
       showToast('Book settings, About Me, and LinkedIn updated.');
     } catch (err) {
       showToast(formatUserFirestoreError(err, 'Unable to save book settings.'), 'error');
@@ -448,12 +486,12 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                   className="btn-luxury inline-flex items-center gap-2 px-5 py-2 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] hover:border-[#B49A68] cursor-pointer"
                 >
                   <Eye className="w-3.5 h-3.5" />
-                  {previewMode ? 'Back to Editor' : 'Preview Book Page'}
+                  {previewMode ? 'Back to Editor' : 'Preview Poem'}
                 </button>
               </div>
 
               {previewMode ? (
-                <div className="luxe-frame-glow rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#1B1815] p-10 book-cover-shadow">
+                <div className="py-10 border-t border-b border-[#E5DDD0] dark:border-[#2B2622]">
                   <p className="text-xs text-[#8C3B2B] dark:text-[#C9735B] mb-2">
                     {category} · {language}
                   </p>
@@ -979,6 +1017,103 @@ export function AuthorStudioPage({ initialTab = 'overview' }: { initialTab?: str
                     placeholder="B.Tech in Computer Science & Engineering · Poet"
                     className="w-full px-4 py-2.5 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
                   />
+                </div>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pt-1">
+                <div className="w-20 h-24 rounded-2xl overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#F2ECE1] dark:bg-[#1E1A17] shrink-0 flex items-center justify-center">
+                  {!previewImgFailed ? (
+                    <img
+                      src={bookAuthorImage || DEFAULT_AUTHOR_IMAGE}
+                      alt="Author portrait preview"
+                      referrerPolicy="no-referrer"
+                      onError={() => setPreviewImgFailed(true)}
+                      className="w-full h-full object-cover object-top"
+                    />
+                  ) : (
+                    <User className="w-7 h-7 text-[#8C3B2B]/70 dark:text-[#C9AF7C]/70" />
+                  )}
+                </div>
+                <div className="flex-1 w-full min-w-0 space-y-2.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <input
+                      ref={portraitFileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp"
+                      onChange={handlePortraitFileChange}
+                      className="hidden"
+                      aria-label="Upload author portrait photo"
+                    />
+                    <button
+                      type="button"
+                      disabled={processingPortrait}
+                      onClick={() => portraitFileInputRef.current?.click()}
+                      className="btn-luxury inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-full bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] hover:bg-[#8C3B2B] dark:hover:bg-[#C9735B] dark:hover:text-[#FAF7F2] transition-colors disabled:opacity-50 cursor-pointer"
+                    >
+                      <Upload className="w-3.5 h-3.5" />
+                      {processingPortrait
+                        ? 'Processing...'
+                        : isUploadedPortrait
+                          ? 'Replace Photo'
+                          : 'Upload Photo'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setBookAuthorImage(DEFAULT_AUTHOR_IMAGE);
+                        setPreviewImgFailed(false);
+                        setPortraitUploadNote(null);
+                      }}
+                      className="px-3 py-2 text-xs rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[#8C3B2B] dark:text-[#C9735B] hover:border-[#B49A68] dark:hover:border-[#C9AF7C] transition-colors cursor-pointer"
+                    >
+                      Use Default Portrait
+                    </button>
+                  </div>
+
+                  {isUploadedPortrait ? (
+                    <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412] text-xs text-[#4F473F] dark:text-[#CFC4B6]">
+                      <span>Custom uploaded photo selected (JPG, automatically resized for fast loading).</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setBookAuthorImage('');
+                          setPreviewImgFailed(false);
+                          setPortraitUploadNote(null);
+                        }}
+                        className="text-[#8C3B2B] dark:text-[#C9735B] hover:underline whitespace-nowrap cursor-pointer"
+                      >
+                        Use Link Instead
+                      </button>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block text-[11px] text-[#7A6F64] dark:text-[#9C9185] mb-1">
+                        Or paste an image URL (JPG, PNG, or WebP)
+                      </label>
+                      <input
+                        type="text"
+                        maxLength={AUTHOR_IMAGE_URL_MAX_LENGTH}
+                        value={bookAuthorImage}
+                        onChange={(e) => {
+                          setBookAuthorImage(e.target.value);
+                          setPreviewImgFailed(false);
+                          setPortraitUploadNote(null);
+                        }}
+                        placeholder="https://... or /src/assets/images/..."
+                        className="w-full px-4 py-2 text-sm rounded-xl bg-transparent border border-[#E5DDD0] dark:border-[#2B2622] focus:outline-none focus:border-[#B49A68]"
+                      />
+                    </div>
+                  )}
+
+                  <p className="text-[11px] text-[#7A6F64] dark:text-[#9C9185]">
+                    {portraitUploadNote ? (
+                      <span className="text-[#8C3B2B] dark:text-[#C9735B] font-medium">
+                        {portraitUploadNote}
+                      </span>
+                    ) : (
+                      'Accepts JPG, PNG, or WebP up to 15 MB. Automatically compressed and displayed in the About section.'
+                    )}
+                  </p>
                 </div>
               </div>
 

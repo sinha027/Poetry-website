@@ -260,9 +260,16 @@ service cloud.firestore {
 
     function isValidSiteSettings(data) {
       return data.keys().hasAll(['authorName', 'authorSubtitle', 'aboutHeading', 'aboutBio', 'bookBrief', 'linkedinUrl', 'updatedAt'])
-        && data.keys().hasOnly(['authorName', 'authorSubtitle', 'aboutHeading', 'aboutBio', 'bookBrief', 'linkedinUrl', 'updatedAt'])
+        && data.keys().hasOnly(['authorName', 'authorSubtitle', 'authorImage', 'aboutHeading', 'aboutBio', 'bookBrief', 'linkedinUrl', 'updatedAt'])
         && data.authorName is string && data.authorName.size() >= 1 && data.authorName.size() <= 120
         && data.authorSubtitle is string && data.authorSubtitle.size() <= 200
+        && (!('authorImage' in data) || (
+          data.authorImage is string
+          && (
+            (data.authorImage.size() <= 1000 && (data.authorImage == '' || data.authorImage.matches('^(https?://|/).*$')))
+            || (data.authorImage.size() <= 250000 && data.authorImage.matches('^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$'))
+          )
+        ))
         && data.aboutHeading is string && data.aboutHeading.size() >= 1 && data.aboutHeading.size() <= 120
         && data.aboutBio is string && data.aboutBio.size() >= 10 && data.aboutBio.size() <= 3000
         && data.bookBrief is string && data.bookBrief.size() >= 5 && data.bookBrief.size() <= 800

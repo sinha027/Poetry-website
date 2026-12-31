@@ -7,10 +7,12 @@ import type {
 } from '../types';
 
 export const HERO_BOOK_IMAGE = '/src/assets/images/hero_poetry_book_1796872834082.jpg';
+export const DEFAULT_AUTHOR_IMAGE = '/src/assets/images/author_vivek_portrait_1798692635970.jpg';
 
 export const DEFAULT_BOOK_SETTINGS: BookSettings = {
   authorName: 'Vivek Sinha',
   authorSubtitle: 'B.Tech in Computer Science & Engineering · Poet',
+  authorImage: DEFAULT_AUTHOR_IMAGE,
   aboutHeading: 'About the Author',
   aboutBio:
     'By education, I am a B.Tech graduate in Computer Science & Engineering—trained to think in logic, structure, and clean lines of code. Yet somewhere between algorithms and quiet late-night silences, poetry became the truer language I kept returning to.\n\nWhere code solves what can be measured, verse holds everything that cannot: unspoken affection, memory, solitude, and the small ache of being human. Magical Love is my living digital poetry book—a quiet place where real feelings and imagined worlds rest side by side on unhurried pages.',

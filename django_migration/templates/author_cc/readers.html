@@ -1,0 +1,139 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Reader Management — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Audience &amp; Account Controls</p>
+  <h1 class="font-editorial text-3xl sm:text-4xl">Reader Management</h1>
+  <p class="text-xs text-[#7A6F64] mt-1">Temporary suspension and deactivation controls are strictly gated by administrator permissions and permanently logged. Permanent account deletion remains admin-only.</p>
+</header>
+
+<form method="get" class="flex flex-wrap gap-2">
+  <input name="q" value="{{ search_q }}" placeholder="Search readers..." class="px-4 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613]">
+  <select name="sort" class="px-3.5 py-2 rounded-full text-xs border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613]">
+    <option value="interactions" {% if sort_key == 'interactions' %}selected{% endif %}>Most Interactions</option>
+    <option value="comments" {% if sort_key == 'comments' %}selected{% endif %}>Most Comments</option>
+    <option value="likes" {% if sort_key == 'likes' %}selected{% endif %}>Most Likes</option>
+    <option value="recent" {% if sort_key == 'recent' %}selected{% endif %}>Most Recent</option>
+    <option value="name" {% if sort_key == 'name' %}selected{% endif %}>Name A–Z</option>
+  </select>
+  <button class="px-4 py-2 rounded-full text-xs uppercase tracking-[0.14em] bg-[#1F1B18] text-[#FAF7F2] dark:bg-[#EFEAE2] dark:text-[#161412] cursor-pointer">Apply</button>
+</form>
+
+<section class="luxe-surface rounded-3xl overflow-x-auto">
+  <table class="w-full text-left text-sm min-w-[760px]">
+    <thead class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+      <tr>
+        <th class="px-5 py-3">Reader</th>
+        <th class="px-3 py-3">Activity</th>
+        <th class="px-3 py-3">Status</th>
+        <th class="px-5 py-3 text-right">Moderation Controls</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for r in readers %}
+        <tr>
+          <td class="px-5 py-3">
+            <p class="font-medium">{{ r.display_name }}</p>
+            <p class="text-[11px] text-[#7A6F64]">{% if r.follows %}Follower{% else %}Reader{% endif %}</p>
+          </td>
+          <td class="px-3 py-3 text-xs text-[#7A6F64] tabular-nums">
+            {{ r.likes }} likes · {{ r.comments }} comments · {{ r.bookmarks }} saved
+          </td>
+          <td class="px-3 py-3 text-xs">
+            {% if r.restriction %}
+              <span class="px-2.5 py-0.5 rounded-full bg-[#8C3B2B]/12 text-[#8C3B2B]">{{ r.restriction.get_restriction_type_display }}</span>
+            {% else %}
+              <span class="px-2.5 py-0.5 rounded-full bg-[#5F7A6B]/12 text-[#5F7A6B]">Active</span>
+            {% endif %}
+          </td>
+          <td class="px-5 py-3">
+            <div class="flex flex-wrap items-center justify-end gap-2">
+              {% if r.restriction %}
+                <form method="post" data-confirm="Lift this restriction and reinstate the reader?">{% csrf_token %}
+                  <input type="hidden" name="action" value="reinstate">
+                  <input type="hidden" name="restriction_id" value="{{ r.restriction.restriction_id }}">
+                  <button class="px-3 py-1 rounded-full text-[11px] bg-[#5F7A6B] text-white cursor-pointer">Reinstate</button>
+                </form>
+              {% elif r.role == 'reader' %}
+                <form method="post" class="flex flex-wrap items-center justify-end gap-1.5" data-confirm="Apply this moderation action? The reader will be notified and an audit log recorded.">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="restrict">
+                  <input type="hidden" name="reader_id" value="{{ r.uid }}">
+                  <input type="hidden" name="confirm" value="yes">
+                  <select name="restriction_type" class="px-2.5 py-1 rounded-full text-[11px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+                    {% if author_perms.can_restrict_readers %}
+                      <option value="block_comments">Block Comments</option>
+                      <option value="restrict_all">Restrict All</option>
+                    {% endif %}
+                    {% if author_perms.can_suspend_readers %}
+                      <option value="temp_suspend">Temp Suspend</option>
+                    {% endif %}
+                    {% if author_perms.can_deactivate_readers %}
+                      <option value="deactivate">Deactivate</option>
+                    {% endif %}
+                  </select>
+                  <input name="duration_days" type="number" min="1" max="{{ author_perms.max_suspension_days }}" value="7" title="Suspension duration (days)" class="w-14 px-2 py-1 rounded-full text-[11px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+                  <input name="reason" required minlength="5" placeholder="Required reason..." class="w-36 px-2.5 py-1 rounded-full text-[11px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+                  <button class="px-3 py-1 rounded-full text-[11px] bg-[#8C3B2B] text-white cursor-pointer">Apply</button>
+                </form>
+                <form method="post" class="inline-flex items-center gap-1">
+                  {% csrf_token %}
+                  <input type="hidden" name="action" value="escalate">
+                  <input type="hidden" name="reader_id" value="{{ r.uid }}">
+                  <input type="hidden" name="request_type" value="account_review">
+                  <input name="reason" required minlength="5" placeholder="Escalate reason..." class="w-28 px-2.5 py-1 rounded-full text-[11px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FAF7F2] dark:bg-[#161412]">
+                  <button class="px-2.5 py-1 rounded-full text-[11px] border border-[#DFD6C7] cursor-pointer">Escalate</button>
+                </form>
+              {% else %}
+                <span class="text-[11px] text-[#7A6F64]">Protected account</span>
+              {% endif %}
+            </div>
+          </td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="4" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No interacting readers recorded yet.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+
+<!-- Active & Historical Restrictions + Escalation Requests -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]"><h2 class="font-editorial text-2xl">Restriction History</h2></div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for rst in restrictions %}
+        <div class="px-5 py-3 text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="font-medium">{{ rst.get_restriction_type_display }} · {{ rst.get_status_display }}</span>
+            <span class="text-[11px] text-[#7A6F64]">{{ rst.created_at|date:"M j, Y" }}</span>
+          </div>
+          <p class="text-xs text-[#7A6F64] mt-0.5">{{ rst.reason }}</p>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm italic text-[#7A6F64]">No restrictions recorded.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]"><h2 class="font-editorial text-2xl">Moderation Requests</h2></div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for req in moderation_requests %}
+        <div class="px-5 py-3 text-sm">
+          <div class="flex justify-between gap-2">
+            <span class="font-medium">{{ req.get_request_type_display }}</span>
+            <span class="px-2 py-0.5 rounded-full text-[10px] border border-[#DFD6C7]">{{ req.get_status_display }}</span>
+          </div>
+          <p class="text-xs text-[#7A6F64] mt-0.5">{{ req.reason }}</p>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm italic text-[#7A6F64]">No moderation escalations submitted.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}

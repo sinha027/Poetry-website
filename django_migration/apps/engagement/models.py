@@ -22,7 +22,16 @@ class CommentStatus(models.TextChoices):
 class NotificationType(models.TextChoices):
     LIKE = "like", "Like"
     COMMENT = "comment", "Comment"
+    COMMENT_REPLY = "comment_reply", "Comment Reply"
     NEW_FOLLOWER = "new_follower", "New Follower"
+    BOOKMARK = "bookmark", "Bookmark"
+    VIEW_MILESTONE = "view_milestone", "View Milestone"
+    POPULAR_MILESTONE = "popular_milestone", "Popular Poem Milestone"
+    READER_INTERACTION = "reader_interaction", "Reader Interaction"
+    COMMENT_REPORT = "comment_report", "Comment Report"
+    MODERATION_ACTION = "moderation_action", "Moderation Action"
+    ACCOUNT_RESTRICTION = "account_restriction", "Account Restriction"
+    ADMIN_MESSAGE = "admin_message", "Administrative Message"
     AUTHOR_APPROVAL = "author_approval", "Author Approval"
     NEW_POEM = "new_poem", "New Poem"
 
@@ -183,17 +192,64 @@ class Comment(models.Model):
         default=CommentStatus.VISIBLE,
         db_index=True,
     )
+    is_deleted = models.BooleanField(default=False, db_column="isDeleted", db_index=True)
+    deleted_at = models.DateTimeField(null=True, blank=True, db_column="deletedAt")
+    deleted_by_id = models.CharField(max_length=128, blank=True, default="", db_column="deletedById")
+    moderation_reason = models.CharField(max_length=320, blank=True, default="", db_column="moderationReason")
     created_at = models.DateTimeField(default=timezone.now, db_column="createdAt", db_index=True)
+    updated_at = models.DateTimeField(default=timezone.now, db_column="updatedAt")
 
     class Meta:
         db_table = "sv_comments"
         ordering = ["-created_at"]
         indexes = [
             models.Index(fields=["poem_id", "status"], name="idx_comment_poem_status"),
+            models.Index(fields=["poem_id", "is_deleted"], name="idx_comment_poem_del"),
         ]
 
     def __str__(self) -> str:
         return f"Comment<{self.comment_id}: {self.poem_id}>"
+
+
+class CommentReply(models.Model):
+    """Reply thread entries attached to a poem comment."""
+
+    reply_id = models.CharField(
+        primary_key=True,
+        max_length=128,
+        validators=[id_validator],
+        db_column="replyId",
+    )
+    comment = models.ForeignKey(
+        Comment,
+        on_delete=models.CASCADE,
+        related_name="replies",
+    )
+    poem_id = models.CharField(max_length=128, db_column="poemId", db_index=True)
+    author_id = models.CharField(max_length=128, db_column="authorId", db_index=True)
+    author_name = models.CharField(max_length=100, db_column="authorName")
+    is_poem_author = models.BooleanField(default=False, db_column="isPoemAuthor")
+    content = models.TextField(max_length=1000, validators=[MinLengthValidator(1)])
+    status = models.CharField(
+        max_length=16,
+        choices=CommentStatus.choices,
+        default=CommentStatus.VISIBLE,
+        db_index=True,
+    )
+    is_deleted = models.BooleanField(default=False, db_column="isDeleted", db_index=True)
+    deleted_at = models.DateTimeField(null=True, blank=True, db_column="deletedAt")
+    deleted_by_id = models.CharField(max_length=128, blank=True, default="", db_column="deletedById")
+    created_at = models.DateTimeField(default=timezone.now, db_column="createdAt", db_index=True)
+    updated_at = models.DateTimeField(default=timezone.now, db_column="updatedAt")
+
+    class Meta:
+        db_table = "sv_comment_replies"
+        verbose_name = "Comment Reply"
+        verbose_name_plural = "Comment Replies"
+        ordering = ["created_at"]
+
+    def __str__(self) -> str:
+        return f"Reply<{self.reply_id} -> {self.comment_id}>"
 
 
 class Notification(models.Model):
@@ -225,3 +281,12 @@ class Notification(models.Model):
 
     def __str__(self) -> str:
         return f"Notification<{self.notification_id} -> {self.recipient_id}>"
+
+
+# Canonical aliases matching Author Command Center domain vocabulary
+PoemBookmark = Bookmark
+PoemLike = Like
+AuthorFollow = Follow
+PoemComment = Comment
+AuthorNotification = Notification
+

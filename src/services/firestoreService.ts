@@ -19,6 +19,7 @@ import {
   EMAIL_PATTERN,
   ID_PATTERN,
   SLUG_PATTERN,
+  isSafeAuthorImageUrl,
   sanitizeUsername,
   slugify,
   timestampToIso,
@@ -169,6 +170,7 @@ export async function fetchPublicLibrary(): Promise<{
       bookSettings = {
         authorName: String(sd.authorName ?? ''),
         authorSubtitle: String(sd.authorSubtitle ?? ''),
+        authorImage: sd.authorImage ? String(sd.authorImage) : undefined,
         aboutHeading: String(sd.aboutHeading ?? 'About the Author'),
         aboutBio: String(sd.aboutBio ?? ''),
         bookBrief: String(sd.bookBrief ?? ''),
@@ -219,9 +221,12 @@ export async function saveBookSettingsInDb(settings: BookSettings): Promise<Book
   if (cleanBookBrief.length < 5) {
     throw new Error('Footer Book Note must be at least 5 characters long.');
   }
+  const rawAuthorImage = (settings.authorImage || '').trim();
+  const safeAuthorImage = isSafeAuthorImageUrl(rawAuthorImage) ? rawAuthorImage : '';
   const payload = {
     authorName: truncateString(settings.authorName, 120) || 'Vivek Sinha',
     authorSubtitle: truncateString(settings.authorSubtitle, 200),
+    ...(safeAuthorImage ? { authorImage: safeAuthorImage } : {}),
     aboutHeading: truncateString(settings.aboutHeading, 120) || 'About the Author',
     aboutBio: cleanAboutBio,
     bookBrief: cleanBookBrief,
@@ -232,6 +237,7 @@ export async function saveBookSettingsInDb(settings: BookSettings): Promise<Book
     await setDoc(doc(db, 'siteSettings', 'book'), payload);
     return {
       ...payload,
+      authorImage: safeAuthorImage || undefined,
       updatedAt: new Date().toISOString(),
     };
   } catch (error) {

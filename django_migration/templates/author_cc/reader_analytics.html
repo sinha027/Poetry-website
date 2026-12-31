@@ -1,0 +1,155 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Reader Analytics — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Advanced Business Intelligence</p>
+    <h1 class="font-editorial text-3xl sm:text-4xl">Reader Analytics</h1>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {% include "author_cc/_date_filter.html" %}
+    <a href="{% url 'author-cc-export-csv' %}?range={{ range_preset }}&start={{ start_str }}&end={{ end_str }}" class="px-4 py-2 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs uppercase tracking-[0.14em] hover:border-[#8C3B2B]">CSV</a>
+    <a href="{% url 'author-cc-export-pdf' %}?range={{ range_preset }}&start={{ start_str }}&end={{ end_str }}" class="px-4 py-2 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.14em]">PDF</a>
+  </div>
+</header>
+
+<!-- Totals Strip -->
+<section class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Views</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.views }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Likes</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.likes }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Comments</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.comments }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Bookmarks</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.bookmarks }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Follows</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.follows }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Shares</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.totals.shares }}</p></div>
+  <div class="luxe-surface p-4 rounded-2xl"><p class="text-[10px] uppercase text-[#7A6F64]">Returning</p><p class="font-editorial text-2xl tabular-nums mt-1">{{ report.visitors.returning_pct }}%</p></div>
+</section>
+
+<!-- Charts Row 1 -->
+<section class="grid lg:grid-cols-3 gap-6">
+  <div class="lg:col-span-2 luxe-surface p-5 sm:p-6 rounded-3xl">
+    <h2 class="font-editorial text-2xl mb-1">Performance &amp; Engagement Trends</h2>
+    <p class="text-xs text-[#7A6F64] mb-4">Multi-series comparison of views, likes, comments, bookmarks, and followers.</p>
+    <div class="h-72"><canvas id="ra-multi-chart"></canvas></div>
+  </div>
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl">
+    <h2 class="font-editorial text-2xl mb-1">New vs Returning Readers</h2>
+    <p class="text-xs text-[#7A6F64] mb-4">{{ report.visitors.total_unique }} unique · {{ report.visitors.repeat_visits }} repeat visits</p>
+    <div class="h-56"><canvas id="ra-visitor-donut"></canvas></div>
+  </div>
+</section>
+
+<!-- Charts Row 2 -->
+<section class="grid lg:grid-cols-3 gap-6">
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl">
+    <h2 class="font-editorial text-2xl mb-3">Content Growth (Monthly)</h2>
+    <div class="h-52"><canvas id="ra-growth-bar"></canvas></div>
+  </div>
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl">
+    <h2 class="font-editorial text-2xl mb-3">Device Breakdown</h2>
+    <div class="h-52"><canvas id="ra-device-donut"></canvas></div>
+  </div>
+  <div class="luxe-surface p-5 sm:p-6 rounded-3xl space-y-3">
+    <h2 class="font-editorial text-2xl">Peak Reading Hours (UTC)</h2>
+    <div class="space-y-2 text-sm">
+      {% for h in report.visitors.peak_hours %}
+        <div class="flex justify-between"><span>{{ h.hour }}</span><span class="tabular-nums text-[#7A6F64]">{{ h.count }} sessions</span></div>
+      {% empty %}
+        <p class="text-xs italic text-[#7A6F64]">No session timestamps yet.</p>
+      {% endfor %}
+    </div>
+    <div class="pt-3 border-t border-[#EAE2D6] dark:border-[#26211D]">
+      <p class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] mb-2">Completion Ratio</p>
+      <p class="text-sm tabular-nums">{{ report.totals.completed_sessions }} completed of {{ report.totals.total_sessions }} tracked sessions</p>
+    </div>
+  </div>
+</section>
+
+<!-- Collection Performance & Poem Comparison Table -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-x-auto">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]"><h2 class="font-editorial text-2xl">Collection Performance</h2></div>
+    <table class="w-full text-left text-sm">
+      <thead class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+        <tr><th class="px-5 py-3">Collection</th><th class="px-3 py-3">Poems</th><th class="px-3 py-3">Views</th><th class="px-3 py-3">Likes</th></tr>
+      </thead>
+      <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+        {% for row in report.collection_performance %}
+          <tr>
+            <td class="px-5 py-3 font-medium">{{ row.collection.title }}</td>
+            <td class="px-3 py-3 tabular-nums">{{ row.poem_count }}</td>
+            <td class="px-3 py-3 tabular-nums">{{ row.views }}</td>
+            <td class="px-3 py-3 tabular-nums">{{ row.likes }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="px-5 py-6 text-center italic text-[#7A6F64]">No collections yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="luxe-surface rounded-3xl overflow-x-auto">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]"><h2 class="font-editorial text-2xl">Most Revisited Poems</h2></div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for item in report.visitors.revisited_poems %}
+        <div class="px-5 py-3 flex justify-between text-sm">
+          <a href="{% url 'author-cc-poem-analytics' poem_id=item.poem.poem_id %}" class="hover:text-[#8C3B2B] truncate">{{ item.poem.title }}</a>
+          <span class="tabular-nums text-[#7A6F64] shrink-0">{{ item.revisits }} revisits</span>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm italic text-[#7A6F64]">No revisit events recorded in this date range.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Full Poem Comparison Table -->
+<section class="luxe-surface rounded-3xl overflow-x-auto">
+  <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]"><h2 class="font-editorial text-2xl">Top-Performing Poem Rankings</h2></div>
+  <table class="w-full text-left text-sm min-w-[680px]">
+    <thead class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+      <tr><th class="px-5 py-3">Poem</th><th class="px-3 py-3">Category</th><th class="px-3 py-3">Views</th><th class="px-3 py-3">Likes</th><th class="px-3 py-3">Bookmarks</th><th class="px-3 py-3">Shares</th></tr>
+    </thead>
+    <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for p in report.poems_performance %}
+        <tr>
+          <td class="px-5 py-3"><a href="{% url 'author-cc-poem-analytics' poem_id=p.poem_id %}" class="font-editorial text-lg hover:text-[#8C3B2B]">{{ p.title }}</a></td>
+          <td class="px-3 py-3 text-xs text-[#7A6F64]">{{ p.category }}</td>
+          <td class="px-3 py-3 tabular-nums">{{ p.view_count }}</td>
+          <td class="px-3 py-3 tabular-nums">{{ p.like_count }}</td>
+          <td class="px-3 py-3 tabular-nums">{{ p.bookmark_count }}</td>
+          <td class="px-3 py-3 tabular-nums">{{ p.share_count }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="6" class="px-5 py-8 text-center italic text-[#7A6F64]">No poems available.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}
+
+{% block cc_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  var series = {{ chart_series_json|safe }};
+  var labels = {{ chart_labels_json|safe }};
+  if (window.mlRenderLineChart) {
+    window.mlRenderLineChart('ra-multi-chart', labels, [
+      { label: 'Views', data: series.views, tone: 'crimson', fill: true },
+      { label: 'Likes', data: series.likes, tone: 'gold' },
+      { label: 'Comments', data: series.comments, tone: 'sage' },
+      { label: 'Bookmarks', data: series.bookmarks, tone: 'slate' },
+    ]);
+  }
+  if (window.mlRenderDoughnutChart) {
+    window.mlRenderDoughnutChart('ra-visitor-donut', ['New Visitors', 'Returning Visitors'], {{ visitor_split_json|safe }});
+    window.mlRenderDoughnutChart('ra-device-donut', {{ device_labels_json|safe }}, {{ device_values_json|safe }});
+  }
+  if (window.mlRenderBarChart) {
+    window.mlRenderBarChart('ra-growth-bar', {{ growth_labels_json|safe }}, {{ growth_values_json|safe }}, 'Poems Published', 'crimson');
+  }
+});
+</script>
+{% endblock %}

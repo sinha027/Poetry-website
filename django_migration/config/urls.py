@@ -43,6 +43,7 @@ urlpatterns = [
     path("reader/", web_views.reader_dashboard_view, name="reader-dashboard"),
     path("studio/", web_views.author_studio_view, name="author-studio"),
     path("studio/analytics/", web_views.author_analytics_view, name="author-analytics"),
+    path("author/", include("apps.authors.command_center_urls")),
     path("dashboard/admin/", web_views.admin_dashboard_view, name="admin-dashboard-page"),
 
     # --- Operations & Docs ---

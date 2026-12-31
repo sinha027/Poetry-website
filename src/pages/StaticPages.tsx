@@ -1,8 +1,9 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { motion } from 'motion/react';
 import { Bookmark, BookOpen, Check, Edit3, Heart, Linkedin, Share2 } from 'lucide-react';
 import { useApp } from '../context/AppContext';
 import { estimateReadingTime, formatEditorialDate } from '../lib/utils';
+import { DEFAULT_AUTHOR_IMAGE } from '../data/demoCatalog';
 import { submitContactMessageInDb } from '../services/firestoreService';
 
 export function CategoriesPage() {
@@ -220,31 +221,65 @@ export function DailyVersePage() {
 
 export function AboutPage() {
   const { bookSettings, isAdmin, authorMode, navigate } = useApp();
+  const [imgFailed, setImgFailed] = useState(false);
+  const portraitSrc = bookSettings.authorImage || DEFAULT_AUTHOR_IMAGE;
+  useEffect(() => {
+    setImgFailed(false);
+  }, [portraitSrc]);
+  const initials = (bookSettings.authorName || 'A')
+    .split(/\s+/)
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((s) => s[0]?.toUpperCase() || '')
+    .join('');
   const paragraphs = bookSettings.aboutBio
     .split(/\n\s*\n/)
     .map((p) => p.trim())
     .filter(Boolean);
 
   return (
-    <main className="max-w-[820px] mx-auto px-6 py-16">
+    <main className="max-w-[1000px] mx-auto px-5 sm:px-8 py-14 sm:py-20">
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-        className="luxe-frame-glow rounded-[30px] overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-3 sm:p-4 book-cover-shadow"
+        className="grid grid-cols-1 md:grid-cols-12 gap-8 md:gap-12 items-start"
       >
-        <div className="rounded-[20px] border border-[#E9E1D4] dark:border-[#28231F] px-6 sm:px-14 py-12 sm:py-16">
+        <div className="md:col-span-5 flex justify-center">
+          <div className="w-full max-w-[340px] md:max-w-none aspect-[3/4] rounded-[24px] overflow-hidden border border-[#DFD6C7] dark:border-[#2E2924] bg-[#F2ECE1] dark:bg-[#1E1A17]">
+            {!imgFailed && portraitSrc ? (
+              <img
+                src={portraitSrc}
+                alt={`Portrait of ${bookSettings.authorName}`}
+                referrerPolicy="no-referrer"
+                onError={() => setImgFailed(true)}
+                className="w-full h-full object-cover object-top"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#F2ECE1] to-[#E5DDD0] dark:from-[#221E1A] dark:to-[#191613] p-6 text-center">
+                <span className="font-editorial italic text-6xl text-[#8C3B2B] dark:text-[#C9AF7C]">
+                  {initials}
+                </span>
+                <span className="mt-2 font-editorial text-lg text-[#4F473F] dark:text-[#CFC4B6]">
+                  {bookSettings.authorName}
+                </span>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="md:col-span-7">
           <p className="text-xs tracking-[0.2em] uppercase text-[#8C3B2B] dark:text-[#C9735B] mb-3">
             About the Author
           </p>
           <h1 className="font-editorial text-4xl sm:text-5xl text-[#1F1B18] dark:text-[#EFEAE2] mb-2">
             {bookSettings.aboutHeading}
           </h1>
-          <p className="font-poetry italic text-xl text-[#7A6F64] dark:text-[#9C9185] mb-8">
+          <p className="font-poetry italic text-xl text-[#7A6F64] dark:text-[#9C9185] mb-7">
             {bookSettings.authorName} · {bookSettings.authorSubtitle}
           </p>
 
-          <div className="space-y-6 text-[15px] leading-[1.9] text-[#2F2A25] dark:text-[#E5DED4]">
+          <div className="space-y-6 font-verse text-[16px] leading-[1.9] text-[#2F2A25] dark:text-[#E5DED4]">
             {paragraphs.map((para, idx) => (
               <p key={idx}>{para}</p>
             ))}

@@ -190,31 +190,13 @@ export function PoemDetailPage({ slug }: { slug: string }) {
           </button>
         </div>
 
-        {/* Kaavi Double-Framed 3-Column Book-Folio Spread */}
-        <motion.div
-          initial={{ opacity: 0, y: 18, scale: 0.985 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.62, ease: [0.22, 1, 0.36, 1] }}
-          className="rounded-[24px] sm:rounded-[30px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#191613] p-2.5 sm:p-4 book-cover-shadow luxe-frame-glow"
+        {/* Open 3-Column Poetry Spread */}
+        <motion.article
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
+          className="py-6 sm:py-12 border-t border-b border-[#E5DDD0] dark:border-[#2B2622]"
         >
-          <article className="relative rounded-[16px] sm:rounded-[20px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/26 px-4 sm:px-10 py-9 sm:py-16 overflow-hidden">
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-            />
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-            />
-
             <div className="grid grid-cols-1 lg:grid-cols-[190px_minmax(0,660px)_190px] gap-10 lg:gap-8 items-start justify-center">
               {/* Left Margin Rail */}
               <aside className="lg:pt-2 text-[12px] text-[#7A6F64] dark:text-[#9C9185] flex flex-wrap lg:flex-col gap-x-4 gap-y-2 border-b lg:border-b-0 border-[#EAE2D6] dark:border-[#26211D] pb-5 lg:pb-0">
@@ -223,7 +205,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
                     Poem {String(poemIndex + 1).padStart(2, '0')}
                   </p>
                   <p className="text-[#8A7E72] dark:text-[#968A7E] mt-0.5 tabular-nums">
-                    Page {poemIndex + 1} of {poems.length}
+                    {poemIndex + 1} of {poems.length}
                   </p>
                 </div>
 
@@ -423,8 +405,7 @@ export function PoemDetailPage({ slug }: { slug: string }) {
               {/* Right Balancing Margin */}
               <div className="hidden lg:block" aria-hidden="true" />
             </div>
-          </article>
-        </motion.div>
+        </motion.article>
 
         {/* Previous / Next Folio Navigation */}
         {(prevPoem || nextPoem) && (

@@ -1,0 +1,189 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Author Command Center — Magical Love{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-4 pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Welcome Back</p>
+    <h1 class="font-editorial text-3xl sm:text-5xl text-[#1F1B18] dark:text-[#F4EFE7]">{{ author_profile.pen_name }}</h1>
+    <p class="text-xs text-[#7A6F64] mt-1">All metrics reflect verified database records only — zero fabricated historical data.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    {% include "author_cc/_date_filter.html" %}
+    <a href="{% url 'author-cc-poems' %}?new=1" class="btn-luxury px-5 py-2 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.14em]">+ New Poem</a>
+  </div>
+</header>
+
+<!-- KPI Grid (14 Real Metrics) -->
+<section class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-5 gap-3.5 sm:gap-4">
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Published Poems</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_published }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.total_drafts }} drafts</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Total Views</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_views }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.unique_visitors }} unique visitors</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Total Likes</p>
+    <p class="font-editorial text-3xl sm:text-4xl text-[#8C3B2B] dark:text-[#D17B6A] mt-1 tabular-nums">{{ metrics.total_likes }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.engagement_rate }}% engagement</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Comments</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_comments }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.hidden_comments }} hidden</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Bookmarks</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_bookmarks }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.total_collections }} collections</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Followers</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_followers }}</p>
+    <p class="text-[11px] text-[#7A6F64]">+{{ metrics.new_followers_range }} in range</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Avg Reading Time</p>
+    <p class="font-editorial text-3xl sm:text-4xl text-[#B49A68] mt-1 tabular-nums">{{ metrics.avg_read_seconds|format_duration }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.total_read_seconds|format_duration }} total</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Returning Readers</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.returning_readers }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.new_readers }} new</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Shares</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.total_shares }}</p>
+    <p class="text-[11px] text-[#7A6F64]">Postcard &amp; link</p>
+  </div>
+  <div class="luxe-surface p-4 sm:p-5 rounded-2xl">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Pending Actions</p>
+    <p class="font-editorial text-3xl sm:text-4xl mt-1 tabular-nums">{{ metrics.pending_reports }}</p>
+    <p class="text-[11px] text-[#7A6F64]">{{ metrics.unread_notifications }} unread alerts</p>
+  </div>
+</section>
+
+<!-- Views & Likes Interactive Trend -->
+<section class="luxe-surface p-5 sm:p-6 rounded-3xl">
+  <div class="flex items-center justify-between gap-3 mb-4">
+    <div>
+      <h2 class="font-editorial text-2xl">Engagement Over Time</h2>
+      <p class="text-xs text-[#7A6F64]">Daily tracked poem views and likes for your published work.</p>
+    </div>
+    <a href="{% url 'author-cc-analytics' %}" class="text-xs uppercase tracking-[0.14em] text-[#8C3B2B] dark:text-[#D17B6A] hover:underline">Full Reports →</a>
+  </div>
+  <div class="h-64 w-full">
+    <canvas id="cc-overview-chart"></canvas>
+  </div>
+</section>
+
+<!-- Popular & Recent Poems -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Most Popular Poems</h2>
+      <a href="{% url 'author-cc-poem-analytics-index' %}" class="text-xs text-[#8C3B2B] hover:underline">All analytics</a>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for p in metrics.popular_poems %}
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <a href="{% url 'author-cc-poem-analytics' poem_id=p.poem_id %}" class="font-editorial text-lg hover:text-[#8C3B2B] truncate block">{{ p.title }}</a>
+            <p class="text-xs text-[#7A6F64]">{{ p.category }}</p>
+          </div>
+          <div class="text-right text-xs text-[#7A6F64] shrink-0 tabular-nums">
+            <p class="font-medium text-[#1F1B18] dark:text-[#EFEAE2]">{{ p.view_count }} views</p>
+            <p>{{ p.like_count }} likes · {{ p.bookmark_count }} saved</p>
+          </div>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No published poems yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Recently Published</h2>
+      <a href="{% url 'author-cc-poems' %}" class="text-xs text-[#8C3B2B] hover:underline">Manage</a>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for p in metrics.recent_poems %}
+        <div class="px-5 py-3.5 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <a href="{% url 'poem-detail' slug=p.slug %}" class="font-editorial text-lg hover:text-[#8C3B2B] truncate block">{{ p.title }}</a>
+            <p class="text-xs text-[#7A6F64]">{{ p.published_at|date:"M j, Y" }}</p>
+          </div>
+          <a href="{% url 'author-cc-poem-analytics' poem_id=p.poem_id %}" class="px-3 py-1 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-[11px] hover:border-[#8C3B2B] shrink-0">Analytics</a>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">Publish your first poem to track it here.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<!-- Latest Reader Interactions & Notifications -->
+<section class="grid lg:grid-cols-2 gap-6">
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Latest Reader Interactions</h2>
+      <a href="{% url 'author-cc-interactions' %}" class="text-xs text-[#8C3B2B] hover:underline">View all</a>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for it in metrics.latest_interactions|slice:":8" %}
+        <div class="px-5 py-3 flex items-center justify-between gap-3 text-sm">
+          <div class="min-w-0">
+            <p class="truncate"><span class="font-medium">{{ it.reader.display_name }}</span> <span class="text-[#7A6F64]">{{ it.label|lower }}</span> <span class="italic">{{ it.poem_title }}</span></p>
+            {% if it.excerpt %}<p class="text-xs text-[#7A6F64] truncate">{{ it.excerpt }}</p>{% endif %}
+          </div>
+          <span class="text-[11px] text-[#7A6F64] shrink-0">{{ it.created_at|date:"M j, H:i" }}</span>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No reader interactions recorded yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <div class="luxe-surface rounded-3xl overflow-hidden">
+    <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+      <h2 class="font-editorial text-2xl">Recent Notifications</h2>
+      <a href="{% url 'author-cc-notifications' %}" class="text-xs text-[#8C3B2B] hover:underline">Centre</a>
+    </div>
+    <div class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for n in metrics.recent_notifications %}
+        <div class="px-5 py-3 flex items-start justify-between gap-3 text-sm {% if not n.is_read %}bg-[#8C3B2B]/[0.04]{% endif %}">
+          <p class="leading-snug">{{ n.message }}</p>
+          <span class="text-[11px] text-[#7A6F64] shrink-0">{{ n.created_at|date:"M j" }}</span>
+        </div>
+      {% empty %}
+        <p class="p-6 text-sm font-serif italic text-[#7A6F64]">No notifications yet.</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endblock %}
+
+{% block cc_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  if (window.mlRenderLineChart) {
+    window.mlRenderLineChart(
+      'cc-overview-chart',
+      {{ chart_labels_json|safe }},
+      [
+        { label: 'Views', data: {{ chart_views_json|safe }}, tone: 'crimson', fill: true },
+        { label: 'Likes', data: {{ chart_likes_json|safe }}, tone: 'gold', fill: false },
+      ]
+    );
+  }
+});
+</script>
+{% endblock %}

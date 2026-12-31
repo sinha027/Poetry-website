@@ -1,0 +1,49 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Followers — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-wrap items-end justify-between gap-4 pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Audience</p>
+    <h1 class="font-editorial text-3xl sm:text-4xl">Followers ({{ total_followers }})</h1>
+  </div>
+</header>
+
+<section class="luxe-surface rounded-3xl overflow-x-auto">
+  <table class="w-full text-left text-sm">
+    <thead class="text-[10px] uppercase tracking-[0.16em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+      <tr>
+        <th class="px-5 py-3">Reader</th>
+        <th class="px-4 py-3">Likes Given</th>
+        <th class="px-5 py-3 text-right">Followed On</th>
+      </tr>
+    </thead>
+    <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+      {% for f in follower_rows %}
+        <tr>
+          <td class="px-5 py-3">
+            <div class="flex items-center gap-3">
+              {% if f.reader.profile_image %}
+                <img src="{{ f.reader.profile_image }}" alt="" class="w-8 h-8 rounded-full object-cover">
+              {% else %}
+                <div class="w-8 h-8 rounded-full bg-[#8C3B2B]/12 text-[#8C3B2B] flex items-center justify-center text-xs font-medium">{{ f.reader.display_name|initials }}</div>
+              {% endif %}
+              {% if f.reader.profile_url %}
+                <a href="{{ f.reader.profile_url }}" class="font-medium hover:text-[#8C3B2B]">{{ f.reader.display_name }}</a>
+              {% else %}
+                <span class="font-medium">{{ f.reader.display_name }}</span>
+              {% endif %}
+            </div>
+          </td>
+          <td class="px-4 py-3 tabular-nums text-[#7A6F64]">{{ f.likes_given }}</td>
+          <td class="px-5 py-3 text-right text-xs text-[#7A6F64] tabular-nums">{{ f.followed_at|date:"M j, Y" }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="3" class="px-5 py-10 text-center font-serif italic text-[#7A6F64]">No followers yet. Share your poetry postcards to grow your readership.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

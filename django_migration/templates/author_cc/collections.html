@@ -1,0 +1,141 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Collections — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Curated Volumes</p>
+    <h1 class="font-display text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#EAE3D8]">Collections</h1>
+    <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">Organize your published and draft poems into themed anthologies.</p>
+  </div>
+  {% if editing_col %}
+    <a href="{% url 'author-cc-collections' %}" class="px-4 py-2 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs uppercase tracking-[0.15em] text-[#7A6F64] hover:border-[#8C3B2B]">New Collection</a>
+  {% endif %}
+</header>
+
+<div class="grid lg:grid-cols-12 gap-6 items-start">
+  <!-- Create / Edit Form -->
+  <section class="lg:col-span-5 rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-5 sm:p-6">
+    <h2 class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] mb-4">
+      {% if editing_col %}Edit “{{ editing_col.title }}”{% else %}Create Collection{% endif %}
+    </h2>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+      {% csrf_token %}
+      <input type="hidden" name="action" value="save">
+      <input type="hidden" name="collection_id" value="{{ editing_col.collection_id|default:'' }}">
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Title *</label>
+        <input name="title" type="text" required maxlength="160" value="{{ editing_col.title|default:'' }}" placeholder="e.g., Letters After Midnight" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2.5 text-sm">
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Subtitle</label>
+        <input name="subtitle" type="text" maxlength="200" value="{{ editing_col.subtitle|default:'' }}" placeholder="Optional poetic subtitle" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2.5 text-sm">
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Description *</label>
+        <textarea name="description" rows="3" required maxlength="1500" placeholder="Describe the mood, theme, or arc of this volume..." class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2.5 text-sm">{{ editing_col.description|default:'' }}</textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Genre</label>
+          <input name="genre" type="text" maxlength="60" value="{{ editing_col.genre|default:'Love' }}" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2 text-sm">
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Language</label>
+          <input name="language" type="text" maxlength="40" value="{{ editing_col.language|default:'English' }}" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Status</label>
+        <select name="status" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2.5 text-sm">
+          <option value="published" {% if not editing_col or editing_col.status == 'published' %}selected{% endif %}>Published</option>
+          <option value="draft" {% if editing_col.status == 'draft' %}selected{% endif %}>Draft</option>
+        </select>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-3">
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Cover Upload</label>
+          <input name="cover_image" type="file" accept=".jpg,.jpeg,.png,.webp,.gif" class="w-full text-xs text-[#7A6F64]">
+        </div>
+        <div>
+          <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Or Cover URL</label>
+          <input name="cover_image_url" type="url" value="{{ editing_col.cover_image|default:'' }}" placeholder="https://..." class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2 text-sm">
+        </div>
+      </div>
+
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-2">Include Your Poems ({{ poems|length }})</label>
+        <div class="max-h-52 overflow-y-auto rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+          {% for p in poems %}
+            <label class="flex items-center gap-2.5 px-3 py-2 text-sm cursor-pointer hover:bg-[#F2ECE1]/60 dark:hover:bg-[#24201C]">
+              <input type="checkbox" name="poem_ids" value="{{ p.poem_id }}" {% if editing_col and p.poem_id in editing_col.poem_ids %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B] focus:ring-[#8C3B2B]">
+              <span class="min-w-0 flex-1 truncate">{{ p.title }}</span>
+              <span class="text-[10px] uppercase tracking-[0.12em] text-[#7A6F64]">{{ p.status }}</span>
+            </label>
+          {% empty %}
+            <p class="p-3 text-xs italic text-[#7A6F64]">No poems available yet. Create one in My Poems first.</p>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button type="submit" class="btn-luxury px-5 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.15em] font-medium cursor-pointer">
+          {% if editing_col %}Save Changes{% else %}Create Collection{% endif %}
+        </button>
+        {% if editing_col %}
+          <a href="{% url 'author-cc-collections' %}" class="px-4 py-2.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs uppercase tracking-[0.14em] text-[#7A6F64]">Cancel</a>
+        {% endif %}
+      </div>
+    </form>
+  </section>
+
+  <!-- Collections List -->
+  <section class="lg:col-span-7 space-y-4">
+    {% for col in collections %}
+      <article class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-5 flex flex-col sm:flex-row gap-4">
+        {% if col.cover_image %}
+          <img src="{{ col.cover_image }}" alt="{{ col.title }}" class="w-full sm:w-28 h-36 sm:h-28 rounded-2xl object-cover border border-[#E5DDD0] dark:border-[#2C2621] shrink-0">
+        {% else %}
+          <div class="w-full sm:w-28 h-24 sm:h-28 rounded-2xl bg-[#F2ECE1] dark:bg-[#24201C] border border-[#E5DDD0] dark:border-[#2C2621] flex items-center justify-center text-[#B49A68] shrink-0">
+            <i data-lucide="book-marked" class="w-7 h-7"></i>
+          </div>
+        {% endif %}
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-start justify-between gap-2">
+            <div class="min-w-0">
+              <p class="text-[10px] uppercase tracking-[0.2em] text-[#B49A68]">{{ col.genre }} · {{ col.language }} · {{ col.status }}</p>
+              <h3 class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8] truncate">{{ col.title }}</h3>
+              {% if col.subtitle %}<p class="font-serif italic text-sm text-[#7A6F64]">{{ col.subtitle }}</p>{% endif %}
+            </div>
+            <span class="px-2.5 py-1 rounded-full bg-[#F2ECE1] dark:bg-[#26211D] text-xs text-[#5F554B] dark:text-[#C8BEB2] shrink-0">{{ col.poem_ids|length }} poem{{ col.poem_ids|length|pluralize }}</span>
+          </div>
+          <p class="text-sm text-[#5F554B] dark:text-[#B8AEA2] mt-2 line-clamp-2">{{ col.description }}</p>
+          <div class="flex flex-wrap items-center gap-2 mt-4">
+            <a href="{% url 'author-cc-collections' %}?edit={{ col.collection_id }}" class="px-3.5 py-1.5 rounded-full border border-[#DFD6C7] dark:border-[#2E2924] text-xs hover:border-[#8C3B2B]">Edit</a>
+            <form method="post" class="inline" data-confirm="Delete collection &quot;{{ col.title }}&quot;? Poems inside will remain intact.">
+              {% csrf_token %}
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="collection_id" value="{{ col.collection_id }}">
+              <button type="submit" class="px-3.5 py-1.5 rounded-full border border-[#8C3B2B]/40 text-[#8C3B2B] text-xs hover:bg-[#8C3B2B] hover:text-[#FAF7F2] transition-colors cursor-pointer">Delete</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% empty %}
+      <div class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-10 text-center">
+        <i data-lucide="book-open" class="w-8 h-8 mx-auto text-[#B49A68] mb-3"></i>
+        <p class="font-display text-2xl text-[#1F1B18] dark:text-[#EAE3D8]">No collections yet</p>
+        <p class="font-serif italic text-sm text-[#7A6F64] mt-1">Bundle your poems into themed chapters for readers to explore.</p>
+      </div>
+    {% endfor %}
+  </section>
+</div>
+{% endblock %}

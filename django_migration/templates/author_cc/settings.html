@@ -1,0 +1,117 @@
+{% extends "author_cc/base_cc.html" %}
+
+{% block title %}Account Settings — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header>
+  <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Preferences &amp; Governance</p>
+  <h1 class="font-display text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#EAE3D8]">Account Settings</h1>
+  <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">Manage notification delivery, inspect your granted capabilities, and review your immutable audit log.</p>
+</header>
+
+<div class="grid lg:grid-cols-12 gap-6 items-start">
+  <!-- Notification Preferences -->
+  <section class="lg:col-span-6 rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-5 sm:p-6">
+    <h2 class="font-display text-2xl mb-4">Notification Delivery</h2>
+    <form method="post" class="space-y-4">
+      {% csrf_token %}
+      <div>
+        <label class="block text-[11px] uppercase tracking-[0.18em] text-[#7A6F64] mb-1.5">Frequency</label>
+        <select name="frequency" class="w-full rounded-xl border border-[#E5DDD0] dark:border-[#2C2621] bg-[#FAF7F2] dark:bg-[#161412] px-3.5 py-2.5 text-sm">
+          {% for val, label in frequencies %}
+            <option value="{{ val }}" {% if notif_prefs.frequency == val %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+      </div>
+
+      <div class="space-y-2.5 pt-2 text-sm">
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="aggregate_repetitive" {% if notif_prefs.aggregate_repetitive %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Group repetitive likes and bookmarks to reduce noise</span>
+        </label>
+        <div class="border-t border-[#EAE2D6] dark:border-[#26211D] my-3"></div>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_likes" {% if notif_prefs.notify_likes %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Poem likes</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_comments" {% if notif_prefs.notify_comments %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Comments and replies</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_follows" {% if notif_prefs.notify_follows %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>New followers</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_bookmarks" {% if notif_prefs.notify_bookmarks %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Poem bookmarks</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_milestones" {% if notif_prefs.notify_milestones %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>View and popularity milestones</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_moderation" {% if notif_prefs.notify_moderation %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Moderation alerts &amp; restriction outcomes</span>
+        </label>
+        <label class="flex items-center gap-3 cursor-pointer">
+          <input type="checkbox" name="notify_admin_messages" {% if notif_prefs.notify_admin_messages %}checked{% endif %} class="rounded border-[#DFD6C7] text-[#8C3B2B]">
+          <span>Administrator announcements</span>
+        </label>
+      </div>
+
+      <button type="submit" class="btn-luxury px-5 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.15em] font-medium cursor-pointer mt-2">
+        Save Preferences
+      </button>
+    </form>
+  </section>
+
+  <!-- Read-Only Granted Permissions -->
+  <section class="lg:col-span-6 rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-5 sm:p-6">
+    <h2 class="font-display text-2xl mb-1">Granted Permissions</h2>
+    <p class="text-xs text-[#7A6F64] mb-4">Managed by platform administrators. Elevated account controls are never enabled by default.</p>
+    <dl class="divide-y divide-[#EAE2D6] dark:divide-[#26211D] text-sm">
+      <div class="py-2.5 flex items-center justify-between"><dt>Moderate comments on own poems</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_moderate_comments %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_moderate_comments %}Enabled{% else %}Disabled{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Restrict reader interactions</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_restrict_readers %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_restrict_readers %}Enabled{% else %}Disabled{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>View detailed analytics</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_view_detailed_analytics %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_view_detailed_analytics %}Enabled{% else %}Disabled{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Export CSV &amp; PDF reports</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_export_analytics %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_export_analytics %}Enabled{% else %}Disabled{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Submit account escalations</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_manage_account_requests %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_manage_account_requests %}Enabled{% else %}Disabled{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Temporary reader suspension</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_suspend_readers %}text-[#8C3B2B]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_suspend_readers %}Enabled (max {{ author_perms.max_suspension_days }}d){% else %}Admin Only{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Deactivate reader accounts</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_deactivate_readers %}text-[#8C3B2B]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_deactivate_readers %}Enabled{% else %}Admin Only{% endif %}</dd></div>
+      <div class="py-2.5 flex items-center justify-between"><dt>Reinstate restricted readers</dt><dd class="text-xs uppercase tracking-[0.14em] {% if author_perms.can_reinstate_readers %}text-[#2E5B42]{% else %}text-[#7A6F64]{% endif %}">{% if author_perms.can_reinstate_readers %}Enabled{% else %}Admin Only{% endif %}</dd></div>
+    </dl>
+  </section>
+</div>
+
+<!-- Immutable Audit Log -->
+<section class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] overflow-hidden">
+  <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D]">
+    <h2 class="font-display text-2xl">Security &amp; Action Audit Log</h2>
+    <p class="text-xs text-[#7A6F64]">Showing the 50 most recent immutable records scoped strictly to your author account.</p>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+        <tr>
+          <th class="px-5 py-3">Timestamp</th>
+          <th class="px-4 py-3">Action</th>
+          <th class="px-4 py-3">Resource</th>
+          <th class="px-4 py-3">Actor Role</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+        {% for entry in audit_logs %}
+          <tr>
+            <td class="px-5 py-2.5 text-xs text-[#7A6F64] whitespace-nowrap">{{ entry.created_at|date:"M j, Y · H:i" }}</td>
+            <td class="px-4 py-2.5 font-mono text-xs">{{ entry.action }}</td>
+            <td class="px-4 py-2.5 text-xs">{{ entry.resource_type }} · <span class="font-mono text-[#7A6F64]">{{ entry.resource_id }}</span></td>
+            <td class="px-4 py-2.5 text-xs uppercase tracking-[0.12em] text-[#7A6F64]">{{ entry.actor_role }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="4" class="px-5 py-8 text-center font-serif italic text-[#7A6F64]">No audit entries recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

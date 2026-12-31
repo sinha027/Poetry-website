@@ -1,0 +1,116 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Reports &amp; Exports — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+  <div>
+    <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Business Intelligence</p>
+    <h1 class="font-display text-3xl sm:text-4xl text-[#1F1B18] dark:text-[#EAE3D8]">Reports &amp; Exports</h1>
+    <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">Download privacy-safe CSV spreadsheets or formatted PDF summaries strictly from your recorded data.</p>
+  </div>
+  {% include "author_cc/_date_filter.html" %}
+</header>
+
+{% if not author_perms.can_export_analytics %}
+  <div class="rounded-2xl border border-[#8C3B2B]/40 bg-[#8C3B2B]/10 p-5 text-sm text-[#8C3B2B] dark:text-[#E2A59A]">
+    Analytics export permission is currently disabled for your account. Contact platform administrators if you need CSV or PDF exports enabled.
+  </div>
+{% endif %}
+
+<!-- Download cards -->
+<section class="grid sm:grid-cols-2 gap-4">
+  <div class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-6 flex flex-col justify-between gap-4">
+    <div>
+      <div class="w-10 h-10 rounded-2xl bg-[#8C3B2B]/10 text-[#8C3B2B] flex items-center justify-center mb-3">
+        <i data-lucide="file-spreadsheet" class="w-5 h-5"></i>
+      </div>
+      <h2 class="font-display text-2xl">CSV Data Export</h2>
+      <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">Spreadsheet-ready poem metrics, collection totals, and daily trends. Zero reader emails, phone numbers, or IP addresses are included.</p>
+    </div>
+    {% if author_perms.can_export_analytics %}
+      <a href="{% url 'author-cc-export-csv' %}?range={{ range_preset|urlencode }}&start={{ start_str|urlencode }}&end={{ end_str|urlencode }}" class="btn-luxury w-fit inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#1F1B18] dark:bg-[#EFEAE2] text-[#FAF7F2] dark:text-[#161412] text-xs uppercase tracking-[0.15em] font-medium">
+        <i data-lucide="download" class="w-4 h-4"></i> Download CSV
+      </a>
+    {% else %}
+      <span class="text-xs uppercase tracking-[0.15em] text-[#7A6F64]">Export disabled</span>
+    {% endif %}
+  </div>
+
+  <div class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-6 flex flex-col justify-between gap-4">
+    <div>
+      <div class="w-10 h-10 rounded-2xl bg-[#B49A68]/15 text-[#8C6E3B] dark:text-[#D8C190] flex items-center justify-center mb-3">
+        <i data-lucide="file-text" class="w-5 h-5"></i>
+      </div>
+      <h2 class="font-display text-2xl">PDF Executive Report</h2>
+      <p class="text-sm text-[#7A6F64] dark:text-[#A3988C] mt-1">Cleanly formatted summary report covering views, reading time, completion, returning readers, and top poems for the selected window.</p>
+    </div>
+    {% if author_perms.can_export_analytics %}
+      <a href="{% url 'author-cc-export-pdf' %}?range={{ range_preset|urlencode }}&start={{ start_str|urlencode }}&end={{ end_str|urlencode }}" class="btn-luxury w-fit inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-[#8C3B2B] text-[#FAF7F2] text-xs uppercase tracking-[0.15em] font-medium">
+        <i data-lucide="download" class="w-4 h-4"></i> Download PDF
+      </a>
+    {% else %}
+      <span class="text-xs uppercase tracking-[0.15em] text-[#7A6F64]">Export disabled</span>
+    {% endif %}
+  </div>
+</section>
+
+<!-- KPI Preview -->
+<section class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+  <div class="rounded-2xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Tracked Views</p>
+    <p class="font-display text-3xl mt-1">{{ report.totals.views }}</p>
+  </div>
+  <div class="rounded-2xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Unique Visitors</p>
+    <p class="font-display text-3xl mt-1">{{ report.visitors.total_unique }}</p>
+  </div>
+  <div class="rounded-2xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Likes / Comments</p>
+    <p class="font-display text-3xl mt-1">{{ report.totals.likes }} / {{ report.totals.comments }}</p>
+  </div>
+  <div class="rounded-2xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] p-4">
+    <p class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64]">Bookmarks / Shares</p>
+    <p class="font-display text-3xl mt-1">{{ report.totals.bookmarks }} / {{ report.totals.shares }}</p>
+  </div>
+</section>
+
+<!-- Poem Performance Summary Table -->
+<section class="rounded-3xl border border-[#DFD6C7] dark:border-[#2C2621] bg-[#FCF9F4] dark:bg-[#191613] overflow-hidden">
+  <div class="px-5 py-4 border-b border-[#EAE2D6] dark:border-[#26211D] flex items-center justify-between">
+    <h2 class="font-display text-2xl">Included Poem Summary</h2>
+    <span class="text-xs text-[#7A6F64]">{{ report.poems_performance|length }} poem{{ report.poems_performance|length|pluralize }}</span>
+  </div>
+  <div class="overflow-x-auto">
+    <table class="w-full text-left text-sm">
+      <thead class="text-[10px] uppercase tracking-[0.18em] text-[#7A6F64] border-b border-[#EAE2D6] dark:border-[#26211D]">
+        <tr>
+          <th class="px-5 py-3">Poem</th>
+          <th class="px-4 py-3">Status</th>
+          <th class="px-4 py-3 text-right">Views</th>
+          <th class="px-4 py-3 text-right">Likes</th>
+          <th class="px-4 py-3 text-right">Bookmarks</th>
+          <th class="px-4 py-3 text-right">Shares</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#EAE2D6] dark:divide-[#26211D]">
+        {% for p in report.poems_performance %}
+          <tr>
+            <td class="px-5 py-3 font-medium">
+              <a href="{% url 'author-cc-poem-analytics' poem_id=p.poem_id %}" class="hover:text-[#8C3B2B]">{{ p.title }}</a>
+            </td>
+            <td class="px-4 py-3 text-xs uppercase tracking-[0.12em] text-[#7A6F64]">{{ p.status }}</td>
+            <td class="px-4 py-3 text-right tabular-nums">{{ p.view_count }}</td>
+            <td class="px-4 py-3 text-right tabular-nums">{{ p.like_count }}</td>
+            <td class="px-4 py-3 text-right tabular-nums">{{ p.bookmark_count }}</td>
+            <td class="px-4 py-3 text-right tabular-nums">{{ p.share_count }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="px-5 py-8 text-center font-serif italic text-[#7A6F64]">No poems available for this report window.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

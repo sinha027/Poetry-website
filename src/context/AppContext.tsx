@@ -343,6 +343,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         ...res.bookSettings,
         authorName: res.bookSettings.authorName || DEFAULT_BOOK_SETTINGS.authorName,
         authorSubtitle: res.bookSettings.authorSubtitle || DEFAULT_BOOK_SETTINGS.authorSubtitle,
+        authorImage: res.bookSettings.authorImage || DEFAULT_BOOK_SETTINGS.authorImage,
         aboutHeading: res.bookSettings.aboutHeading || DEFAULT_BOOK_SETTINGS.aboutHeading,
         aboutBio: res.bookSettings.aboutBio || DEFAULT_BOOK_SETTINGS.aboutBio,
         bookBrief: res.bookSettings.bookBrief || DEFAULT_BOOK_SETTINGS.bookBrief,
@@ -354,7 +355,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const updateBookSettings = useCallback(
     async (next: BookSettings) => {
       const saved = await saveBookSettingsInDb(next);
-      setBookSettings(saved);
+      setBookSettings({
+        ...DEFAULT_BOOK_SETTINGS,
+        ...saved,
+        authorImage: saved.authorImage || DEFAULT_BOOK_SETTINGS.authorImage,
+      });
     },
     []
   );

@@ -24,13 +24,6 @@ import { startPoemReadingTracker } from '../lib/analytics';
 import { addCommentInDb, fetchCommentsForPoem } from '../services/firestoreService';
 import type { Poem, PoemComment } from '../types';
 
-const PAGE_SURFACE_VARIANTS = [
-  'bg-[#FAF7F2] dark:bg-[#161412]',
-  'bg-[#F6F1E8] dark:bg-[#191613]',
-  'bg-[#FCF9F4] dark:bg-[#151311]',
-  'bg-[#F3ECE0] dark:bg-[#1B1815]',
-];
-
 export function VerticalReaderPage({
   initialSlug,
   collectionId,
@@ -291,7 +284,7 @@ export function VerticalReaderPage({
 
         <div className="flex items-center gap-2 sm:gap-3 shrink-0 text-[12px] text-[#7A6F64] dark:text-[#9C9185] tabular-nums">
           <span className="hidden sm:inline">
-            {feedPoems.length === 0 ? '0 Pages' : `Page ${activeIndex + 1} / ${feedPoems.length}`}
+            {feedPoems.length === 0 ? '0 Poems' : `${activeIndex + 1} / ${feedPoems.length}`}
           </span>
           <a
             href={linkedinHref}
@@ -357,8 +350,8 @@ export function VerticalReaderPage({
 
       {/* Full-Screen Reels Vertical Snap Scroll Pages */}
       {feedPoems.length === 0 ? (
-        <div className="h-dvh w-full flex items-center justify-center px-3.5 sm:px-6 pt-14">
-          <div className="max-w-lg w-full rounded-[22px] sm:rounded-[28px] border border-[#DFD6C7] dark:border-[#2E2924] bg-[#FCF9F4] dark:bg-[#1B1815] p-7 sm:p-14 text-center book-cover-shadow luxe-frame-glow">
+        <div className="h-dvh w-full flex items-center justify-center px-5 sm:px-6 pt-14 paper-grain">
+          <div className="max-w-lg w-full py-10 text-center">
             <p className="text-[11px] uppercase tracking-[0.22em] text-[#8C3B2B] dark:text-[#C9735B] mb-3">
               Magical Love
             </p>
@@ -391,11 +384,10 @@ export function VerticalReaderPage({
       ) : (
         <div
           ref={containerRef}
-          className="w-full pt-16 pb-16 paper-grain"
+          className="w-full pt-16 pb-16 paper-grain divide-y divide-[#E5DDD0] dark:divide-[#2B2622]"
         >
           {feedPoems.map((poem, index) => {
           const isLiked = likedIds.has(poem.poemId);
-          const bgVariant = PAGE_SURFACE_VARIANTS[index % PAGE_SURFACE_VARIANTS.length];
 
           return (
             <section
@@ -404,38 +396,21 @@ export function VerticalReaderPage({
               ref={(el) => {
                 pageRefs.current[index] = el;
               }}
-              className={`scroll-mt-16 w-full ${bgVariant} py-6 sm:py-14 px-3.5 sm:px-8`}
+              className="scroll-mt-16 w-full py-12 sm:py-16 px-5 sm:px-8"
             >
-              {/* Framed Book Page */}
+              {/* Open Unframed Poem */}
               <motion.div
-                initial={{ opacity: 0, y: 20 }}
+                initial={{ opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, amount: 0.08 }}
-                transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
-                className="relative max-w-[780px] w-full mx-auto flex flex-col justify-between rounded-[22px] sm:rounded-[28px] border border-[#B49A68]/38 dark:border-[#C9AF7C]/28 bg-[#FCF9F4]/95 dark:bg-[#191613]/95 px-4 sm:px-14 py-8 sm:py-12 book-cover-shadow luxe-frame-glow overflow-hidden"
+                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+                className="max-w-[780px] w-full mx-auto flex flex-col justify-between"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3 left-3 w-5 h-5 rounded-tl-xl border-t border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-3 right-3 w-5 h-5 rounded-tr-xl border-t border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 left-3 w-5 h-5 rounded-bl-xl border-b border-l border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-                />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-3 right-3 w-5 h-5 rounded-br-xl border-b border-r border-[#B49A68]/75 dark:border-[#C9AF7C]/65"
-                />
-
-                {/* Page Header */}
-                <header className="shrink-0 pb-5 border-b border-[#EAE2D6] dark:border-[#26211D] text-center">
+                {/* Poem Header */}
+                <header className="shrink-0 pb-6 text-center">
                   <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[12px] text-[#8A7E72] dark:text-[#968A7E] mb-2 tabular-nums">
-                    <span className="text-[#8C3B2B] dark:text-[#C9735B]">
-                      Page {index + 1}
+                    <span className="uppercase tracking-[0.14em] text-[#8C3B2B] dark:text-[#C9735B] font-medium">
+                      Poem {String(index + 1).padStart(2, '0')}
                     </span>
                     <span aria-hidden="true">·</span>
                     <span>{poem.category}</span>

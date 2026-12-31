@@ -264,6 +264,7 @@
       "properties": {
         "authorName": { "type": "string", "minLength": 2, "maxLength": 100 },
         "authorSubtitle": { "type": "string", "maxLength": 160 },
+        "authorImage": { "type": "string", "maxLength": 250000 },
         "aboutHeading": { "type": "string", "minLength": 2, "maxLength": 140 },
         "aboutBio": { "type": "string", "minLength": 20, "maxLength": 4000 },
         "bookBrief": { "type": "string", "minLength": 10, "maxLength": 1000 },

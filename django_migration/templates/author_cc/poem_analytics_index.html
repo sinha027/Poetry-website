@@ -1,0 +1,27 @@
+{% extends "author_cc/base_cc.html" %}
+{% load editorial_tags %}
+
+{% block title %}Poem Analytics — Author Command Center{% endblock %}
+
+{% block cc_content %}
+<header class="pb-5 border-b border-[#E5DDD0] dark:border-[#2C2621]">
+  <p class="text-[11px] uppercase tracking-[0.26em] text-[#B49A68] mb-1">Per-Poem Intelligence</p>
+  <h1 class="font-editorial text-3xl sm:text-4xl">Select a Poem to Analyse</h1>
+</header>
+
+<div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
+  {% for p in poems %}
+    <a href="{% url 'author-cc-poem-analytics' poem_id=p.poem_id %}" class="luxe-surface p-5 rounded-2xl hover:border-[#8C3B2B] transition-colors block">
+      <p class="text-[10px] uppercase tracking-[0.18em] text-[#B49A68]">{{ p.category }} · {{ p.get_status_display }}</p>
+      <h2 class="font-editorial text-2xl mt-1 truncate">{{ p.title }}</h2>
+      <div class="mt-4 pt-3 border-t border-[#EAE2D6] dark:border-[#26211D] grid grid-cols-3 gap-2 text-xs tabular-nums text-[#7A6F64]">
+        <div><p class="text-sm font-medium text-[#1F1B18] dark:text-[#EFEAE2]">{{ p.view_count }}</p><p>Views</p></div>
+        <div><p class="text-sm font-medium text-[#8C3B2B]">{{ p.like_count }}</p><p>Likes</p></div>
+        <div><p class="text-sm font-medium text-[#1F1B18] dark:text-[#EFEAE2]">{{ p.bookmark_count }}</p><p>Saved</p></div>
+      </div>
+    </a>
+  {% empty %}
+    <p class="font-serif italic text-[#7A6F64] col-span-full py-10">No poems yet. Compose a poem to view individual analytics.</p>
+  {% endfor %}
+</div>
+{% endblock %}

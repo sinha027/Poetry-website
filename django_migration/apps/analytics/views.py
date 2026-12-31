@@ -141,3 +141,89 @@ class AuthorAnalyticsCsvExportView(APIView):
                 ]
             )
         return response
+
+
+class SessionOpenAnalyticsView(APIView):
+    """Consent-aware granular poem open/revisit + reading session initializer."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "analytics"
+
+    def post(self, request):
+        from .services import record_granular_poem_open
+
+        reader_id = str(request.user.pk) if (request.user and request.user.is_authenticated) else ""
+        res = record_granular_poem_open(
+            visitor_id=str(request.data.get("visitorId", "")),
+            poem_id=str(request.data.get("poemId", "")),
+            day_key=str(request.data.get("dayKey") or get_today_day_key()),
+            session_id=str(request.data.get("sessionId", "")),
+            is_returning_visitor=bool(request.data.get("isReturningVisitor", False)),
+            is_shared_arrival=bool(request.data.get("isSharedArrival", False)),
+            reader_id=reader_id,
+            referral_source=str(request.data.get("referralSource", "direct")),
+            device_category=str(request.data.get("deviceCategory", "unknown")),
+            consent_granted=bool(request.data.get("consentGranted", True)),
+        )
+        if res is None:
+            return Response({"error": "Invalid session parameters."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(res)
+
+
+class SessionUpdateAnalyticsView(APIView):
+    """Consent-aware reading duration, scroll depth (25/50/75/100%), and completion updater."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "analytics"
+
+    def post(self, request):
+        from .services import update_reading_session
+
+        try:
+            delta = float(request.data.get("deltaSeconds", 0))
+            depth = int(request.data.get("scrollDepth", 0))
+        except (TypeError, ValueError):
+            return Response({"error": "Invalid numeric telemetry fields."}, status=status.HTTP_400_BAD_REQUEST)
+
+        reader_id = str(request.user.pk) if (request.user and request.user.is_authenticated) else ""
+        res = update_reading_session(
+            visitor_id=str(request.data.get("visitorId", "")),
+            poem_id=str(request.data.get("poemId", "")),
+            session_id=str(request.data.get("sessionId", "")),
+            day_key=str(request.data.get("dayKey") or get_today_day_key()),
+            delta_seconds=delta,
+            scroll_depth=depth,
+            is_ending=bool(request.data.get("isEnding", False)),
+            reader_id=reader_id,
+            consent_granted=bool(request.data.get("consentGranted", True)),
+        )
+        if res is None:
+            return Response({"error": "Invalid session update parameters."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response(res)
+
+
+class PoemShareDetailAnalyticsView(APIView):
+    """Record poem-specific share and copy-link actions."""
+
+    permission_classes = [permissions.AllowAny]
+    throttle_classes = [ScopedRateThrottle]
+    throttle_scope = "analytics"
+
+    def post(self, request):
+        from .services import record_poem_share_detail
+
+        reader_id = str(request.user.pk) if (request.user and request.user.is_authenticated) else ""
+        ok = record_poem_share_detail(
+            poem_id=str(request.data.get("poemId", "")),
+            day_key=str(request.data.get("dayKey") or get_today_day_key()),
+            share_type=str(request.data.get("shareType", "postcard")),
+            visitor_id=str(request.data.get("visitorId", "")),
+            reader_id=reader_id,
+            referral_source=str(request.data.get("referralSource", "direct")),
+        )
+        if not ok:
+            return Response({"error": "Invalid share parameters."}, status=status.HTTP_400_BAD_REQUEST)
+        return Response({"recorded": True})
+
