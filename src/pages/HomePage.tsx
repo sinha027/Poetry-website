@@ -24,17 +24,18 @@ import {
 import { startPoemReadingTracker } from '../lib/analytics';
 import { addCommentInDb, fetchCommentsForPoem } from '../services/firestoreService';
 import { DEFAULT_AUTHOR_IMAGE } from '../data/demoCatalog';
+import { MiniLovebird } from '../components/MiniLovebird';
 import type { Poem, PoemComment } from '../types';
 
 const BOOK_EASE = [0.22, 1, 0.36, 1] as const;
 
-function DiamondFleuron() {
+function DiamondFleuron({ revealed }: { revealed: boolean }) {
   return (
     <div className="flex items-center justify-center gap-4 my-7" aria-hidden="true">
       <motion.span
         initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ duration: 0.75, delay: 0.25, ease: BOOK_EASE }}
+        animate={revealed ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+        transition={{ duration: 0.78, delay: 0.42, ease: BOOK_EASE }}
         className="w-14 sm:w-24 h-px bg-gradient-to-l from-[#B49A68] to-transparent dark:from-[#C9AF7C] origin-right"
       />
       <motion.svg
@@ -42,9 +43,9 @@ function DiamondFleuron() {
         height="16"
         viewBox="0 0 26 14"
         fill="none"
-        initial={{ opacity: 0, scale: 0.75 }}
-        animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.6, delay: 0.2, ease: BOOK_EASE }}
+        initial={{ opacity: 0, scale: 0.7, rotate: -12 }}
+        animate={revealed ? { opacity: 1, scale: 1, rotate: 0 } : { opacity: 0, scale: 0.7, rotate: -12 }}
+        transition={{ duration: 0.62, delay: 0.36, ease: BOOK_EASE }}
         className="text-[#8C3B2B]/80 dark:text-[#D4B67B]/85 shrink-0 fleuron-breathe"
       >
         <path
@@ -57,15 +58,15 @@ function DiamondFleuron() {
       </motion.svg>
       <motion.span
         initial={{ scaleX: 0, opacity: 0 }}
-        animate={{ scaleX: 1, opacity: 1 }}
-        transition={{ duration: 0.75, delay: 0.25, ease: BOOK_EASE }}
+        animate={revealed ? { scaleX: 1, opacity: 1 } : { scaleX: 0, opacity: 0 }}
+        transition={{ duration: 0.78, delay: 0.42, ease: BOOK_EASE }}
         className="w-14 sm:w-24 h-px bg-gradient-to-r from-[#B49A68] to-transparent dark:from-[#C9AF7C] origin-left"
       />
     </div>
   );
 }
 
-export function HomePage() {
+export function HomePage({ coverRevealed = true }: { coverRevealed?: boolean }) {
   const {
     poems,
     navigate,
@@ -84,6 +85,18 @@ export function HomePage() {
     incrementCommentCount,
     showToast,
   } = useApp();
+
+  const [birdLanding, setBirdLanding] = useState(true);
+  useEffect(() => {
+    if (!coverRevealed) {
+      setBirdLanding(true);
+      return;
+    }
+    const timer = window.setTimeout(() => {
+      setBirdLanding(false);
+    }, 1150);
+    return () => window.clearTimeout(timer);
+  }, [coverRevealed]);
 
   const [showAllContents, setShowAllContents] = useState(false);
   const [activeReelIndex, setActiveReelIndex] = useState(0);
@@ -287,23 +300,73 @@ export function HomePage() {
 
         <div className="h-2 sm:h-6" aria-hidden="true" />
 
-        {/* Center Title & Epigraph */}
+        {/* Center Title, Perched Lovebird & Epigraph */}
         <div className="relative z-10 py-10 sm:py-16 text-center max-w-3xl mx-auto px-1">
-          <motion.h1
-            initial={{ opacity: 0, y: 14, letterSpacing: '0.01em' }}
-            animate={{ opacity: 1, y: 0, letterSpacing: '-0.025em' }}
-            transition={{ duration: 0.85, delay: 0.1, ease: BOOK_EASE }}
-            className="font-editorial italic font-normal text-[clamp(3rem,12vw,7.4rem)] leading-[0.94] tracking-[-0.025em] text-[#1F1B18] dark:text-[#F4EFE7]"
-          >
-            Magical Love
-          </motion.h1>
+          <div className="relative inline-flex flex-col items-center">
+            {/* Small lovebird flies in as the cover opens and rests perched on Magical Love */}
+            <motion.div
+              initial={{ opacity: 0, x: -78, y: -56, scale: 0.52, rotate: -18 }}
+              animate={
+                coverRevealed
+                  ? { opacity: 1, x: 0, y: 0, scale: 1, rotate: 0 }
+                  : { opacity: 0, x: -78, y: -56, scale: 0.52, rotate: -18 }
+              }
+              transition={{
+                type: 'spring',
+                stiffness: 150,
+                damping: 16,
+                mass: 0.85,
+                delay: 0.28,
+              }}
+              className="relative z-20 -mb-2.5 sm:-mb-4 self-center sm:ml-6 will-change-transform pointer-events-none"
+            >
+              <MiniLovebird
+                variant="perched"
+                isMoving={birdLanding}
+                className="w-12 h-10 sm:w-[68px] sm:h-[58px]"
+                title="Small lovebird perched on Magical Love"
+              />
+            </motion.div>
 
-          <DiamondFleuron />
+            {/* Monumental Animated Title — Magical Love */}
+            <h1 className="relative z-10 font-editorial italic font-normal text-[clamp(3rem,12vw,7.4rem)] leading-[0.98] tracking-[-0.025em] px-2 pb-2 flex flex-wrap items-baseline justify-center gap-x-[0.22em]">
+              <motion.span
+                initial={{ opacity: 0, y: 26, scale: 0.94, filter: 'blur(7px)' }}
+                animate={
+                  coverRevealed
+                    ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 26, scale: 0.94, filter: 'blur(7px)' }
+                }
+                transition={{ duration: 0.9, delay: 0.08, ease: BOOK_EASE }}
+                className={`inline-block magical-title-ink will-change-transform ${
+                  coverRevealed ? 'is-revealed' : ''
+                }`}
+              >
+                Magical
+              </motion.span>
+              <motion.span
+                initial={{ opacity: 0, y: 28, scale: 0.94, filter: 'blur(7px)' }}
+                animate={
+                  coverRevealed
+                    ? { opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }
+                    : { opacity: 0, y: 28, scale: 0.94, filter: 'blur(7px)' }
+                }
+                transition={{ duration: 0.95, delay: 0.2, ease: BOOK_EASE }}
+                className={`inline-block magical-title-ink will-change-transform ${
+                  coverRevealed ? 'is-revealed' : ''
+                }`}
+              >
+                Love
+              </motion.span>
+            </h1>
+          </div>
+
+          <DiamondFleuron revealed={coverRevealed} />
 
           <motion.p
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.75, delay: 0.38, ease: BOOK_EASE }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={coverRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={{ duration: 0.78, delay: 0.52, ease: BOOK_EASE }}
             className="font-verse italic text-[clamp(1.05rem,2.4vw,1.4rem)] leading-[1.68] text-[#4F473F] dark:text-[#CFC4B6] max-w-md sm:max-w-lg mx-auto"
           >
             “A universe of feelings, a million ways to express.”
@@ -312,9 +375,9 @@ export function HomePage() {
 
         {/* Bottom Open Action Bar */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.52, ease: BOOK_EASE }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={coverRevealed ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          transition={{ duration: 0.68, delay: 0.64, ease: BOOK_EASE }}
           className="relative z-10 pt-6 sm:pt-7 border-t border-[#E5DDD0] dark:border-[#2B2622] grid grid-cols-1 sm:grid-cols-3 items-center gap-4 sm:gap-5"
         >
           <div className="order-2 sm:order-1 flex items-center justify-center sm:justify-start gap-2.5 text-[12px] text-[#7A6F64] dark:text-[#9C9185] tabular-nums">

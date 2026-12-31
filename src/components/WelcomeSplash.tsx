@@ -322,10 +322,27 @@ function PremiumLovebird() {
   );
 }
 
-export function WelcomeSplash() {
+interface WelcomeSplashProps {
+  onStartExit?: () => void;
+}
+
+export function WelcomeSplash({ onStartExit }: WelcomeSplashProps = {}) {
   const [visible, setVisible] = useState(true);
   const [soundOn, setSoundOn] = useState(false);
   const audioRef = useRef<WelcomeAudioController | null>(null);
+  const exitedRef = useRef(false);
+  const onStartExitRef = useRef(onStartExit);
+
+  useEffect(() => {
+    onStartExitRef.current = onStartExit;
+  }, [onStartExit]);
+
+  const dismiss = () => {
+    if (exitedRef.current) return;
+    exitedRef.current = true;
+    setVisible(false);
+    onStartExitRef.current?.();
+  };
 
   useEffect(() => {
     const controller = createWelcomeAudio();
@@ -341,11 +358,11 @@ export function WelcomeSplash() {
       });
 
     const dismissTimer = window.setTimeout(() => {
-      setVisible(false);
+      dismiss();
     }, SPLASH_DURATION_MS);
 
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setVisible(false);
+      if (e.key === 'Escape') dismiss();
     };
     window.addEventListener('keydown', handleKey);
 
@@ -378,7 +395,7 @@ export function WelcomeSplash() {
           role="dialog"
           aria-modal="true"
           aria-label="Welcome to the Magical Love"
-          onClick={() => setVisible(false)}
+          onClick={dismiss}
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.02 }}
           transition={{ duration: 0.5, ease: EASE_LUXE }}
